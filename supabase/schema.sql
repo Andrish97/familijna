@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 6JhsuSfRsaOCsFIpFLXWlZuprBoLqDAeEBP9ChXwgIGVRDP564NEPZaSNhmpAAo
+\restrict Ae8trwRIGwLmvIak50wsdosE9LLReMs0m1xq2LH6irtShhHqZpFRx4uJwe1GkcN
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.6
@@ -218,7 +218,7 @@ CREATE FUNCTION "public"."_admin_ai_totals"("p_excluded" boolean) RETURNS "jsonb
     SET "search_path" TO 'public'
     AS $$
   WITH ex AS (SELECT user_id FROM public.stats_exclusions_effective),
-  u AS (SELECT * FROM public.ai_usage a WHERE (a.user_id IN (SELECT user_id FROM ex)) = p_excluded),
+  u AS (SELECT * FROM public.ai_usage_ledger a WHERE (a.user_id IN (SELECT user_id FROM ex)) = p_excluded),
   c AS (SELECT * FROM public.ai_chats a WHERE (a.user_id IN (SELECT user_id FROM ex)) = p_excluded),
   bc AS (SELECT * FROM c WHERE provider = 'familijna'),
   oc AS (SELECT * FROM c WHERE provider <> 'familijna'),
@@ -335,6 +335,30 @@ CREATE FUNCTION "public"."_ai_today"() RETURNS "date"
     SET "search_path" TO 'public'
     AS $$
   SELECT (clock_timestamp() AT TIME ZONE 'Europe/Warsaw')::date
+$$;
+
+
+--
+-- Name: _ai_usage_to_ledger(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION "public"."_ai_usage_to_ledger"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public'
+    AS $$
+declare
+  dm integer := NEW.messages - CASE WHEN TG_OP = 'UPDATE' THEN OLD.messages ELSE 0 END;
+  ds integer := NEW.steps - CASE WHEN TG_OP = 'UPDATE' THEN OLD.steps ELSE 0 END;
+begin
+  if dm > 0 or ds > 0 then
+    insert into public.ai_usage_ledger (user_id, day, messages, steps)
+    values (NEW.user_id, NEW.day, greatest(dm, 0), greatest(ds, 0))
+    on conflict (user_id, day) do update
+      set messages = public.ai_usage_ledger.messages + excluded.messages,
+          steps = public.ai_usage_ledger.steps + excluded.steps;
+  end if;
+  return NEW;
+end;
 $$;
 
 
@@ -6077,7 +6101,7 @@ CREATE FUNCTION "public"."admin_ai_limits_get"() RETURNS "jsonb"
   WITH ex AS (SELECT user_id FROM public.stats_exclusions_effective),
   days AS (SELECT (public._ai_today() - g)::date AS day FROM generate_series(0, 13) g),
   b AS (SELECT a.day, (a.user_id IN (SELECT user_id FROM ex)) AS x, count(*) AS users, sum(a.messages) AS messages, sum(a.steps) AS steps
-          FROM public.ai_usage a WHERE a.day > public._ai_today() - 14 GROUP BY 1, 2),
+          FROM public.ai_usage_ledger a WHERE a.day > public._ai_today() - 14 GROUP BY 1, 2),
   o AS (SELECT a.day, (a.user_id IN (SELECT user_id FROM ex)) AS x, count(DISTINCT a.user_id) AS users, sum(a.messages) AS messages
           FROM public.ai_own_usage a WHERE a.day > public._ai_today() - 14 GROUP BY 1, 2),
   m AS (SELECT a.day, (a.user_id IN (SELECT user_id FROM ex)) AS x, count(DISTINCT a.user_id) AS users, sum(a.calls) AS calls, sum(a.errors) AS errors
@@ -6267,7 +6291,7 @@ CREATE FUNCTION "public"."agent_ai_usage_check"() RETURNS TABLE("day" "date", "m
          count(*) FILTER (WHERE e.user_id IS NULL),
          count(*) FILTER (WHERE e.reason <> 'manual'),
          count(*) FILTER (WHERE e.reason = 'manual')
-    FROM public.ai_usage a
+    FROM public.ai_usage_ledger a
     LEFT JOIN public.stats_exclusions_effective e ON e.user_id = a.user_id
    WHERE a.day > public._ai_today() - 30
    GROUP BY a.day
@@ -6562,6 +6586,9 @@ CREATE FUNCTION "public"."ai_usage_cleanup"() RETURNS "void"
     AS $$
   DELETE FROM public.ai_usage_events WHERE at < clock_timestamp() - interval '1 day';
   DELETE FROM public.ai_usage WHERE day < public._ai_today() - 60;
+  DELETE FROM public.ai_usage_ledger WHERE day < public._ai_today() - 400;
+  DELETE FROM public.ai_own_usage WHERE day < public._ai_today() - 400;
+  DELETE FROM public.mcp_usage WHERE day < public._ai_today() - 400;
 $$;
 
 
@@ -22194,6 +22221,18 @@ CREATE TABLE "public"."ai_usage_events" (
 
 
 --
+-- Name: ai_usage_ledger; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE "public"."ai_usage_ledger" (
+    "user_id" "uuid" NOT NULL,
+    "day" "date" NOT NULL,
+    "messages" integer DEFAULT 0 NOT NULL,
+    "steps" integer DEFAULT 0 NOT NULL
+);
+
+
+--
 -- Name: answers; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -24335,6 +24374,14 @@ ALTER TABLE ONLY "public"."ai_own_usage"
 
 
 --
+-- Name: ai_usage_ledger ai_usage_ledger_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY "public"."ai_usage_ledger"
+    ADD CONSTRAINT "ai_usage_ledger_pkey" PRIMARY KEY ("user_id", "day");
+
+
+--
 -- Name: ai_usage ai_usage_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25587,6 +25634,13 @@ CREATE INDEX "ai_usage_events_user_at_idx" ON "public"."ai_usage_events" USING "
 
 
 --
+-- Name: ai_usage_ledger_day_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "ai_usage_ledger_day_idx" ON "public"."ai_usage_ledger" USING "btree" ("day");
+
+
+--
 -- Name: app_rating_prompt_events_created_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -26651,6 +26705,13 @@ CREATE TRIGGER "a_guard_resource_name_len" BEFORE INSERT OR UPDATE OF "name" ON 
 
 
 --
+-- Name: ai_usage ai_usage_to_ledger; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER "ai_usage_to_ledger" AFTER INSERT OR UPDATE OF "messages", "steps" ON "public"."ai_usage" FOR EACH ROW EXECUTE FUNCTION "public"."_ai_usage_to_ledger"();
+
+
+--
 -- Name: app_ratings app_ratings_after_unlink; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -27606,14 +27667,6 @@ ALTER TABLE ONLY "public"."ai_key_vaults"
 
 
 --
--- Name: ai_own_usage ai_own_usage_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY "public"."ai_own_usage"
-    ADD CONSTRAINT "ai_own_usage_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
---
 -- Name: ai_usage_events ai_usage_events_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -28194,14 +28247,6 @@ ALTER TABLE ONLY "public"."mcp_tokens"
 
 ALTER TABLE ONLY "public"."mcp_tokens"
     ADD CONSTRAINT "mcp_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
-
-
---
--- Name: mcp_usage mcp_usage_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY "public"."mcp_usage"
-    ADD CONSTRAINT "mcp_usage_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE;
 
 
 --
@@ -28950,6 +28995,12 @@ ALTER TABLE "public"."ai_usage" ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE "public"."ai_usage_events" ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: ai_usage_ledger; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE "public"."ai_usage_ledger" ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: answers; Type: ROW SECURITY; Schema: public; Owner: -
@@ -30368,5 +30419,5 @@ ALTER TABLE "public"."user_market_library" ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 6JhsuSfRsaOCsFIpFLXWlZuprBoLqDAeEBP9ChXwgIGVRDP564NEPZaSNhmpAAo
+\unrestrict Ae8trwRIGwLmvIak50wsdosE9LLReMs0m1xq2LH6irtShhHqZpFRx4uJwe1GkcN
 
