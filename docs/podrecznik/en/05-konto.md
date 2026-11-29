@@ -363,17 +363,17 @@ account there, with the same actions. The connector address and steps are in the
 
 1. Copy the connector address with [Copy].
 2. In the AI app, add a custom connector (MCP server) and paste the address.
-3. Sign in to Familijna and choose [Allow].
+3. Sign in to Familijna and choose [Allow|check].
 
 ![Connector access consent](zrzut:account-ai-consent)
 
-Connected apps are listed in the same section; [Disconnect] takes away their access to your account.
+Connected apps are listed in the same section; [Disconnect|cancel] takes away their access to your account.
 
 Your app can't sign in to the connector, or you want the plain API (e.g. your own GPT
 with actions, an automation, a script)? Choose [Create API key], name it and copy the
 key — it is shown only once. The app sends it in the `Authorization: Bearer …` header.
 The API description (OpenAPI) address is in the same section. A key gives the same
-access as your account — treat it like a password; [Delete] next to a key turns it off
+access as your account — treat it like a password; [Delete|trash] next to a key turns it off
 at once. You can have up to 10 keys.
 
 ![New API key](zrzut:account-ai-apikey)

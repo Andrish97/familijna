@@ -106,6 +106,13 @@ function walk(dir, exts, out = []) {
   return out;
 }
 
+// Nazwy ikon silnika (web/shared/js/core/icons.js, obiekt ICONS).
+const ICON_NAMES = (() => {
+  const src = fs.readFileSync(path.join(ROOT, "web/shared/js/core/icons.js"), "utf8");
+  const block = src.slice(src.indexOf("export const ICONS"), src.indexOf("});", src.indexOf("export const ICONS")));
+  return new Set([...block.matchAll(/^\s*"?([\w-]+)"?\s*:/gm)].map((m) => m[1]));
+})();
+
 // Etykieta przycisku → ikona, zebrane z data-i18n + data-i18n-icon w HTML
 // i z iconText("ikona", t("klucz")) w JS. Przy kilku ikonach — najczęstsza.
 function buildIconMap(tr) {
@@ -135,6 +142,15 @@ function buildIconMap(tr) {
     // Przyciski opisane w JS: { i18n: "klucz", iconName: "ikona" } (np. core/blocking-screen.js).
     for (const m of src.matchAll(/i18n:\s*"([^"]+)",\s*iconName:\s*"([^"]+)"/g)) vote(m[1], m[2]);
     for (const m of src.matchAll(/iconText\(\s*["']([\w-]+)["']\s*,\s*t\(\s*["']([\w.]+)["']/g)) vote(m[2], m[1]);
+    // Pomocnicze funkcje przycisków (np. textButton("plus", t("klucz")),
+    // button("klucz", "btn sm", "plus"), iconButton("trash", "klucz")):
+    // w argumentach jeden klucz tłumaczenia i jedna znana ikona, w dowolnej kolejności.
+    for (const m of src.matchAll(/\b\w*[Bb]utton\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)) {
+      const lits = [...m[1].matchAll(/["']([\w.-]+)["']/g)].map((x) => x[1]);
+      const ic = lits.find((x) => ICON_NAMES.has(x));
+      const key = lits.find((x) => x.includes(".") && typeof lookup(tr, x) === "string");
+      if (ic && key) vote(key, ic);
+    }
   }
   const map = new Map();
   for (const [label, m] of votes) map.set(label, [...m].sort((a, b) => b[1] - a[1])[0][0]);

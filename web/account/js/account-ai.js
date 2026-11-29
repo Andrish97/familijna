@@ -314,12 +314,12 @@ function copyRow(value, labelKey) {
 }
 
 // Wiersz tokenu: nazwa, daty, Odłącz/Usuń.
-function tokenRow(c, revokeKey) {
+function tokenRow(c, revokeKey, iconName) {
   const item = el("div", "account-ai-key");
   const used = c.last_used_at ? new Date(c.last_used_at).toLocaleDateString() : "—";
   const text = el("div", "choice-text account-ai-key-main");
   text.append(el("span", "choice-label", { text: c.client_name }), el("span", "hint", { text: t("account.ai.mcp.lastUsed", { date: used }) }));
-  const revoke = button(revokeKey, "btn sm danger");
+  const revoke = button(revokeKey, "btn sm danger", iconName);
   revoke.addEventListener("click", async () => {
     const ok = await confirmModal({
       title: t(c.kind === "api_key" ? "account.ai.apiKeys.revokeTitle" : "account.ai.mcp.revokeTitle"),
@@ -376,7 +376,7 @@ async function renderConnectors() {
 
   const api = el("div", "stack account-ai-api");
   api.append(el("div", "field-label", { text: t("account.ai.apiKeys.title") }), el("div", "hint", { text: t("account.ai.apiKeys.hint") }));
-  for (const c of keys) api.append(tokenRow(c, "account.ai.apiKeys.revoke"));
+  for (const c of keys) api.append(tokenRow(c, "account.ai.apiKeys.revoke", "trash"));
   const create = button("account.ai.apiKeys.create", "btn sm account-ai-api-create", "plus");
   create.addEventListener("click", () => { void createApiKey(); });
   const actions = el("div", "cluster cluster--end account-actions");
@@ -386,7 +386,7 @@ async function renderConnectors() {
 
   if (!apps.length) return;
   box.append(el("div", "field-label", { text: t("account.ai.mcp.connected") }));
-  for (const c of apps) box.append(tokenRow(c, "account.ai.mcp.revoke"));
+  for (const c of apps) box.append(tokenRow(c, "account.ai.mcp.revoke", "cancel"));
 }
 
 // Zgoda na dostęp łącznika AI (decyzja 19/20): Claude albo ChatGPT kieruje przez

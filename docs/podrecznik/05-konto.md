@@ -333,7 +333,7 @@ Klucze trzymasz w *Ustawieniach konta*, w sekcji „Asystent AI”:
 ![Okno dodawania klucza](zrzut:account-ai-add)
 
 Klucze tworzą listę: zaznaczony jest używany. Przy kluczu [Zmień model] wybiera model
-z listy dostawcy (domyślnie zalecany), a [Usuń] usuwa klucz. [Zablokuj klucze] zamyka
+z listy dostawcy (domyślnie zalecany), a [Usuń|trash] usuwa klucz. [Zablokuj klucze] zamyka
 sejf na tym urządzeniu — przy następnym użyciu podasz hasło.
 
 ![Lista kluczy](zrzut:account-ai-list)
@@ -365,17 +365,17 @@ w *Ustawieniach konta*:
 
 1. Skopiuj adres łącznika przyciskiem [Kopiuj].
 2. W aplikacji AI dodaj własny łącznik (serwer MCP) i wklej adres.
-3. Zaloguj się do Familijnej i wybierz [Zezwól].
+3. Zaloguj się do Familijnej i wybierz [Zezwól|check].
 
 ![Zgoda na dostęp łącznika](zrzut:account-ai-consent)
 
-Połączone aplikacje widzisz w tej samej sekcji; [Odłącz] odbiera im dostęp do konta.
+Połączone aplikacje widzisz w tej samej sekcji; [Odłącz|cancel] odbiera im dostęp do konta.
 
 Aplikacja nie umie się zalogować do łącznika albo chcesz korzystać ze zwykłego API
 (np. własny GPT z akcjami, automatyzacja, skrypt)? Wybierz [Utwórz klucz API], nadaj
 mu nazwę i skopiuj klucz — widać go tylko raz. Aplikacja podaje go w nagłówku
 `Authorization: Bearer …`. Opis API (OpenAPI) ma adres podany w tej samej sekcji.
-Klucz daje taki sam dostęp jak Twoje konto — traktuj go jak hasło; [Usuń] przy kluczu
+Klucz daje taki sam dostęp jak Twoje konto — traktuj go jak hasło; [Usuń|trash] przy kluczu
 od razu go wyłącza. Możesz mieć do 10 kluczy.
 
 ![Nowy klucz API](zrzut:account-ai-apikey)
