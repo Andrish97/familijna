@@ -2783,7 +2783,7 @@
     background: var(--surface-modal);
     --under: var(--surface-modal);
     box-shadow: var(--shadow-sheet);
-    padding: 32px 16px calc(14px + var(--safe-bottom));
+    padding: 32px 16px max(calc(14px + var(--safe-bottom)), calc(var(--keyboard-h, 0px) + 10px));
     padding-left: calc(16px + env(safe-area-inset-left, 0px));
     padding-right: calc(16px + env(safe-area-inset-right, 0px));
     display: flex;
@@ -2793,20 +2793,13 @@
     overflow: clip;
     transform: translateY(var(--sheet-drag, 0px));
     animation: sheetUp var(--dur-sheet-in) var(--ease-sheet) both;
+    transition: padding-bottom .25s var(--ease-out);
     will-change: transform;
   }
-  /* Podnoszenie pola nad klawiaturę (device-attrs.js wywołuje to automatycznie
-     na okienku, gdy strona nie ma dokąd się przewinąć): góra okna (nagłówek
-     i przyciski zamykania) zostaje w miejscu (translate: none), a reszta (treść)
-     podjeżdża z płynną animacją (translateY o --keyboard-lift). */
-  :where(:root[data-sheet]) .overlay.modal--sheet.sheet-active.keyboard-lift > .modal {
-    translate: none;
-  }
-  :where(:root[data-sheet]) .overlay.modal--sheet.sheet-active.keyboard-lift .sheet-modal-body {
-    translate: 0 calc(-1 * var(--keyboard-lift, 0px));
-    transition: translate .25s var(--ease-out);
-  }
-  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-lift .ai-chat-quota {
+  /* Klawiatura w arkuszu: dolna krawędź pola podnosi się o --keyboard-h,
+     nagłówek i przyciski zostają sztywno u góry, a czat mieści się ściśle
+     pomiędzy linią rozdzielającą a dołem (klawiaturą) bez wjeżdżania pod nagłówek. */
+  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active .ai-chat-quota {
     display: none;
   }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-dragging .modal { animation: none; transition: none; }

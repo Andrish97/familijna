@@ -118,33 +118,21 @@ test("4. Warstwy z-index: wskazywanie AI (.ai-pointer, .ai-pointer-note) ma z-in
   );
 });
 
-test("5. Podnoszenie pola nad klawiaturę w arkuszu: gotowe rozwiązanie silnika stylów (.keyboard-lift) unosi .sheet-modal-body, a góra okna zostaje w miejscu", () => {
+test("5. Pole czatu mieści się ściśle między linią rozdzielającą nagłówka a klawiaturą: .modal--sheet animuje padding-bottom z użyciem --keyboard-h", () => {
   const css = read("web/shared/style/components.css");
 
-  // Sprawdzamy regułę dla .keyboard-lift w arkuszu (.modal--sheet.sheet-active)
-  const matchModal = css.match(/\.overlay\.modal--sheet\.sheet-active\.keyboard-lift\s*>\s*\.modal\s*\{([^}]*)\}/);
-  const matchBody = css.match(/\.overlay\.modal--sheet\.sheet-active\.keyboard-lift\s+\.sheet-modal-body\s*\{([^}]*)\}/);
+  // .modal--sheet.sheet-active .modal ma padding-bottom z --keyboard-h i transition
+  const match = css.match(/\.modal--sheet\.sheet-active\s+\.modal\s*\{([^}]*)\}/);
+  assert.ok(match, "components.css musi zawierać regułę .modal--sheet.sheet-active .modal");
+  const body = match[1];
 
-  assert.ok(matchModal, "components.css musi zawierać regułę zerującą translate dla .modal w arkuszu z .keyboard-lift");
-  assert.ok(matchBody, "components.css musi zawierać regułę podnoszącą .sheet-modal-body dla .keyboard-lift");
-
-  const modalBody = matchModal[1];
-  const bodyText = matchBody[1];
-
-  // Modal ma translate: none (góra zostaje w miejscu)
   assert.ok(
-    /translate:\s*none/.test(modalBody),
-    `W arkuszu .modal musi mieć translate: none, aby góra i nagłówek zostały w miejscu, aktualnie: ${modalBody.trim()}`,
-  );
-
-  // sheet-modal-body ma translate z --keyboard-lift i transition
-  assert.ok(
-    /translate:[^;]*--keyboard-lift/.test(bodyText),
-    `.sheet-modal-body musi być unoszone przez translate z --keyboard-lift, aktualnie: ${bodyText.trim()}`,
+    /padding(?:-bottom)?:[^;]*--keyboard-h/.test(body),
+    `.modal--sheet.sheet-active .modal musi mieć padding uwzględniający --keyboard-h, aby pole stało nad klawiaturą, aktualnie: ${body.trim()}`,
   );
   assert.ok(
-    /transition:[^;]*translate/.test(bodyText),
-    `.sheet-modal-body musi posiadać transition: translate dla płynnej animacji, aktualnie: ${bodyText.trim()}`,
+    /transition:[^;]*padding-bottom/.test(body),
+    `.modal--sheet.sheet-active .modal musi mieć transition: padding-bottom dla płynnej animacji, aktualnie: ${body.trim()}`,
   );
 });
 

@@ -121,6 +121,9 @@ function revealAboveKeyboard(el, kb) {
     if (step > 0) { smoothScroll(node, step); delta -= step; }
   }
   if (delta <= 0) return;
+  // W oknach od dołu (.modal--sheet) dół okna podnosi się przez padding-bottom (--keyboard-h w components.css).
+  // Okno nie używa keyboard-lift (translate), aby treść nie wjeżdżała pod nagłówek i przyciski.
+  if (overlay?.classList.contains("modal--sheet")) return;
   if (lift) {
     // Powierzchnia skalowana (Control: zoom) -- przesunięcie w jej pikselach.
     const box = liftedBox(lift) || lift;
