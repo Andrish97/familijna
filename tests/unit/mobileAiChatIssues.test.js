@@ -117,3 +117,25 @@ test("4. Warstwy z-index: wskazywanie AI (.ai-pointer, .ai-pointer-note) ma z-in
     `.ai-pointer-note musi mieć z-index nad menu mobilnym (np. calc(var(--z-topbar-menu) + 10)), aktualna treść: ${noteBody.trim()}`,
   );
 });
+
+test("5. Płynne podnoszenie pola nad klawiaturę: .keyboard-shrink animuje padding-bottom z użyciem --keyboard-h, góra i nagłówek zostają w miejscu", () => {
+  const css = read("web/shared/style/components.css");
+
+  // Sprawdzamy regułę dla .modal--sheet.sheet-active.keyboard-shrink .modal
+  const match = css.match(/\.modal--sheet\.sheet-active\.keyboard-shrink\s+\.modal\s*\{([^}]*)\}/);
+  assert.ok(match, "components.css musi zawierać regułę .modal--sheet.sheet-active.keyboard-shrink .modal");
+  const body = match[1];
+
+  // Musi zawierać transition na padding-bottom
+  assert.ok(
+    /transition:[^;]*padding-bottom/.test(body),
+    `Reguła .keyboard-shrink .modal musi zawierać transition dla padding-bottom (płynna animacja), aktualnie: ${body.trim()}`,
+  );
+
+  // Musi używać --keyboard-h do podnoszenia dołu okna nad klawiaturę
+  assert.ok(
+    /padding-bottom:[^;]*--keyboard-h/.test(body),
+    `Reguła .keyboard-shrink .modal musi dynamicznie podnosić dolną krawędź o --keyboard-h, aktualnie: ${body.trim()}`,
+  );
+});
+

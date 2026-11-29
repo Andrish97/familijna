@@ -3038,18 +3038,25 @@
     animation: sheetUp var(--dur-sheet-in) var(--ease-sheet) both;
     will-change: transform;
   }
-  /* Okno skracane przy klawiaturze (.keyboard-shrink, czat AI): nakładka =
-     widoczny obszar ekranu (--vv-top/--vv-h z core/device-attrs.js); góra okna
-     zostaje, okno kończy się nad klawiaturą, przesuwa się tylko dół (pole). */
+  /* Okno dopasowane do klawiatury (.keyboard-shrink, czat AI):
+     Góra okna z nagłówkiem i przyciskami zostaje w miejscu (pełna wysokość arkusza).
+     Dolna krawędź pola wpisywania płynnie przesuwa się nad klawiaturę o --keyboard-h,
+     a lista wiadomości (.ai-log) dopasowuje wysokość i przewija się z animacją. */
   :where(:root[data-sheet]) body.sheet-open .overlay.modal--sheet.sheet-active.keyboard-shrink {
-    inset: auto 0;
-    top: var(--vv-top, 0px);
-    height: var(--vv-h, 100dvh);
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    overflow: hidden;
+    overflow: clip;
   }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.keyboard-shrink .modal {
-    height: calc(var(--vv-h, 100dvh) - max(16px, env(safe-area-inset-top, 0px) + 12px));
+    height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px) + 12px));
+    padding-bottom: max(calc(14px + var(--safe-bottom)), calc(var(--keyboard-h, 0px) + 10px));
+    transition: padding-bottom var(--dur-base, 0.2s) var(--ease-out, ease);
   }
-  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-shrink .modal { padding-bottom: 10px; }
+  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-shrink .ai-chat-quota {
+    display: none;
+  }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-dragging .modal { animation: none; transition: none; }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-settling .modal { animation: none; transition: transform .22s var(--ease-out); }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-closing .modal { animation: sheetDown var(--dur-sheet-out) cubic-bezier(.4, 0, 1, 1) both; }

@@ -187,7 +187,11 @@ function applyKeyboard() {
   applyVisualViewport();
   const root = document.documentElement;
   const covered = keyboardHeight(); // zawsze: zapamiętuje pełną wysokość okna
-  const kb = root.dataset.input === "touch" && editableFocused() ? covered : 0;
+  // keyboardLikely (z page-boot.js) trzyma stan po micro-blurze (np. kliknięcie Wyślij)
+  const isFocused = typeof globalThis.FamilijnaDevice !== "undefined" && globalThis.FamilijnaDevice.keyboardLikely
+    ? globalThis.FamilijnaDevice.keyboardLikely()
+    : editableFocused();
+  const kb = isFocused ? covered : 0;
   if (kb === keyboardH) return;
   keyboardH = kb;
   root.toggleAttribute("data-keyboard", kb > 0);

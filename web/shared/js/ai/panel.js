@@ -505,7 +505,16 @@ export async function mountAiPanel({ pageId }) {
   });
   btnStop.addEventListener("click", () => abort?.abort());
   // Pole rośnie z tekstem (do max-height w CSS); Enter = nowa linia,
-  // wysyła przycisk albo Ctrl/⌘+Enter.
+  // wysyła przycisk albo Ctrl/⌘+Enter. Płynne śledzenie po otwarciu klawiatury:
+  const trackScroll = () => {
+    if (overlay.hidden) return;
+    requestAnimationFrame(scrollEnd);
+    setTimeout(scrollEnd, 100);
+    setTimeout(scrollEnd, 200);
+    setTimeout(scrollEnd, 300);
+  };
+  input.addEventListener("focus", trackScroll);
+  if (typeof window !== "undefined") window.addEventListener("resize", trackScroll, { passive: true });
   const fitInput = () => {
     const prevH = input.style.getPropertyValue("--ai-input-h");
     const selStart = input.selectionStart;
