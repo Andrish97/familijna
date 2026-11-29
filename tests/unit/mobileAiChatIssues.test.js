@@ -118,24 +118,33 @@ test("4. Warstwy z-index: wskazywanie AI (.ai-pointer, .ai-pointer-note) ma z-in
   );
 });
 
-test("5. Płynne podnoszenie pola nad klawiaturę: .keyboard-shrink animuje padding-bottom z użyciem --keyboard-h, góra i nagłówek zostają w miejscu", () => {
+test("5. Podnoszenie pola nad klawiaturę w arkuszu: gotowe rozwiązanie silnika stylów (.keyboard-lift) unosi .sheet-modal-body, a góra okna zostaje w miejscu", () => {
   const css = read("web/shared/style/components.css");
 
-  // Sprawdzamy regułę dla .modal--sheet.sheet-active.keyboard-shrink .modal
-  const match = css.match(/\.modal--sheet\.sheet-active\.keyboard-shrink\s+\.modal\s*\{([^}]*)\}/);
-  assert.ok(match, "components.css musi zawierać regułę .modal--sheet.sheet-active.keyboard-shrink .modal");
-  const body = match[1];
+  // Sprawdzamy regułę dla .keyboard-lift w arkuszu (.modal--sheet.sheet-active)
+  const matchModal = css.match(/\.overlay\.modal--sheet\.sheet-active\.keyboard-lift\s*>\s*\.modal\s*\{([^}]*)\}/);
+  const matchBody = css.match(/\.overlay\.modal--sheet\.sheet-active\.keyboard-lift\s+\.sheet-modal-body\s*\{([^}]*)\}/);
 
-  // Musi zawierać transition na padding-bottom
+  assert.ok(matchModal, "components.css musi zawierać regułę zerującą translate dla .modal w arkuszu z .keyboard-lift");
+  assert.ok(matchBody, "components.css musi zawierać regułę podnoszącą .sheet-modal-body dla .keyboard-lift");
+
+  const modalBody = matchModal[1];
+  const bodyText = matchBody[1];
+
+  // Modal ma translate: none (góra zostaje w miejscu)
   assert.ok(
-    /transition:[^;]*padding-bottom/.test(body),
-    `Reguła .keyboard-shrink .modal musi zawierać transition dla padding-bottom (płynna animacja), aktualnie: ${body.trim()}`,
+    /translate:\s*none/.test(modalBody),
+    `W arkuszu .modal musi mieć translate: none, aby góra i nagłówek zostały w miejscu, aktualnie: ${modalBody.trim()}`,
   );
 
-  // Musi używać --keyboard-h do podnoszenia dołu okna nad klawiaturę
+  // sheet-modal-body ma translate z --keyboard-lift i transition
   assert.ok(
-    /padding-bottom:[^;]*--keyboard-h/.test(body),
-    `Reguła .keyboard-shrink .modal musi dynamicznie podnosić dolną krawędź o --keyboard-h, aktualnie: ${body.trim()}`,
+    /translate:[^;]*--keyboard-lift/.test(bodyText),
+    `.sheet-modal-body musi być unoszone przez translate z --keyboard-lift, aktualnie: ${bodyText.trim()}`,
+  );
+  assert.ok(
+    /transition:[^;]*translate/.test(bodyText),
+    `.sheet-modal-body musi posiadać transition: translate dla płynnej animacji, aktualnie: ${bodyText.trim()}`,
   );
 });
 

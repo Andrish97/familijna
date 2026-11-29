@@ -99,8 +99,6 @@ function pageLocked() {
 }
 
 function revealAboveKeyboard(el, kb) {
-  // okno skracane do widocznego obszaru (CSS: .keyboard-shrink) — bez podnoszenia
-  if (el.closest(".keyboard-shrink")) return;
   const overlay = el.closest(".overlay");
   const lift = overlay || (pageLocked() ? el.closest("main") : null);
   // Podniesienia innego miejsca (fokus przeszedł gdzie indziej) nie trzymamy.
@@ -109,8 +107,10 @@ function revealAboveKeyboard(el, kb) {
   const rect = el.getBoundingClientRect();
   const top = rect.top - pending;
   const bottom = rect.bottom - pending;
-  // Okno zasłania górny pasek, więc wtedy granicą jest góra ekranu.
-  const topbarBottom = overlay ? 0 : document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0;
+  // Okno zasłania górny pasek, więc granicą jest góra ekranu, ale nagłówek okna w arkuszu musi zostać.
+  const topbarBottom = overlay
+    ? overlay.querySelector(".sheet-modal-top")?.getBoundingClientRect().bottom || 0
+    : document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0;
   // Pole wyższe niż widoczna część: jego górny brzeg zostaje pod paskiem.
   let delta = Math.round(Math.min(bottom - (window.innerHeight - kb - FIELD_GAP), top - topbarBottom - FIELD_GAP));
   if (delta <= 0) return;

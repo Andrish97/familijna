@@ -2795,23 +2795,18 @@
     animation: sheetUp var(--dur-sheet-in) var(--ease-sheet) both;
     will-change: transform;
   }
-  /* Okno dopasowane do klawiatury (.keyboard-shrink, czat AI):
-     Góra okna z nagłówkiem i przyciskami zostaje w miejscu (pełna wysokość arkusza).
-     Dolna krawędź pola wpisywania płynnie przesuwa się nad klawiaturę o --keyboard-h,
-     a lista wiadomości (.ai-log) dopasowuje wysokość i przewija się z animacją. */
-  :where(:root[data-sheet]) body.sheet-open .overlay.modal--sheet.sheet-active.keyboard-shrink {
-    position: fixed;
-    inset: 0;
-    height: 100dvh;
-    overflow: hidden;
-    overflow: clip;
+  /* Podnoszenie pola nad klawiaturę (device-attrs.js wywołuje to automatycznie
+     na okienku, gdy strona nie ma dokąd się przewinąć): góra okna (nagłówek
+     i przyciski zamykania) zostaje w miejscu (translate: none), a reszta (treść)
+     podjeżdża z płynną animacją (translateY o --keyboard-lift). */
+  :where(:root[data-sheet]) .overlay.modal--sheet.sheet-active.keyboard-lift > .modal {
+    translate: none;
   }
-  :where(:root[data-sheet]) .modal--sheet.sheet-active.keyboard-shrink .modal {
-    height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px) + 12px));
-    padding-bottom: max(calc(14px + var(--safe-bottom)), calc(var(--keyboard-h, 0px) + 10px));
-    transition: padding-bottom var(--dur-base, 0.2s) var(--ease-out, ease);
+  :where(:root[data-sheet]) .overlay.modal--sheet.sheet-active.keyboard-lift .sheet-modal-body {
+    translate: 0 calc(-1 * var(--keyboard-lift, 0px));
+    transition: translate .25s var(--ease-out);
   }
-  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-shrink .ai-chat-quota {
+  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-lift .ai-chat-quota {
     display: none;
   }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-dragging .modal { animation: none; transition: none; }
@@ -2857,6 +2852,11 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+  }
+  :where(:root[data-sheet]) .modal--sheet.sheet-active .sheet-modal-top {
+    position: relative;
+    z-index: 2;
+    background: var(--surface-modal);
   }
   :where(:root[data-sheet]) .modal--sheet.sheet-active .sheet-modal-head {
     flex: 0 0 auto;
