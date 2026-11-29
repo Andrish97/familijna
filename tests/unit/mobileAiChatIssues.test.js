@@ -118,21 +118,16 @@ test("4. Warstwy z-index: wskazywanie AI (.ai-pointer, .ai-pointer-note) ma z-in
   );
 });
 
-test("5. Pole czatu mieści się ściśle między linią rozdzielającą nagłówka a klawiaturą: .modal--sheet animuje padding-bottom z użyciem --keyboard-h", () => {
+test("5. Pole czatu mieści się ściśle między linią rozdzielającą nagłówka a klawiaturą: góra okna zakotwiczona, czat kurczy się nad klawiaturę", () => {
   const css = read("web/shared/style/components.css");
 
-  // .modal--sheet.sheet-active .modal ma padding-bottom z --keyboard-h i transition
-  const match = css.match(/\.modal--sheet\.sheet-active\s+\.modal\s*\{([^}]*)\}/);
-  assert.ok(match, "components.css musi zawierać regułę .modal--sheet.sheet-active .modal");
-  const body = match[1];
+  // Sprawdzamy reguły dla modal--fill w arkuszu
+  const hasTopAnchor = /:has\(\.modal--fill\)[\s\S]*?justify-content:\s*flex-start/.test(css)
+    || /\.modal--fill[\s\S]*?margin-top:/.test(css);
+  assert.ok(hasTopAnchor, "components.css: okno .modal--fill musi mieć zakotwiczoną górę (justify-content: flex-start / margin-top), aby góra okna nie zjeżdżała");
 
-  assert.ok(
-    /padding(?:-bottom)?:[^;]*--keyboard-h/.test(body),
-    `.modal--sheet.sheet-active .modal musi mieć padding uwzględniający --keyboard-h, aby pole stało nad klawiaturą, aktualnie: ${body.trim()}`,
-  );
-  assert.ok(
-    /transition:[^;]*padding-bottom/.test(body),
-    `.modal--sheet.sheet-active .modal musi mieć transition: padding-bottom dla płynnej animacji, aktualnie: ${body.trim()}`,
-  );
+  const hasKeyboardCap = /\.modal--fill[\s\S]*?max-height:[^;]*--keyboard-h/.test(css)
+    || /\[data-keyboard\][\s\S]*?\.modal--fill[\s\S]*?max-height:/.test(css);
+  assert.ok(hasKeyboardCap, "components.css: .modal--fill musi ograniczać max-height o --keyboard-h, aby pole stało bezpośrednio nad klawiaturą bez odstępu");
 });
 
