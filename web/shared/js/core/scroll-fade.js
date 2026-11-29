@@ -26,11 +26,13 @@ export const SCROLL_FADE_SELECTOR = [
   ".shareList",
   ".tasks-scroll",
   "#shareDeviceCurrentContent",
-  // okna: ciało arkusza na telefonie i treść okien uni-modal
+  // okna: ciało arkusza na telefonie i treść okien uni-modal, czat AI
   ".sheet-modal-body",
   ".uni-body",
   ".uni-modal > .mSub",
   ".modal-scroll",
+  ".ai-log",
+  ".ai-chats",
   // edytor gry, edycja pytania (Eksplorator), ustawienia gry i Control
   ".listShell",
   "#gsContent",

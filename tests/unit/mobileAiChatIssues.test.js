@@ -131,3 +131,20 @@ test("5. Pole czatu mieści się ściśle między linią rozdzielającą nagłó
   assert.ok(hasKeyboardCap, "components.css: .modal--fill musi ograniczać max-height o --keyboard-h, aby pole stało bezpośrednio nad klawiaturą bez odstępu");
 });
 
+test("6. Gradient rozmycia góra-dół w polu czatu (scroll-fade jak na liście gier): .ai-log posiada klasę .scroll-fade i rejestr w scroll-fade.js", () => {
+  const panelJs = read("web/shared/js/ai/panel.js");
+  const scrollFadeJs = read("web/shared/js/core/scroll-fade.js");
+
+  // .ai-log w panel.js musi mieć klasę scroll-fade
+  assert.ok(
+    /ai-log[^"']*scroll-fade/.test(panelJs),
+    "panel.js: element log (.ai-log) musi mieć klasę .scroll-fade dla gradientu rozmycia góra-dół",
+  );
+
+  // .ai-log musi być w SCROLL_FADE_SELECTOR w scroll-fade.js
+  assert.ok(
+    scrollFadeJs.includes(".ai-log"),
+    "scroll-fade.js: SCROLL_FADE_SELECTOR musi zawierać .ai-log dla automatycznej obsługi gradientu",
+  );
+});
+
