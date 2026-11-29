@@ -445,19 +445,25 @@ export async function mountAiPanel({ pageId }) {
         await loadConversation();
       });
       del.addEventListener("click", async () => {
-        const ok = await confirmModal({
-          title: t("aiChat.deleteChatTitle"),
-          text: t("aiChat.deleteChatText", { title: c.title || t("aiChat.untitled") }),
-          okText: t("aiChat.deleteOk"),
-          cancelText: t("aiChat.confirm.cancel"),
-        });
-        if (!ok) return;
-        await deleteChat(c.id).catch(() => {});
-        if (chatId === c.id) { chatId = null; writeState({ chatId }); await loadConversation(); }
-        row.remove();
-        if (!chatsList.childElementCount) {
-          btnDeleteAll.hidden = true;
-          chatsList.append(el("div", "hint", { text: t("aiChat.historyEmpty") }));
+        if (confirming) return;
+        confirming = true;
+        try {
+          const ok = await confirmModal({
+            title: t("aiChat.deleteChatTitle"),
+            text: t("aiChat.deleteChatText", { title: c.title || t("aiChat.untitled") }),
+            okText: t("aiChat.deleteOk"),
+            cancelText: t("aiChat.confirm.cancel"),
+          });
+          if (!ok) return;
+          await deleteChat(c.id).catch(() => {});
+          if (chatId === c.id) { chatId = null; writeState({ chatId }); await loadConversation(); }
+          row.remove();
+          if (!chatsList.childElementCount) {
+            btnDeleteAll.hidden = true;
+            chatsList.append(el("div", "hint", { text: t("aiChat.historyEmpty") }));
+          }
+        } finally {
+          confirming = false;
         }
       });
       row.append(open, del);
@@ -465,21 +471,28 @@ export async function mountAiPanel({ pageId }) {
     }
   }
 
+  let confirming = false;
   toggle.addEventListener("click", () => setOpen(overlay.hidden));
   btnClose.addEventListener("click", () => setOpen(false));
   btnHistory.addEventListener("click", () => { void showChats(); });
   btnDeleteAll.addEventListener("click", async () => {
-    const ok = await confirmModal({
-      title: t("aiChat.deleteAllTitle"),
-      text: t("aiChat.deleteAllText", { count: chatsList.querySelectorAll(".ai-chat-row").length }),
-      okText: t("aiChat.deleteAllOk"),
-      cancelText: t("aiChat.confirm.cancel"),
-    });
-    if (!ok) return;
-    await deleteAllChats().catch(() => {});
-    if (chatId) { chatId = null; writeState({ chatId }); await loadConversation(); }
-    btnDeleteAll.hidden = true;
-    chatsList.replaceChildren(el("div", "hint", { text: t("aiChat.historyEmpty") }));
+    if (confirming) return;
+    confirming = true;
+    try {
+      const ok = await confirmModal({
+        title: t("aiChat.deleteAllTitle"),
+        text: t("aiChat.deleteAllText", { count: chatsList.querySelectorAll(".ai-chat-row").length }),
+        okText: t("aiChat.deleteAllOk"),
+        cancelText: t("aiChat.confirm.cancel"),
+      });
+      if (!ok) return;
+      await deleteAllChats().catch(() => {});
+      if (chatId) { chatId = null; writeState({ chatId }); await loadConversation(); }
+      btnDeleteAll.hidden = true;
+      chatsList.replaceChildren(el("div", "hint", { text: t("aiChat.historyEmpty") }));
+    } finally {
+      confirming = false;
+    }
   });
   btnBackToChat.addEventListener("click", () => setChatsView(false));
   btnNew.addEventListener("click", async () => {
@@ -494,10 +507,22 @@ export async function mountAiPanel({ pageId }) {
   // Pole rośnie z tekstem (do max-height w CSS); Enter = nowa linia,
   // wysyła przycisk albo Ctrl/⌘+Enter.
   const fitInput = () => {
+    const prevH = input.style.getPropertyValue("--ai-input-h");
+    const selStart = input.selectionStart;
+    const selEnd = input.selectionEnd;
     input.style.setProperty("--ai-input-h", "auto");
-    input.style.setProperty("--ai-input-h", `${input.scrollHeight + 2}px`);
+    const nextH = `${input.scrollHeight + 2}px`;
+    if (prevH !== nextH) {
+      input.style.setProperty("--ai-input-h", nextH);
+    } else if (prevH) {
+      input.style.setProperty("--ai-input-h", prevH);
+    }
+    if (document.activeElement === input && selStart !== null && selEnd !== null) {
+      try { input.setSelectionRange(selStart, selEnd); } catch { /* brak zaznaczenia */ }
+    }
   };
   input.value = state.draft || "";
+  fitInput();
   input.addEventListener("input", () => { writeState({ draft: input.value }); fitInput(); });
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }

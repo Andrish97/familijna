@@ -722,7 +722,7 @@
     z-index: var(--z-overlay);
   }
   .overlay.contact-modal-overlay { background: var(--scrim-modal); }
-  .overlay.uni-overlay { background: var(--scrim-modal); } /* okna z core/modal.js */
+  .overlay.uni-overlay { background: var(--scrim-modal); z-index: calc(var(--z-sheet) + 20); } /* okna z core/modal.js — zawsze nad arkuszami (.modal--sheet, E30 czat AI) */
   /* Płynne okno (wyśrodkowane): tło się rozjaśnia, okno wjeżdża lekko z dołu;
      zamknięcie odwrotnie (is-closing trzyma ostatnią klatkę do schowania —
      closeDialog/animateClose w modal-sheet.js). Okno od dołu (arkusz) ma
@@ -3188,11 +3188,11 @@
     width: var(--ai-pt-w, 0); height: var(--ai-pt-h, 0);
     border: 2px solid var(--accent); border-radius: var(--r-md);
     box-shadow: 0 0 0 4px var(--g-35), var(--shadow-lift);
-    pointer-events: none; z-index: var(--z-top);
+    pointer-events: none; z-index: calc(var(--z-topbar-menu) + 10);
   }
   .ai-pointer-note {
     position: fixed; top: var(--ai-pt-top, 0); left: var(--ai-pt-left, 0);
-    width: min(340px, calc(100vw - 16px)); z-index: var(--z-top);
+    width: min(340px, calc(100vw - 16px)); z-index: calc(var(--z-topbar-menu) + 10);
     display: flex; flex-direction: column; gap: 8px; padding: 12px;
     border: 1px solid var(--g-35); box-shadow: var(--shadow-popover);
   }

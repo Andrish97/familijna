@@ -177,8 +177,9 @@ function scheduleReveal() {
 function applyVisualViewport() {
   const vv = window.visualViewport;
   const root = document.documentElement;
+  const vkCover = (vk?.overlaysContent && editableFocused()) ? Math.round(vk.boundingRect?.height || 0) : 0;
   root.style.setProperty("--vv-top", `${Math.round(vv?.offsetTop || 0)}px`);
-  root.style.setProperty("--vv-h", `${Math.round(vv?.height || window.innerHeight)}px`);
+  root.style.setProperty("--vv-h", `${Math.max(0, Math.round(vv?.height || window.innerHeight) - vkCover)}px`);
 }
 
 let keyboardH = 0;
