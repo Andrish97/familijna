@@ -3,6 +3,7 @@
 // edycji, blokady, kontrola równoczesnego zapisu). Te same reguły co strona
 // Ustawień gry; własne pliki dźwięków i motywów wgrywa się na stronie.
 import { uuid, rpc, rows } from "./common.js";
+import { gameActionBlocked } from "./game-gate.js";
 
 // Te same granice co web/games/settings/js/advanced-limits.js (zgodność
 // pilnuje unit/aiChat.test.js) i pola drużyny (LONG_MAX_INPUT).
@@ -193,15 +194,18 @@ export default [
       const [game] = await rows(ctx.db.from("games").select("id,name,settings").eq("id", game_id));
       if (!game) return { error: "not_found" };
       const known = await loadKnown(ctx, game_id);
+      // ustawienia na stronie są dostępne, gdy grę można rozegrać (Moje gry: Ustawienia = Graj)
+      const blocked = await gameActionBlocked(ctx, "play", game_id);
       return {
         game: { id: game.id, name: game.name }, settings: view(game.settings),
+        not_editable: blocked ? { reason_code: blocked.reason_code, reason_params: blocked.reason_params, readiness: blocked.readiness } : undefined,
         options: { themes: known.themes, sounds: known.sounds, questions: known.questions.map((q) => ({ id: q.id, position: q.ord, text: q.text })) },
       };
     },
   },
   {
     name: "update_game_settings",
-    description: "Change a game's settings. Give only the fields to change. Questions: final_questions / round_questions with mode random (drawn before the game) or pick (final: exactly 5 question ids; rounds: ids in playing order, without final questions). Sounds: choose a variant and volume per sound; own sound files are uploaded on the settings page (show_on_page gameSettings sound).",
+    description: "Change a game's settings (only when the game can be played — like the settings page; otherwise the result gives the reason). Give only the fields to change. Questions: final_questions / round_questions with mode random (drawn before the game) or pick (final: exactly 5 question ids; rounds: ids in playing order, without final questions). Sounds: choose a variant and volume per sound; own sound files are uploaded on the settings page (show_on_page gameSettings sound).",
     inputSchema: {
       type: "object",
       properties: {
@@ -229,6 +233,8 @@ export default [
       required: ["game_id"],
     },
     async run(args, ctx) {
+      const blocked = await gameActionBlocked(ctx, "play", args.game_id);
+      if (blocked) return blocked;
       if (args.logo_id) {
         const [logo] = await rows(ctx.db.from("user_logos").select("id").eq("id", args.logo_id));
         if (!logo) return { error: "logo_not_found" };
@@ -252,6 +258,8 @@ export default [
     inputSchema: { type: "object", properties: { game_id: uuid }, required: ["game_id"] },
     confirm: () => "irreversible",
     async run({ game_id }, ctx) {
+      const blocked = await gameActionBlocked(ctx, "play", game_id);
+      if (blocked) return blocked;
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const [game] = await rows(ctx.db.from("games").select("id,settings").eq("id", game_id));
         if (!game) return { error: "not_found" };

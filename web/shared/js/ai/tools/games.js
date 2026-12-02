@@ -1,17 +1,19 @@
 // Narzędzia czatu AI: gry (odczyt, tworzenie, treść, usuwanie, kopia do bazy).
 import { uuid, noArgs, rpc, rows, questionSchema } from "./common.js";
 import { parseQaText } from "../../core/text-import.js";
+import { blockedActions } from "./game-gate.js";
 
 const DESTRUCTIVE_OPS = new Set(["delete_question", "delete_answer", "set_answers"]);
 
 export default [
   {
     name: "list_games",
-    description: "List the user's games: id, name, type (prepared = points set by hand; poll_text = text poll; poll_points = poll with given answers), status (draft, poll_open, poll_stopped, ready).",
+    description: "List the user's games: id, name, type (prepared = points set by hand; poll_text = text poll; poll_points = poll with given answers), status (draft, poll_open, poll_stopped, ready), and not_available — actions disabled now for that game with the reason code (play = playing and its settings, edit, poll_entry = the poll page, poll_open, export, send, duplicate, change_type). Details: get_game.",
     inputSchema: noArgs,
     readOnly: true,
     async run(_args, ctx) {
-      return { games: await rows(ctx.db.from("games").select("id,name,type,status,updated_at").neq("type", "market").order("updated_at", { ascending: false })) };
+      const list = await rows(ctx.db.from("games").select("id,name,type,status,updated_at,rules_state").neq("type", "market").order("updated_at", { ascending: false }));
+      return { games: list.map(({ rules_state: state, ...g }) => ({ ...g, not_available: blockedActions(state) })) };
     },
   },
   {

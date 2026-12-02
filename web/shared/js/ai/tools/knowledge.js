@@ -1,5 +1,6 @@
 // Narzędzia czatu AI: Wskazówki (podręcznik) i przejście na inną stronę.
 import { noArgs } from "./common.js";
+import { PAGE_ACTION, gameActionBlocked } from "./game-gate.js";
 
 const MANUAL_LANGS = new Set(["pl", "en", "uk"]);
 const manualLang = (lang) => (MANUAL_LANGS.has(lang) ? lang : "pl");
@@ -133,7 +134,7 @@ export default [
   },
   {
     name: "open_page",
-    description: "Take the user to a page of the service (e.g. the editor of a game). The chat stays open after the page changes.",
+    description: "Take the user to a page of the service (e.g. the editor of a game). The chat stays open after the page changes. Pages of one game (editor, gameSettings, polls) open only when the game allows it; otherwise the result explains why.",
     where: "browser",
     inputSchema: {
       type: "object",
@@ -143,8 +144,10 @@ export default [
       },
       required: ["page"],
     },
-    run({ page, id }, ctx) {
+    async run({ page, id }, ctx) {
       if (!PAGE_TARGETS.includes(page)) return { error: "unknown_page" };
+      const blocked = await gameActionBlocked(ctx, PAGE_ACTION[page], id);
+      if (blocked) return blocked;
       const href = ctx.navigateTo(page, id || null);
       return href ? { ok: true, href } : { error: "unknown_page" };
     },
