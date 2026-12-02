@@ -148,7 +148,16 @@ test("narzędzia czatu: gry, ustawienia, bazy, logo, ankiety, Rynek, wskazywanie
     // gra za krótka do gry: ustawienia jak na stronie niedostępne — narzędzia podają powód
     const blocked = (await tool(page, "update_game_settings", { game_id: game.id, team_a_name: "X" })).value;
     expect(blocked).toMatchObject({ error: "not_available_for_this_game", action: "play", reason_code: "minQuestions" });
-    expect((await tool(page, "show_on_page", { page: "games", place: "settings", id: game.id, text: "Tu" })).value.error).toBe("not_available_for_this_game");
+    const pointed = (await tool(page, "show_on_page", { page: "games", place: "settings", id: game.id, text: "Tu" })).value;
+    expect(pointed).toMatchObject({ error: "page_not_available", reason: "game_rule", action: "play" });
+    // gra otwarta w innej karcie (blokada jak edytora) — edytor się nie otworzy, czat podaje powód (migracja 549)
+    const other = `e2e-other-${Date.now()}`;
+    await page.evaluate(async ([id, tab]) => window.__sbClient.rpc("acquire_edit_locks", { p_resources: [{ type: "game", id, mode: "exclusive" }], p_tab_id: tab, p_context: "editor", p_mode: "exclusive" }), [game.id, other]);
+    try {
+      expect((await tool(page, "open_page", { page: "editor", id: game.id })).value).toMatchObject({ error: "page_not_available", reason: "open_elsewhere", context: "editor" });
+    } finally {
+      await page.evaluate(async ([id, tab]) => window.__sbClient.rpc("release_edit_locks", { p_resources: [{ type: "game", id, mode: "exclusive" }], p_tab_id: tab }), [game.id, other]);
+    }
     expect((await ok(page, "list_games", {})).games.find((x) => x.id === game.id).not_available?.play).toBe("minQuestions");
     await ok(page, "set_email_notifications", { enabled: false });
     await ok(page, "set_email_notifications", { enabled: true });

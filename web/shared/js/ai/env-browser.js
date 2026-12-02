@@ -50,6 +50,17 @@ export async function browserToolEnv({ navigate }) {
       });
       try { return await res.json(); } catch { return { ok: false, error: `http_${res.status}` }; }
     },
+    // Strona nie działa na tym urządzeniu (mapa nawigacji: deviceGuard, minimalny rozmiar okna).
+    pageDeviceProblem(page) {
+      const spec = PAGES[page];
+      if (!spec) return null;
+      const form = globalThis.FamilijnaDevice?.getDeviceProfile?.()?.formFactor;
+      const forms = spec.deviceGuard?.formFactors;
+      if (forms && form && !forms.includes(form)) return { needs_device: forms, this_device: form };
+      if (spec.minViewportWidth && window.innerWidth < spec.minViewportWidth) return { needs_window_width: spec.minViewportWidth, window_width: window.innerWidth };
+      if (spec.minViewportHeight && window.innerHeight < spec.minViewportHeight) return { needs_window_height: spec.minViewportHeight, window_height: window.innerHeight };
+      return null;
+    },
     navigateTo(page, id) {
       if (!PAGES[page]) return null;
       const href = linkTo(page, id ? { id } : {});

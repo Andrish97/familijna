@@ -4,7 +4,8 @@
 // odsłania kartę/sekcję i podświetla element z krótkim tekstem (ctx.pointAt).
 // Serwer MCP nie ma strony — zwraca link i opis miejsca.
 import { POINT_TARGETS, POINT_PAGES, PAGE_PATHS, NEEDS_ID } from "./targets.js";
-import { PLACE_ACTION, PAGE_ACTION, gameActionBlocked } from "./game-gate.js";
+import { PLACE_ACTION, gameActionBlocked } from "./game-gate.js";
+import { PLACE_PAGE, pageEntryBlocked } from "./page-gate.js";
 
 export default [
   {
@@ -20,7 +21,7 @@ export default [
   },
   {
     name: "show_on_page",
-    description: "Show the user where to do something: go to the page (if needed), open the right tab or section, highlight the element and put your short explanation next to it. Use it when you cannot do the thing yourself (uploading a file, drawing by hand, sounds from files, connecting a device, anything during a game in Control) or when the user asks where something is. Place keys: list_page_places. For places on a selected game/logo/base and for pages of one item, give its id. During a game (Control) only places on Control can be shown. Result shown=false with note: computer_only — tell the user it works on a computer; not_available_now — the element appears only in some state (see its description); explain what has to happen first. Error not_available_for_this_game: the action is disabled for that game (rules) — explain reason_code/readiness instead.",
+    description: "Show the user where to do something: go to the page (if needed), open the right tab or section, highlight the element and put your short explanation next to it. Use it when you cannot do the thing yourself (uploading a file, drawing by hand, sounds from files, connecting a device, anything during a game in Control) or when the user asks where something is. Place keys: list_page_places. For places on a selected game/logo/base and for pages of one item, give its id. During a game (Control) only places on Control can be shown. Result shown=false with note: computer_only — tell the user it works on a computer; not_available_now — the element appears only in some state (see its description); explain what has to happen first. Errors page_not_available / not_available_for_this_game: that page would not open for this game, base or logo (open in another tab or device, not ready, wrong logo editor, not for this device…) — explain the reason instead.",
     inputSchema: {
       type: "object",
       properties: {
@@ -37,9 +38,11 @@ export default [
       if (!target) return { error: "unknown_place", hint: "Use list_page_places." };
       if (NEEDS_ID.has(page) && !id) return { error: "id_required" };
       if (target.select && !id) return { error: "id_required", hint: `Give the ${target.select} id to select.` };
-      // akcja gry wyłączona na stronie (reguły gry) — bez wskazywania, z powodem
-      const action = target.select === "game" ? PLACE_ACTION[place] : (page in PAGE_ACTION ? PAGE_ACTION[page] : null);
-      const blocked = await gameActionBlocked(ctx, action, id);
+      // Strona się nie otworzy (ta strona albo ta, do której prowadzi przycisk) albo
+      // akcja gry wyłączona (reguły gry) — bez wskazywania, z powodem.
+      const opens = NEEDS_ID.has(page) ? page : PLACE_PAGE[page]?.[place];
+      const blocked = (opens && await pageEntryBlocked(ctx, opens, id))
+        || (target.select === "game" && await gameActionBlocked(ctx, PLACE_ACTION[place], id));
       if (blocked) return blocked;
       const note = String(text || "").trim().slice(0, 200);
       if (!ctx.pointAt) {

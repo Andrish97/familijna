@@ -10,8 +10,6 @@ export const PLACE_ACTION = {
   play: "play", settings: "play", edit: "edit", poll: "poll_entry", duplicate: "duplicate",
   change_type: "change_type", export_file: "export", export_to_base: "export", send_copy: "send",
 };
-/** Strona jednej gry → akcja reguł gry. */
-export const PAGE_ACTION = { editor: "edit", gameSettings: "play", polls: "poll_entry" };
 
 /**
  * null, gdy akcja dostępna (albo nie dotyczy gry / reguł nie da się odczytać —
