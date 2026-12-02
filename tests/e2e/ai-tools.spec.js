@@ -138,13 +138,18 @@ test("narzędzia czatu: gry, ustawienia, bazy, logo, ankiety, Rynek, wskazywanie
     const replaced = await ok(page, "create_text_logo", { name: `${STAMP} tekst`, text: "FAM", replace_logo_id: textLogo.id });
     expect(replaced).toMatchObject({ ok: true, replaced: true });
 
-    // import pytań z tekstu (zastępuje treść), reset ustawień, powiadomienia e-mail
+    // reset ustawień (gra gotowa do gry), import pytań z tekstu (zastępuje treść), powiadomienia e-mail
+    await ok(page, "reset_game_settings", { game_id: game.id });
+    expect((await ok(page, "get_game_settings", { game_id: game.id })).settings.team_a_name).toBe("");
     await ok(page, "import_questions_text", { game_id: game.id, text: `@${STAMP} import\n# Pierwsze?\nA / 40\nB / 30\nC / 20\n# Drugie?\n1. X / 50\n2. Y / 30\n3. Z / 10` });
     g = await ok(page, "get_game", { game_id: game.id });
     expect(g.questions.map((q) => q.text)).toEqual(["Pierwsze?", "Drugie?"]);
     expect(g.questions[0].answers.map((a) => a.points)).toEqual([40, 30, 20]);
-    await ok(page, "reset_game_settings", { game_id: game.id });
-    expect((await ok(page, "get_game_settings", { game_id: game.id })).settings.team_a_name).toBe("");
+    // gra za krótka do gry: ustawienia jak na stronie niedostępne — narzędzia podają powód
+    const blocked = (await tool(page, "update_game_settings", { game_id: game.id, team_a_name: "X" })).value;
+    expect(blocked).toMatchObject({ error: "not_available_for_this_game", action: "play", reason_code: "minQuestions" });
+    expect((await tool(page, "show_on_page", { page: "games", place: "settings", id: game.id, text: "Tu" })).value.error).toBe("not_available_for_this_game");
+    expect((await ok(page, "list_games", {})).games.find((x) => x.id === game.id).not_available?.play).toBe("minQuestions");
     await ok(page, "set_email_notifications", { enabled: false });
     await ok(page, "set_email_notifications", { enabled: true });
 
