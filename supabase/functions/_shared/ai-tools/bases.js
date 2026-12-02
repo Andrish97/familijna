@@ -2,6 +2,7 @@
 // Narzędzia czatu AI: bazy pytań (te same endpointy qb_* co Eksplorator bazy).
 // Usunięte pozycje trafiają do kosza bazy (30 dni) — bez okna potwierdzenia.
 import { uuid, uuidList, noArgs, rpc, rows } from "./common.js";
+import { resourcesBusy, baseResources } from "./page-gate.js";
 
 // Dopisek kopiowanego folderu — baseExplorer.defaults.copy (zgodność: unit/aiChat.test.js).
 export const COPY_LABEL = { pl: "kopia", en: "copy", uk: "копія" };
@@ -79,6 +80,7 @@ export default [
       required: ["base_id", "questions"],
     },
     async run({ base_id, folder_name, folder_id, questions }, ctx) {
+      { const busy = await resourcesBusy(ctx, baseResources(base_id, { target: folder_id })); if (busy) return busy; }
       const list = Array.isArray(questions) ? questions : [];
       let res;
       if (folder_name) {
@@ -97,6 +99,7 @@ export default [
     description: "Create a folder in a base (parent_id omitted = top level).",
     inputSchema: { type: "object", properties: { base_id: uuid, parent_id: uuid, name: { type: "string" } }, required: ["base_id", "name"] },
     async run({ base_id, parent_id, name }, ctx) {
+      { const busy = await resourcesBusy(ctx, baseResources(base_id, { target: parent_id })); if (busy) return busy; }
       const res = await rpc(ctx, "qb_create_folder", { p_base_id: base_id, p_parent_id: parent_id || null, p_name: name });
       ctx.changed({ type: "base", id: base_id });
       return { ok: true, result: res };
@@ -107,6 +110,7 @@ export default [
     description: "Replace the text and answers of a base question.",
     inputSchema: { type: "object", properties: { base_id: uuid, question_id: uuid, question: baseQuestion }, required: ["base_id", "question_id", "question"] },
     async run({ base_id, question_id, question }, ctx) {
+      { const busy = await resourcesBusy(ctx, baseResources(base_id, { questions: [question_id] })); if (busy) return busy; }
       const [row] = await rows(ctx.db.from("qb_questions").select("payload").eq("id", question_id).eq("base_id", base_id));
       if (!row) return { error: "not_found" };
       await rpc(ctx, "qb_save_question", { p_base_id: base_id, p_id: question_id, p_payload: payloadOf(question, row.payload || {}) });
@@ -119,6 +123,7 @@ export default [
     description: "Rename a folder in a base.",
     inputSchema: { type: "object", properties: { base_id: uuid, folder_id: uuid, name: { type: "string" } }, required: ["base_id", "folder_id", "name"] },
     async run({ base_id, folder_id, name }, ctx) {
+      { const busy = await resourcesBusy(ctx, baseResources(base_id, { foldersFlat: [folder_id] })); if (busy) return busy; }
       const res = await rpc(ctx, "qb_rename_folder", { p_base_id: base_id, p_id: folder_id, p_name: name });
       ctx.changed({ type: "base", id: base_id });
       return { ok: true, result: res };
@@ -129,6 +134,7 @@ export default [
     description: "Move questions and folders to another folder of the same base (target_folder_id omitted = top level).",
     inputSchema: { type: "object", properties: { base_id: uuid, question_ids: uuidList, folder_ids: uuidList, target_folder_id: uuid }, required: ["base_id"] },
     async run({ base_id, question_ids, folder_ids, target_folder_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, baseResources(base_id, { questions: question_ids, folders: folder_ids, target: target_folder_id })); if (busy) return busy; }
       const res = await rpc(ctx, "qb_move_items", {
         p_base_id: base_id, p_question_ids: question_ids?.length ? question_ids : null,
         p_folder_ids: folder_ids?.length ? folder_ids : null, p_target: target_folder_id || null,
@@ -142,6 +148,7 @@ export default [
     description: "Move questions and folders of a base to the base's trash (restorable for 30 days in the base explorer).",
     inputSchema: { type: "object", properties: { base_id: uuid, question_ids: uuidList, folder_ids: uuidList }, required: ["base_id"] },
     async run({ base_id, question_ids, folder_ids }, ctx) {
+      { const busy = await resourcesBusy(ctx, baseResources(base_id, { questions: question_ids, folders: folder_ids })); if (busy) return busy; }
       const res = await rpc(ctx, "qb_delete_items", {
         p_base_id: base_id, p_question_ids: question_ids?.length ? question_ids : null, p_folder_ids: folder_ids?.length ? folder_ids : null,
       });
@@ -154,6 +161,7 @@ export default [
     description: "Copy questions and folders inside a base into a folder (target_folder_id omitted = top level); copied folders get “(copy)” in the name.",
     inputSchema: { type: "object", properties: { base_id: uuid, question_ids: uuidList, folder_ids: uuidList, target_folder_id: uuid }, required: ["base_id"] },
     async run({ base_id, question_ids, folder_ids, target_folder_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, baseResources(base_id, { target: target_folder_id })); if (busy) return busy; }
       const res = await rpc(ctx, "qb_copy_items", {
         p_base_id: base_id, p_question_ids: question_ids?.length ? question_ids : null, p_folder_ids: folder_ids?.length ? folder_ids : null,
         p_target: target_folder_id || null, p_copy_label: COPY_LABEL[ctx.lang] || COPY_LABEL.pl,
@@ -176,6 +184,12 @@ export default [
       required: ["base_id", "action"],
     },
     async run(a, ctx) {
+      {
+        const tags = a.tag_ids || (a.tag_id ? [a.tag_id] : []);
+        const links = a.action === "attach" || a.action === "detach";
+        const busy = await resourcesBusy(ctx, baseResources(a.base_id, { tags, questions: links ? a.question_ids : [], folders: links ? a.folder_ids : [] }));
+        if (busy) return busy;
+      }
       let res;
       if (a.action === "save") {
         if (!String(a.name || "").trim()) return { ok: false, error: "name_required" };
@@ -203,6 +217,7 @@ export default [
     },
     confirm: ({ action }) => (action === "purge" ? "irreversible" : null),
     async run({ base_id, action, trash_ids }, ctx) {
+      if (action !== "list") { const busy = await resourcesBusy(ctx, baseResources(base_id)); if (busy) return busy; }
       if (action === "list") {
         const rows = await rpc(ctx, "qb_trash_list", { p_base_id: base_id });
         return {
@@ -267,6 +282,7 @@ export default [
     description: "Set the order of folders inside one parent folder of a base (parent_id omitted = top level): give all its folder ids in the new order.",
     inputSchema: { type: "object", properties: { base_id: uuid, parent_id: uuid, folder_ids: uuidList }, required: ["base_id", "folder_ids"] },
     async run({ base_id, parent_id, folder_ids }, ctx) {
+      { const busy = await resourcesBusy(ctx, baseResources(base_id, { target: parent_id, foldersFlat: folder_ids })); if (busy) return busy; }
       const res = await rpc(ctx, "qb_reorder_folders", { p_base_id: base_id, p_parent_id: parent_id || null, p_ordered_ids: folder_ids });
       ctx.changed({ type: "base", id: base_id });
       return res ?? { ok: true };

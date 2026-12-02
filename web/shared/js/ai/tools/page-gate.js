@@ -33,3 +33,32 @@ export async function pageEntryBlocked(ctx, page, id) {
   if (device) return { error: "page_not_available", page: target, reason: "device", ...device, hint: HINT };
   return null;
 }
+
+/**
+ * Przed zmianą: czy zasoby są otwarte gdzie indziej (ai_resources_busy, migracja 549).
+ * resources: [{ type, id, mode?, subtree? }] (puste id pomijane). null = można zmieniać
+ * (albo nie da się sprawdzić — wtedy rozstrzyga baza); inaczej błąd z powodem.
+ */
+export async function resourcesBusy(ctx, resources) {
+  const list = resources.filter((r) => r && (r.type === "my_demo" || r.id));
+  if (!list.length) return null;
+  let r = null;
+  try { r = await rpc(ctx, "ai_resources_busy", { p_resources: list, p_tab: ctx.tabId || null }); } catch { r = null; }
+  if (!r?.busy) return null;
+  return {
+    error: "open_elsewhere", resource_type: r.type, resource_id: r.id, context: r.context || null,
+    hint: "Nothing was changed: this is open right now in another tab or device (context = which page: editor, settings, polls, control, base-explorer, logo-editor…). Ask the user to close it there, then try again.",
+  };
+}
+
+/** Zasoby bazy pytań jak w Eksploratorze: baza współdzielona, pytania, foldery z zawartością, tagi, miejsce docelowe. */
+export function baseResources(baseId, { questions = [], folders = [], tags = [], target = null, foldersFlat = [] } = {}) {
+  return [
+    { type: "base", id: baseId, mode: "shared" },
+    ...(questions || []).map((id) => ({ type: "base_question", id })),
+    ...(folders || []).map((id) => ({ type: "base_folder", id, subtree: true })),
+    ...(foldersFlat || []).map((id) => ({ type: "base_folder", id })),
+    ...(tags || []).map((id) => ({ type: "base_tag", id })),
+    ...(target ? [{ type: "base_folder", id: target, mode: "shared" }] : []),
+  ];
+}

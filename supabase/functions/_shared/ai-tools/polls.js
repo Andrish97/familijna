@@ -3,6 +3,7 @@
 // wznowienie, przerwanie, zaproszenia, podliczenie). Stany gry:
 // draft → poll_open ⇄ poll_stopped → ready (migracja 315).
 import { uuid, uuidList, rpc, rows } from "./common.js";
+import { resourcesBusy } from "./page-gate.js";
 
 const gameArg = { type: "object", properties: { game_id: uuid }, required: ["game_id"] };
 
@@ -35,6 +36,7 @@ export default [
     description: "Start collecting votes in a poll (draft → poll_open). The game must meet the poll rules (see get_game can_open_poll).",
     inputSchema: gameArg,
     async run({ game_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       const g = await pollGame(ctx, game_id);
       if (!g) return { error: "not_found" };
       await rpc(ctx, "poll_open", { p_game_id: game_id, p_key: g.share_key_poll });
@@ -47,6 +49,7 @@ export default [
     description: "Pause voting (poll_open → poll_stopped). Votes are kept; the poll can be resumed or tallied.",
     inputSchema: gameArg,
     async run({ game_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       await rpc(ctx, "poll_stop", { p_game_id: game_id });
       ctx.changed({ type: "game", id: game_id });
       return { ok: true, status: "poll_stopped" };
@@ -57,6 +60,7 @@ export default [
     description: "Resume voting (poll_stopped → poll_open).",
     inputSchema: gameArg,
     async run({ game_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       await rpc(ctx, "poll_resume", { p_game_id: game_id });
       ctx.changed({ type: "game", id: game_id });
       return { ok: true, status: "poll_open" };
@@ -68,6 +72,7 @@ export default [
     inputSchema: gameArg,
     confirm: () => "irreversible",
     async run({ game_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       const res = await rpc(ctx, "poll_abort", { p_game_id: game_id });
       ctx.changed({ type: "game", id: game_id });
       return res;
@@ -83,6 +88,7 @@ export default [
     },
     confirm: () => "send",
     async run({ game_id, friend_user_ids = [], subscriber_ids = [] }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       const data = await rpc(ctx, "poll_share_send", { p_game_id: game_id, p_friend_ids: friend_user_ids, p_subscriber_ids: subscriber_ids });
       if (data?.ok === false) return data;
       const mail = await ctx.sendPollMails(data?.mail);
@@ -114,6 +120,7 @@ export default [
     },
     confirm: () => "irreversible",
     async run({ game_id, text_answers }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       const g = await pollGame(ctx, game_id);
       if (!g) return { error: "not_found" };
       if (g.type === "poll_points") await rpc(ctx, "poll_points_tally", { p_game_id: game_id });
@@ -148,6 +155,7 @@ export default [
     inputSchema: { type: "object", properties: { game_id: uuid, invitation_id: uuid }, required: ["game_id", "invitation_id"] },
     confirm: () => "send",
     async run({ game_id, invitation_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       const data = await rpc(ctx, "poll_share_remind", { p_game_id: game_id, p_task_id: invitation_id });
       if (!data?.ok) return { ok: false, error: data?.err || "failed", cooldown_until: data?.cooldown_until };
       if (data.mail_allowed === false) return { ok: true, mail: "disabled_by_recipient" };
@@ -160,6 +168,7 @@ export default [
     inputSchema: { type: "object", properties: { game_id: uuid, invitation_id: uuid }, required: ["game_id", "invitation_id"] },
     confirm: () => "irreversible",
     async run({ game_id, invitation_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       const data = await rpc(ctx, "poll_share_remove", { p_game_id: game_id, p_task_id: invitation_id });
       ctx.changed({ type: "game", id: game_id });
       return data?.ok === false ? { ok: false, error: data.err } : { ok: true };
@@ -171,6 +180,7 @@ export default [
     inputSchema: gameArg,
     confirm: () => "irreversible",
     async run({ game_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       const aborted = await rpc(ctx, "poll_abort", { p_game_id: game_id });
       if (aborted?.ok === false || !aborted?.share_key_poll) return { ok: false, error: aborted?.err || aborted?.error || "abort_failed" };
       await rpc(ctx, "poll_open", { p_game_id: game_id, p_key: aborted.share_key_poll });

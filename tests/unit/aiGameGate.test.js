@@ -33,7 +33,9 @@ function ctx(extra = {}) {
     db: {
       rpc: async (fn, args) => {
         calls.push(fn);
-        const data = fn === "game_validate" ? RULES[args.p_game_id] : fn === "ai_page_entry_check" ? entry(args) : { ok: true };
+        const data = fn === "game_validate" ? RULES[args.p_game_id] : fn === "ai_page_entry_check" ? entry(args)
+          : fn === "ai_resources_busy" ? (args.p_resources.some((r) => r.id === BUSY || r.type === "my_demo") ? { busy: true, type: "game", id: BUSY, context: "editor" } : { busy: false })
+            : { ok: true };
         return { data, error: null };
       },
       from: () => { const q = { select: () => q, eq: () => q, neq: () => q, order: () => q, then: (ok) => Promise.resolve({ data: [{ id: DRAFT, name: "G", type: "prepared", status: "draft", rules_state: RULES[DRAFT] }], error: null }).then(ok) }; return q; },
@@ -97,4 +99,29 @@ test("list_games: not_available z zapisanego stanu reguł; blockedActions pomija
   assert.deepEqual(r.games[0].not_available, { play: "tooFewQuestions" });
   assert.equal(r.games[0].rules_state, undefined);
   assert.equal(blockedActions(RULES[READY]), undefined);
+});
+
+test("zmiany na zasobie otwartym gdzie indziej: czat nic nie zmienia, podaje gdzie (ankieta, typ gry, baza, demo)", async () => {
+  const poll = await import("../../web/shared/js/ai/tools/polls.js");
+  const bases = await import("../../web/shared/js/ai/tools/bases.js");
+  const account = await import("../../web/shared/js/ai/tools/account.js");
+  const c = ctx();
+  const r = await tool(poll.default, "abort_poll").run({ game_id: BUSY }, c);
+  assert.deepEqual([r.error, r.context], ["open_elsewhere", "editor"]);
+  assert.ok(!c.calls.includes("poll_abort"));
+  assert.equal((await tool(games, "change_game_type").run({ game_id: BUSY, type: "poll_text" }, c)).error, "open_elsewhere");
+  assert.ok(!c.calls.includes("game_change_type"));
+  const b = await tool(bases.default, "edit_base_question").run({ base_id: READY, question_id: BUSY, question: { text: "x" } }, c);
+  assert.equal(b.error, "open_elsewhere");
+  assert.ok(!c.calls.includes("qb_save_question"));
+  assert.equal((await tool(account.default, "restore_demo").run({}, c)).error, "open_elsewhere");
+  assert.ok(!c.calls.includes("restore_my_demo"));
+  // wolne — zmiana idzie do bazy; zasoby bazy jak w Eksploratorze (folder z zawartością, baza współdzielona)
+  const free = ctx();
+  await tool(poll.default, "stop_poll").run({ game_id: READY }, free);
+  assert.ok(free.calls.includes("poll_stop"));
+  const { baseResources } = await import("../../web/shared/js/ai/tools/page-gate.js");
+  assert.deepEqual(baseResources("B", { folders: ["F"], target: "T" }), [
+    { type: "base", id: "B", mode: "shared" }, { type: "base_folder", id: "F", subtree: true }, { type: "base_folder", id: "T", mode: "shared" },
+  ]);
 });

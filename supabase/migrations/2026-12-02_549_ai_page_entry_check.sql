@@ -89,3 +89,63 @@ end;
 $$;
 REVOKE ALL ON FUNCTION public.ai_page_entry_check(text, uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.ai_page_entry_check(text, uuid, text) TO authenticated;
+
+-- Czy zasoby, które czat chce zmienić, są otwarte gdzie indziej (te same
+-- blokady co strony: Eksplorator — pytania, foldery z zawartością, tagi, baza;
+-- strona ankiety, edytor, ustawienia, Control — gra; demo — wszystko demo).
+-- Funkcje bazy dla tych zmian (qb_*, poll_*, game_change_type, restore_my_demo)
+-- blokad nie sprawdzają — strona zakłada je przy wejściu, czat przed zmianą.
+-- p_resources: [{type, id, mode?, subtree?}] — type: game, base, base_question,
+-- base_folder (subtree: z podfolderami i pytaniami), base_tag, logo, my_demo.
+-- Wynik: { busy:false } albo { busy:true, type, id, context }.
+CREATE OR REPLACE FUNCTION public.ai_resources_busy(p_resources jsonb, p_tab text DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO 'public' AS $$
+declare
+  v_uid uuid := auth.uid();
+  v_tab text := coalesce(nullif(p_tab, ''), 'ai-page-check');
+  r jsonb;
+  v_type text;
+  v_id uuid;
+  v_mode text;
+  v_base uuid;
+  v_block public.edit_locks;
+  v_items jsonb := '[]'::jsonb;
+  it jsonb;
+begin
+  if v_uid is null then return jsonb_build_object('busy', false); end if;
+  -- rozwinięcie: poddrzewo folderu, demo użytkownika
+  for r in select * from jsonb_array_elements(coalesce(p_resources, '[]'::jsonb)) loop
+    v_type := r->>'type';
+    v_mode := coalesce(nullif(r->>'mode', ''), 'exclusive');
+    if v_type = 'my_demo' then
+      v_items := v_items
+        || coalesce((select jsonb_agg(jsonb_build_object('type', 'game', 'id', g.id)) from public.games g where g.owner_id = v_uid and g.is_demo), '[]')
+        || coalesce((select jsonb_agg(jsonb_build_object('type', 'base', 'id', b.id)) from public.question_bases b where b.owner_id = v_uid and b.is_demo), '[]')
+        || coalesce((select jsonb_agg(jsonb_build_object('type', 'logo', 'id', l.id)) from public.user_logos l where l.user_id = v_uid and l.is_demo), '[]');
+      continue;
+    end if;
+    begin v_id := (r->>'id')::uuid; exception when others then continue; end;
+    if v_id is null then continue; end if;
+    if v_type = 'base_folder' and coalesce((r->>'subtree')::boolean, false) then
+      select base_id into v_base from public.qb_categories where id = v_id;
+      if v_base is null then continue; end if;
+      v_items := v_items
+        || coalesce((select jsonb_agg(jsonb_build_object('type', 'base_folder', 'id', s.id, 'mode', v_mode)) from public._qb_folder_subtree(v_base, array[v_id]) s), '[]')
+        || coalesce((select jsonb_agg(jsonb_build_object('type', 'base_question', 'id', q.id, 'mode', v_mode))
+                       from public.qb_questions q where q.base_id = v_base and q.category_id in (select s.id from public._qb_folder_subtree(v_base, array[v_id]) s)), '[]');
+    else
+      v_items := v_items || jsonb_build_array(jsonb_build_object('type', v_type, 'id', v_id, 'mode', v_mode));
+    end if;
+  end loop;
+  for it in select * from jsonb_array_elements(v_items) loop
+    select * into v_block from public.edit_lock_blockers(it->>'type', (it->>'id')::uuid, coalesce(it->>'mode', 'exclusive'), v_tab) limit 1;
+    if found then
+      return jsonb_build_object('busy', true, 'type', it->>'type', 'id', it->>'id', 'context', v_block.holder_context);
+    end if;
+  end loop;
+  return jsonb_build_object('busy', false);
+end;
+$$;
+REVOKE ALL ON FUNCTION public.ai_resources_busy(jsonb, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.ai_resources_busy(jsonb, text) TO authenticated;

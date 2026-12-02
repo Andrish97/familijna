@@ -1,6 +1,7 @@
 // Wygenerowane przez scripts/sync-ai-tools.mjs z web/shared/js/ai/tools — nie edytować.
 // Narzędzia czatu AI: gry (odczyt, tworzenie, treść, usuwanie, kopia do bazy).
 import { uuid, noArgs, rpc, rows, questionSchema } from "./common.js";
+import { resourcesBusy } from "./page-gate.js";
 import { parseQaText } from "./text-import.js";
 import { blockedActions } from "./game-gate.js";
 
@@ -112,6 +113,7 @@ export default [
     },
     confirm: () => "irreversible",
     async run({ game_id, type, keep_results = false }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "game", id: game_id }]); if (busy) return busy; }
       const rules = await rpc(ctx, "game_validate", { p_game_id: game_id });
       const info = rules?.change_type;
       if (!info?.ok) return { ok: false, error: "not_allowed", reason: info?.reason || null };
@@ -126,6 +128,7 @@ export default [
     description: "Copy a game's questions into a question base as a new folder named after the game.",
     inputSchema: { type: "object", properties: { game_id: uuid, base_id: uuid }, required: ["game_id", "base_id"] },
     async run({ game_id, base_id }, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "base", id: base_id, mode: "shared" }]); if (busy) return busy; }
       const [game] = await rows(ctx.db.from("games").select("id,name").eq("id", game_id));
       if (!game) return { error: "not_found" };
       const qs = await rows(ctx.db.from("questions").select("ord,text,answers(ord,text,fixed_points)").eq("game_id", game_id).order("ord"));

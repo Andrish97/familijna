@@ -4,6 +4,7 @@
 // (spis czat-ai-czynnosci.md, rozdział 5). Hasła, e-mail, usunięcie konta,
 // klucze AI i ocena — nigdy przez AI (tylko wskazanie: show_on_page account).
 import { rpc } from "./common.js";
+import { resourcesBusy } from "./page-gate.js";
 
 export default [
   {
@@ -22,6 +23,7 @@ export default [
     inputSchema: { type: "object", properties: {} },
     confirm: () => "irreversible",
     async run(_args, ctx) {
+      { const busy = await resourcesBusy(ctx, [{ type: "my_demo" }]); if (busy) return busy; }
       await rpc(ctx, "restore_my_demo", { p_lang: ctx.lang });
       ctx.changed({ type: "game", id: "demo" });
       return { ok: true };

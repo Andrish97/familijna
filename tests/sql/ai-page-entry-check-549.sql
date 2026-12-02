@@ -58,10 +58,35 @@ begin
   r := public.ai_page_entry_check('editor', (select short_game from ids), 'tab-ai');
   if r->>'reason' <> 'not_found' then raise exception 'cudza gra: %', r; end if;
 end $$;
+-- ai_resources_busy: gra otwarta w innej karcie; folder z zawartością (pytanie w podfolderze); demo; własna karta
+reset role;
+insert into public.question_bases(id, owner_id, name) values ('00000000-0000-4000-8000-000000549d02', '00000000-0000-4000-8000-0000000549a1', 'moja');
+insert into public.qb_categories(id, base_id, name) values ('00000000-0000-4000-8000-000000549e01', '00000000-0000-4000-8000-000000549d02', 'F');
+insert into public.qb_categories(id, base_id, parent_id, name) values ('00000000-0000-4000-8000-000000549e02', '00000000-0000-4000-8000-000000549d02', '00000000-0000-4000-8000-000000549e01', 'G');
+insert into public.qb_questions(id, base_id, category_id, payload) values ('00000000-0000-4000-8000-000000549f01', '00000000-0000-4000-8000-000000549d02', '00000000-0000-4000-8000-000000549e02', '{"text":"Q?"}');
+insert into public.edit_locks(resource_type, resource_id, holder_tab_id, holder_user_id, holder_context)
+values ('base_question', '00000000-0000-4000-8000-000000549f01', 'tab-other', '00000000-0000-4000-8000-0000000549a1', 'base-explorer');
+update public.user_logos set is_demo = true where id = '00000000-0000-4000-8000-000000549c01';
+insert into public.edit_locks(resource_type, resource_id, holder_tab_id, holder_user_id, holder_context)
+values ('logo', '00000000-0000-4000-8000-000000549c01', 'tab-other', '00000000-0000-4000-8000-0000000549a1', 'logo-editor');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000549a1', true);
+do $$
+declare r jsonb;
+begin
+  r := public.ai_resources_busy(jsonb_build_array(jsonb_build_object('type', 'game', 'id', (select full_game from ids))), 'tab-ai');
+  if not (r->>'busy')::boolean or r->>'context' <> 'editor' then raise exception 'gra: %', r; end if;
+  if (public.ai_resources_busy(jsonb_build_array(jsonb_build_object('type', 'game', 'id', (select full_game from ids))), 'tab-other')->>'busy')::boolean then raise exception 'własna karta'; end if;
+  r := public.ai_resources_busy('[{"type":"base","id":"00000000-0000-4000-8000-000000549d02","mode":"shared"},{"type":"base_folder","id":"00000000-0000-4000-8000-000000549e01","subtree":true}]', 'tab-ai');
+  if r->>'type' <> 'base_question' or r->>'context' <> 'base-explorer' then raise exception 'poddrzewo: %', r; end if;
+  if (public.ai_resources_busy('[{"type":"base","id":"00000000-0000-4000-8000-000000549d02","mode":"shared"}]', 'tab-ai')->>'busy')::boolean then raise exception 'baza współdzielona'; end if;
+  r := public.ai_resources_busy('[{"type":"my_demo"}]', 'tab-ai');
+  if r->>'type' <> 'logo' then raise exception 'demo: %', r; end if;
+end $$;
 reset role;
 set local role anon;
 do $$ begin
-  perform public.ai_page_entry_check('editor', gen_random_uuid(), null);
+  perform public.ai_resources_busy('[]', null);
   raise exception 'anon: dostępne';
 exception when insufficient_privilege then null;
 end $$;
