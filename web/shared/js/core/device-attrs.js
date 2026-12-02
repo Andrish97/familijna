@@ -99,6 +99,8 @@ function pageLocked() {
 }
 
 function revealAboveKeyboard(el, kb) {
+  // okno skracane do widocznej części ekranu (CSS: .keyboard-shrink, czat AI) — bez podnoszenia
+  if (el.closest(".keyboard-shrink")) return;
   const overlay = el.closest(".overlay");
   const lift = overlay || (pageLocked() ? el.closest("main") : null);
   // Podniesienia innego miejsca (fokus przeszedł gdzie indziej) nie trzymamy.
@@ -121,9 +123,6 @@ function revealAboveKeyboard(el, kb) {
     if (step > 0) { smoothScroll(node, step); delta -= step; }
   }
   if (delta <= 0) return;
-  // W oknach od dołu (.modal--sheet) dół okna podnosi się przez padding-bottom (--keyboard-h w components.css).
-  // Okno nie używa keyboard-lift (translate), aby treść nie wjeżdżała pod nagłówek i przyciski.
-  if (overlay?.classList.contains("modal--sheet")) return;
   if (lift) {
     // Powierzchnia skalowana (Control: zoom) -- przesunięcie w jej pikselach.
     const box = liftedBox(lift) || lift;
@@ -175,12 +174,13 @@ function scheduleReveal() {
   }, Math.max(0, revealUntil - Date.now()));
 }
 
-// Widoczny obszar ekranu (--vv-top, --vv-h): okna .keyboard-shrink (czat AI)
-// dopasowują się do niego — przy klawiaturze góra zostaje, okno skraca się od dołu.
+// Widoczny obszar ekranu bez klawiatury (--vv-top, --vv-h): okna .keyboard-shrink
+// (czat AI) dopasowują się do niego — przy klawiaturze góra zostaje, okno skraca się od dołu.
 function applyVisualViewport() {
   const vv = window.visualViewport;
   const root = document.documentElement;
-  const vkCover = (vk?.overlaysContent && editableFocused()) ? Math.round(vk.boundingRect?.height || 0) : 0;
+  // Chrome z VirtualKeyboard (overlaysContent): widok się nie zmniejsza — odejmujemy klawiaturę.
+  const vkCover = vk?.overlaysContent ? Math.round(vk.boundingRect?.height || 0) : 0;
   root.style.setProperty("--vv-top", `${Math.round(vv?.offsetTop || 0)}px`);
   root.style.setProperty("--vv-h", `${Math.max(0, Math.round(vv?.height || window.innerHeight) - vkCover)}px`);
 }
@@ -191,10 +191,8 @@ function applyKeyboard() {
   const root = document.documentElement;
   const covered = keyboardHeight(); // zawsze: zapamiętuje pełną wysokość okna
   // keyboardLikely (z page-boot.js) trzyma stan po micro-blurze (np. kliknięcie Wyślij)
-  const isFocused = typeof globalThis.FamilijnaDevice !== "undefined" && globalThis.FamilijnaDevice.keyboardLikely
-    ? globalThis.FamilijnaDevice.keyboardLikely()
-    : editableFocused();
-  const kb = isFocused ? covered : 0;
+  const isFocused = globalThis.FamilijnaDevice?.keyboardLikely ? globalThis.FamilijnaDevice.keyboardLikely() : editableFocused();
+  const kb = root.dataset.input === "touch" && isFocused ? covered : 0;
   if (kb === keyboardH) return;
   keyboardH = kb;
   root.toggleAttribute("data-keyboard", kb > 0);

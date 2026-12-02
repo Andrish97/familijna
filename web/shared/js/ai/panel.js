@@ -23,7 +23,6 @@ import { getChat, saveChat, listChats, deleteChat, deleteAllChats, chatTitle } f
 import { PROVIDERS } from "./providers.js";
 import { browserToolEnv } from "./env-browser.js";
 import { pointHere, queuePoint, runQueuedPoint, clearPointer } from "./pointer.js";
-import { scrollFade } from "../core/scroll-fade.js";
 import { NEEDS_ID } from "./tools/targets.js";
 
 const STORE = "familijna:ai-panel";
@@ -90,7 +89,7 @@ export async function mountAiPanel({ pageId }) {
   toggle.setAttribute("aria-controls", AI_DIALOG_ID);
   toggle.setAttribute("aria-expanded", "false");
 
-  const overlay = el("div", "overlay modal--sheet ai-chat-overlay", { id: AI_DIALOG_ID });
+  const overlay = el("div", "overlay modal--sheet ai-chat-overlay keyboard-shrink", { id: AI_DIALOG_ID });
   overlay.hidden = true;
   const panel = el("div", "modal modal--fill ai-chat", { role: "dialog", "aria-modal": "true", "aria-labelledby": "aiChatTitle" });
   const head = el("div", "mHead");
@@ -114,7 +113,7 @@ export async function mountAiPanel({ pageId }) {
 
   const body = el("div", "uni-body sheet-fill ai-chat-body");
   // Historia rozmów: osobny widok zamiast rozmowy (nagłówek, powrót, lista).
-  const chats = el("div", "ai-chats sheet-scroll scroll-fade");
+  const chats = el("div", "ai-chats sheet-scroll");
   chats.hidden = true;
   const chatsHead = el("div", "ai-chats-head");
   const btnBackToChat = textButton("arrow-left", t("aiChat.backToChat"));
@@ -125,9 +124,7 @@ export async function mountAiPanel({ pageId }) {
   chatsHead.append(el("div", "field-label", { text: t("aiChat.historyTitle") }), chatsHeadActions);
   const chatsList = el("div", "ai-chats-list");
   chats.append(chatsHead, chatsList);
-  const log = el("div", "ai-log sheet-scroll scroll-fade", { role: "log", "aria-live": "polite" });
-  scrollFade(chats);
-  scrollFade(log);
+  const log = el("div", "ai-log sheet-scroll", { role: "log", "aria-live": "polite" });
 
   const form = el("form", "ai-form");
   const input = el("textarea", "inp ai-input", { rows: "2", placeholder: t("aiChat.placeholder"), "aria-label": t("aiChat.placeholder") });

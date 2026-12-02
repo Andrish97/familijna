@@ -118,33 +118,26 @@ test("4. Warstwy z-index: wskazywanie AI (.ai-pointer, .ai-pointer-note) ma z-in
   );
 });
 
-test("5. Pole czatu mieści się ściśle między linią rozdzielającą nagłówka a klawiaturą: góra okna zakotwiczona, czat kurczy się nad klawiaturę", () => {
+test("5. Czat przy klawiaturze: okno = widoczna część ekranu bez klawiatury (góra zostaje, dół nad klawiaturą)", () => {
   const css = read("web/shared/style/components.css");
-
-  // Sprawdzamy reguły dla modal--fill w arkuszu
-  const hasTopAnchor = /:has\(\.modal--fill\)[\s\S]*?justify-content:\s*flex-start/.test(css)
-    || /\.modal--fill[\s\S]*?margin-top:/.test(css);
-  assert.ok(hasTopAnchor, "components.css: okno .modal--fill musi mieć zakotwiczoną górę (justify-content: flex-start / margin-top), aby góra okna nie zjeżdżała");
-
-  const hasKeyboardCap = /\.modal--fill[\s\S]*?max-height:[^;]*--keyboard-h/.test(css)
-    || /\[data-keyboard\][\s\S]*?\.modal--fill[\s\S]*?max-height:/.test(css);
-  assert.ok(hasKeyboardCap, "components.css: .modal--fill musi ograniczać max-height o --keyboard-h, aby pole stało bezpośrednio nad klawiaturą bez odstępu");
-});
-
-test("6. Gradient rozmycia góra-dół w polu czatu (scroll-fade jak na liście gier): .ai-log posiada klasę .scroll-fade i rejestr w scroll-fade.js", () => {
   const panelJs = read("web/shared/js/ai/panel.js");
-  const scrollFadeJs = read("web/shared/js/core/scroll-fade.js");
-
-  // .ai-log w panel.js musi mieć klasę scroll-fade
-  assert.ok(
-    /ai-log[^"']*scroll-fade/.test(panelJs),
-    "panel.js: element log (.ai-log) musi mieć klasę .scroll-fade dla gradientu rozmycia góra-dół",
-  );
-
-  // .ai-log musi być w SCROLL_FADE_SELECTOR w scroll-fade.js
-  assert.ok(
-    scrollFadeJs.includes(".ai-log"),
-    "scroll-fade.js: SCROLL_FADE_SELECTOR musi zawierać .ai-log dla automatycznej obsługi gradientu",
-  );
+  assert.match(panelJs, /"overlay modal--sheet ai-chat-overlay keyboard-shrink"/, "okno czatu ma klasę .keyboard-shrink");
+  // nakładka od góry widocznej części (Safari przesuwa widok — okno idzie za nim, nie ucieka w górę)
+  assert.match(css, /\.keyboard-shrink\s*\{[^}]*top:\s*var\(--vv-top[^}]*height:\s*var\(--vv-h/, "nakładka: top = --vv-top, height = --vv-h");
+  // bez 100dvh pomniejszanego o --keyboard-h (podwójne odjęcie przy przesuniętym widoku = odstęp nad klawiaturą)
+  assert.doesNotMatch(css, /100dvh\s*-\s*var\(--keyboard-h/, "wysokość nie z 100dvh − --keyboard-h");
 });
 
+test("6. Gradient rozmycia góra-dół w polu czatu: .ai-log i .ai-chats w rejestrze scroll-fade.js", () => {
+  const scrollFadeJs = read("web/shared/js/core/scroll-fade.js");
+  assert.ok(scrollFadeJs.includes('".ai-log"') && scrollFadeJs.includes('".ai-chats"'), "SCROLL_FADE_SELECTOR zawiera .ai-log i .ai-chats");
+});
+
+test("7. Inne okna od dołu nadal podnoszą pole nad klawiaturę; pomijane jest tylko okno .keyboard-shrink", () => {
+  const code = read("web/shared/js/core/device-attrs.js");
+  const fn = code.match(/function revealAboveKeyboard\(el, kb\) \{([\s\S]*?)\n\}/)[1];
+  assert.match(fn, /el\.closest\("\.keyboard-shrink"\)\) return/, "okno czatu pomijane");
+  assert.doesNotMatch(fn, /modal--sheet"\)\) return/, "okna od dołu nie są pomijane w całości");
+  // klawiatura tylko na dotyku (komputer: zmiana wysokości okna to nie klawiatura)
+  assert.match(code, /root\.dataset\.input === "touch" && isFocused \? covered : 0/);
+});

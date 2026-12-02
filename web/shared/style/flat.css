@@ -3038,26 +3038,21 @@
     animation: sheetUp var(--dur-sheet-in) var(--ease-sheet) both;
     will-change: transform;
   }
-  /* Okno na całą wysokość (.modal--fill, np. czat AI):
-     Góra okna zostaje sztywno zakotwiczona pod safe-area-top (nie zjeżdża przy klawiaturze).
-     Wysokość okna kurczy się od dołu o --keyboard-h z płynną animacją,
-     dzięki czemu pole staje tuż nad klawiaturą bez odstępu, a czat mieści się
-     ściśle pomiędzy linią rozdzielającą nagłówka a klawiaturą. */
-  :where(:root[data-sheet]) body.sheet-open .overlay.modal--sheet.sheet-active:has(.modal--fill) {
-    justify-content: flex-start;
+  /* Okno skracane przy klawiaturze (.keyboard-shrink, czat AI): nakładka =
+     widoczna część ekranu (--vv-top/--vv-h z core/device-attrs.js, bez
+     klawiatury także tam, gdzie strona sama ją obsługuje — VirtualKeyboard).
+     Góra okna zostaje pod górą widocznej części, okno kończy się tuż nad
+     klawiaturą; nic nie przesuwa się razem z widokiem przeglądarki. */
+  :where(:root[data-sheet]) body.sheet-open .overlay.modal--sheet.sheet-active.keyboard-shrink {
+    inset: auto 0;
+    top: var(--vv-top, 0px);
+    height: var(--vv-h, 100dvh);
   }
-  :where(:root[data-sheet]) .modal--sheet.sheet-active .modal.modal--fill {
-    margin-top: max(16px, env(safe-area-inset-top, 0px) + 12px);
-    height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px) + 12px));
-    max-height: calc(100dvh - var(--keyboard-h, 0px) - max(16px, env(safe-area-inset-top, 0px) + 12px));
-    transition: max-height .25s var(--ease-out), padding-bottom .25s var(--ease-out);
+  :where(:root[data-sheet]) .modal--sheet.sheet-active.keyboard-shrink .modal {
+    height: calc(var(--vv-h, 100dvh) - max(16px, env(safe-area-inset-top, 0px) + 12px));
   }
-  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active .modal.modal--fill {
-    padding-bottom: 10px;
-  }
-  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active .modal.modal--fill .ai-chat-quota {
-    display: none;
-  }
+  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-shrink .modal { padding-bottom: 10px; }
+  :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-shrink .ai-quota { display: none; }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-dragging .modal { animation: none; transition: none; }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-settling .modal { animation: none; transition: transform .22s var(--ease-out); }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-closing .modal { animation: sheetDown var(--dur-sheet-out) cubic-bezier(.4, 0, 1, 1) both; }
