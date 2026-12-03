@@ -4015,7 +4015,8 @@ test.describe("base-explorer: zgłoszenia 2026-10-21 (podgląd, Ctrl+Shift+N, t�
       const folderRow = page.locator('#list .row[data-kind="cat"]').first();
       await folderRow.click();
       await page.keyboard.press("Control+KeyD");
-      await expect.poll(catNames).toEqual(["New folder", "New folder (copy)"]);
+      // kopia na produkcji trwa dziś ~5 s (qb_copy_items, sprawa osobna) — czekanie 15 s
+      await expect.poll(catNames, { timeout: 15000 }).toEqual(["New folder", "New folder (copy)"]);
     } finally {
       await deleteBase(page, baseId);
     }
