@@ -190,6 +190,9 @@ async function main() {
   const manualNavigationKey = "fam:control:manual-navigation";
   let testModePanel = null;
   let testModeChanging = false;
+  // Chwila wyłączenia trybu testowego (ramki znikają, ich lease jeszcze żyje).
+  let testFramesClosedAt = 0;
+  const TEST_FRAMES_LINGER_MS = 20_000;
   const i18nP = initI18n({ withSwitcher: true });
   const params = new URLSearchParams(location.search);
   const gameId = params.get("id");
@@ -1581,7 +1584,11 @@ async function main() {
         // Włączenie przy podłączonych urządzeniach: ostrzeżenie, potem ramki
         // trybu testowego wypierają te urządzenia, a one pokazują komunikat
         // o trybie testowym (migracja 552; decyzja właściciela 2026-12-03).
-        const connected = payload && !store.state.settings.testMode
+        // Ramki właśnie wyłączonego trybu testowego wiszą w statusie urządzeń
+        // do wygaśnięcia lease (~12 s, e2e #2623/#2624) — to nie są osobne
+        // urządzenia, więc przez TEST_FRAMES_LINGER_MS bez ostrzeżenia.
+        const framesLinger = Date.now() < testFramesClosedAt + TEST_FRAMES_LINGER_MS;
+        const connected = payload && !store.state.settings.testMode && !framesLinger
           ? ["display", "host", "buzzer"].filter((kind) => presenceFlags[kind] === true && lastDeviceDiagnostics?.[kind]?.testFrame !== true) : [];
         if (connected.length) {
           const ok = await confirmModal({
@@ -1596,6 +1603,7 @@ async function main() {
         testModeChanging = true;
         try {
           store.state.settings.testMode = !!payload;
+          if (!payload) testFramesClosedAt = Date.now();
           if (payload) {
             store.state.settings.noHostTablet = false;
             store.state.settings.physicalBuzzer = false;
