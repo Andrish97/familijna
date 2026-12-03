@@ -129,6 +129,7 @@ const pl = {
     errCancelMigrationFailed: "Nie udało się anulować migracji.",
     pageTitle: "Familijna — moje konto",
     headerTitle: "Ustawienia konta",
+    headerHint: "Twoje dane logowania, powiadomienia i asystent AI.",
     usernameTitle: "Nazwa użytkownika",
     usernameHint: "Widzą ją znajomi, subskrybenci i odbiorcy Twoich zaproszeń.",
     usernamePlaceholder: "Nazwa użytkownika",

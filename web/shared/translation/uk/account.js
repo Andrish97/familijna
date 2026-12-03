@@ -129,6 +129,7 @@ const uk = {
     errCancelMigrationFailed: "Не вдалося скасувати міграцію.",
     pageTitle: "Familijna — мій акаунт",
     headerTitle: "Налаштування акаунта",
+    headerHint: "Твої дані для входу, сповіщення та асистент ШІ.",
     usernameTitle: "Ім’я користувача",
     usernameHint: "Його бачать друзі, підписники й ті, кого ти запрошуєш.",
     usernamePlaceholder: "Ім’я користувача",

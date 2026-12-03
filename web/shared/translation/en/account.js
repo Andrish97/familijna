@@ -129,6 +129,7 @@ const en = {
     errCancelMigrationFailed: "Failed to cancel the migration.",
     pageTitle: "Familijna — my account",
     headerTitle: "Account settings",
+    headerHint: "Your sign-in details, notifications and AI assistant.",
     usernameTitle: "Username",
     usernameHint: "Seen by your friends, subscribers and the people you invite.",
     usernamePlaceholder: "Username",
