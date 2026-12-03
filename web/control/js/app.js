@@ -1576,7 +1576,22 @@ async function main() {
       if (testModePanel.blocked() && action !== "devices.testMode") return;
       if (store.state.settings.testMode && ["devices.noHostTablet", "devices.physicalBuzzer", "devices.copyCode", "devices.shareOpen", "qr.modal.show", "qr.host.toggle", "qr.buzzer.toggle"].includes(action)) return;
       if (action === "devices.testMode") {
-        if (testModeChanging || store.state.step !== "devices_display" || (payload && !testModePanel.canEnable())) return;
+        const testModeBlocked = () => testModeChanging || store.state.step !== "devices_display" || (payload && !testModePanel.canEnable());
+        if (testModeBlocked()) return;
+        // Włączenie przy podłączonych urządzeniach: ostrzeżenie, potem ramki
+        // trybu testowego wypierają te urządzenia, a one pokazują komunikat
+        // o trybie testowym (migracja 552; decyzja właściciela 2026-12-03).
+        const connected = payload && !store.state.settings.testMode
+          ? ["display", "host", "buzzer"].filter((kind) => presenceFlags[kind] === true) : [];
+        if (connected.length) {
+          const ok = await confirmModal({
+            title: t("control.testModeDevicesTitle"),
+            text: t("control.testModeDevicesText", { devices: connected.map(deviceLabel).join(", ") }),
+            okText: t("control.testModeDevicesOk"),
+            cancelText: t("control.testModeDevicesCancel"),
+          });
+          if (!ok || testModeBlocked()) { renderCurrent(); return; }
+        }
         const previous = structuredClone({ settings:store.state.settings, display:store.state.display });
         testModeChanging = true;
         try {

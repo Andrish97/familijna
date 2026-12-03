@@ -291,3 +291,58 @@ test("tryb testowy: urządzenie spoza Control dostaje 'test_mode', ponawia co 10
   assert.equal(states.at(-1), "primary");
   lease.stop();
 });
+
+test("tryb testowy włączony przy podłączonym urządzeniu: wyparta karta pokazuje komunikat trybu testowego i po wyłączeniu przejmuje sama", async () => {
+  let now = 3_000_000;
+  const calls = [];
+  // Stan po stronie bazy: najpierw ramka trybu testowego wypiera telefon.
+  let server = "replaced";
+  let nextId = 0;
+  const client = {
+    rpc(name, params) {
+      calls.push({ name, params });
+      if (name === "control_device_instance_register" && calls.length === 1) {
+        return { abortSignal: async () => ({ data: { mode: "lease", state: "primary", epoch: 1 }, error: null }) };
+      }
+      if (server === "test_mode" && name === "control_device_instance_register") {
+        return { abortSignal: async () => ({ data: null, error: { message: "test_mode", code: "P0001" } }) };
+      }
+      if (server === "replaced") return { abortSignal: async () => ({ data: { mode: "lease", state: "replaced" }, error: null }) };
+      return { abortSignal: async () => ({ data: { mode: "lease", state: "primary", epoch: 3 }, error: null }) };
+    },
+  };
+  let tickFn = null;
+  const context = {
+    sb: () => client, t: key => key,
+    document: { visibilityState: "visible", hasFocus: () => true, addEventListener() {}, removeEventListener() {}, getElementById: () => null },
+    window: { addEventListener() {}, removeEventListener() {} },
+    crypto: { randomUUID: () => `connection-r${++nextId}` }, AbortSignal,
+    Date: { now: () => now },
+    getDevicePresenceMeta: () => ({}), startTicker: (fn) => { tickFn = fn; return () => {}; }, ...sessionLogStubs(), navigator: { onLine: true },
+  };
+  const create = vm.runInNewContext(`${source}; createDeviceLease;`, context);
+  const lease = create({ gameId: "game", deviceType: "buzzer", key: "key" });
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  await lease.start();
+  assert.equal(lease.state, "primary");
+  now += 3_000; tickFn(); await flush();
+  assert.equal(lease.state, "replaced");
+  // Wyparta karta nie odpytuje co takt — dopiero po 15 s jedna rejestracja.
+  server = "test_mode";
+  const count = () => calls.length;
+  const before = count();
+  now += 3_000; tickFn(); await flush();
+  assert.equal(count(), before, "wyparta karta bez żądań co takt");
+  now += 13_000; tickFn(); await flush();
+  assert.equal(count(), before + 1);
+  assert.equal(lease.state, "test_mode");
+  // Tryb testowy wyłączony — po 10 s nowe połączenie z przejęciem.
+  server = "primary";
+  now += 10_500; tickFn(); await flush();
+  assert.equal(lease.state, "primary");
+  const last = calls.at(-1);
+  assert.equal(last.name, "control_device_instance_register");
+  assert.equal(last.params.p_meta.takeover, true);
+  assert.notEqual(last.params.p_connection_id, calls[0].params.p_connection_id);
+  lease.stop();
+});

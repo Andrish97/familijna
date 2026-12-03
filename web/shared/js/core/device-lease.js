@@ -9,6 +9,7 @@ import { onWakeLockChange } from "./keep-alive.js";
 
 const HEARTBEAT_MS = 3_000;
 const TEST_MODE_RETRY_MS = 10_000;
+const REPLACED_CHECK_MS = 15_000;
 const makeConnectionId = () => globalThis.crypto?.randomUUID?.()
   || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
     const r = Math.random() * 16 | 0;
@@ -68,6 +69,8 @@ export function createDeviceLease({ gameId, deviceType, key, onState }) {
   let extraMeta = {};
   let audioUnlockedOnServer = false;
   let lastHeartbeatOkAt = null;
+  // Wyparta karta: kiedy ostatnio sprawdziła, czy nie wyparł jej tryb testowy.
+  let replacedCheckAt = 0;
   let hiddenAt = document.visibilityState === "hidden" ? Date.now() : null;
   let loggedConnection = null;
   const progress = { received_rev: 0, rendered_rev: 0, started_sound_cue_seq: 0 };
@@ -88,6 +91,8 @@ export function createDeviceLease({ gameId, deviceType, key, onState }) {
     mode = data.mode || mode;
     const previous = `${state}:${epoch}`;
     state = data.state || state;
+    // Odliczanie sprawdzenia trybu testowego od chwili wyparcia.
+    if (state === "replaced" && !previous.startsWith("replaced:")) replacedCheckAt = Date.now();
     epoch = state === "primary" ? Number(data.epoch) : null;
     if (`${state}:${epoch}` !== previous) onState?.({ mode, state, epoch, queuePosition: data.queue_position ?? null, waitingCount: data.waiting_count ?? 0 });
     if (!wasPrimary && state === "primary") logConnectionStart();
@@ -151,8 +156,15 @@ export function createDeviceLease({ gameId, deviceType, key, onState }) {
   async function heartbeat(register = false) {
     if (stopped) return null;
     if (!register && forbiddenUntil > Date.now()) return null;
-    // Wyparta karta nie odpytuje serwera; wraca tylko przez takeover().
-    if (state === "replaced" && !register) return null;
+    // Wyparta karta nie odpytuje serwera co takt; wraca tylko przez
+    // takeover(). Raz na REPLACED_CHECK_MS (widoczna karta) sprawdza tylko,
+    // czy nie wyparł jej tryb testowy — wtedy pokazuje jego komunikat
+    // (rejestracja tego samego połączenia: 'replaced' albo 'test_mode').
+    if (state === "replaced" && !register) {
+      if (document.visibilityState !== "visible" || Date.now() - replacedCheckAt < REPLACED_CHECK_MS) return null;
+      replacedCheckAt = Date.now();
+      register = true;
+    }
     if (inFlight) {
       // Nowsze metadane (np. odblokowanie dźwięku) nie mogą czekać na
       // kolejny takt — wyślij je zaraz po bieżącym żądaniu.
@@ -214,6 +226,10 @@ export function createDeviceLease({ gameId, deviceType, key, onState }) {
       if (refusal === "test_mode") forbiddenUntil = Date.now() + TEST_MODE_RETRY_MS;
       if (register || registerNext || mode !== "lease") registerNext = true;
       if (refusal === "test_mode") {
+        // Po wyłączeniu trybu testowego: nowe połączenie przejmuje urządzenie
+        // od razu (jak otwarcie strony), także gdy to wyparła ramka.
+        connectionId = makeConnectionId();
+        firstRegistration = true;
         mode = "lease";
         state = "test_mode";
         epoch = null;

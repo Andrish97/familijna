@@ -219,6 +219,15 @@ module.exports = [
       db.rpc.control_devices_snapshot = { ok: true, devices: { display: dev(true), host: dev(false), buzzer: dev(false) } };
       db.rpc.control_device_shares_list = "fn:(args) => args.p_device_type === 'host' ? [{ share_id: 's1', recipient_kind: 'friend', recipient_id: 'u1', recipient_username: 'aleksandra_nowak' }, { share_id: 's2', recipient_kind: 'mail', recipient_email: 'ola@example.test' }] : args.p_device_type === 'display' ? [{ share_id: 's3', recipient_kind: 'account', recipient_username: 'jan_kowalski' }] : []";
     } },
+  // Decyzja 2026-12-03: włączenie trybu testowego przy podłączonych
+  // urządzeniach — ostrzeżenie, że zostaną odłączone.
+  { id: "play-control-test-mode-confirm", category: CAT, title: "Control — włączenie trybu testowego przy podłączonych urządzeniach: ostrzeżenie o odłączeniu", path: CONTROL_URL, sources: CONTROL, gameState: "devices", ready: ".device-row", devices: DESKTOP, settle: 800,
+    db: (db, lang) => {
+      state(() => {})(db, lang);
+      const dev = () => ({ primary_online: true, waiting_count: 0, visibility: "visible", focused: true, audio_unlocked: true, meta: {}, last_seen_at: new Date().toISOString() });
+      db.rpc.control_devices_snapshot = { ok: true, devices: { display: dev(), host: dev(), buzzer: dev() } };
+    },
+    steps: [click("#controlTestToggle", 300), waitModal(".uni-modal")] },
   { id: "play-control-devices-sound-display", category: CAT, title: "Control — urządzenia: dźwięk z Wyświetlacza, bez tabletu Prowadzącego", path: CONTROL_URL, sources: CONTROL, gameState: "devices", ready: ".device-row", devices: DESKTOP, settle: 1200,
     db: state((row, d) => { d.settings.soundSource = "display"; d.settings.noHostTablet = true; }) },
   { id: "play-control-qr-modal", category: CAT, title: "Control — okno kodu QR Prowadzącego (kropka na górnym pasku)", path: CONTROL_URL, sources: CONTROL, gameState: "round", ready: ".c2-tile", devices: DESKTOP, settle: 800,
