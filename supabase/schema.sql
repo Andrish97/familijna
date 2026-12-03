@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict fTOEOaD2t61fst7ex14i9SabUzcjT6zMIG1lGB664glmoths5H1OyRyVkqxwrgw
+\restrict 6msWKFsfcK3dQBa6E7hboBZ6DtAzAFcjgC20akaU7ApQCgx7VPcI9oONCQ5Mfed
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.6
@@ -2110,8 +2110,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('game:' || p_game_id::text, 0));
   select * into b from public.edit_lock_blockers('game', p_game_id, 'exclusive', p_tab_id) limit 1;
   if found then
-    return jsonb_build_object('ok', false, 'error', 'locked',
-      'blocker_context', b.holder_context, 'same_user', b.holder_user_id = v_uid);
+    perform public._locks_raise('game', p_game_id, b.holder_context, b.holder_user_id);
   end if;
 
   if not p_content then
@@ -2389,7 +2388,8 @@ declare
   b jsonb := public._locks_first_blocker(p_resources, nullif(p_tab, ''));
 begin
   if b is not null then
-    raise exception '%', p_code using errcode = 'P0001', detail = b::text;
+    raise exception 'resource_locked' using errcode = 'P0001',
+      detail = jsonb_build_object('type', b->>'type', 'id', b->>'id', 'context', b->>'context', 'same_user', coalesce((b->>'same_user')::boolean, false))::text;
   end if;
 end;
 $$;
@@ -2459,6 +2459,22 @@ begin
     end if;
   end loop;
   return null;
+end;
+$$;
+
+
+--
+-- Name: _locks_raise("text", "uuid", "text", "uuid"); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION "public"."_locks_raise"("p_type" "text", "p_id" "uuid", "p_context" "text", "p_holder" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public'
+    AS $$
+begin
+  raise exception 'resource_locked' using errcode = 'P0001',
+    detail = jsonb_build_object('type', p_type, 'id', p_id, 'context', p_context,
+                                'same_user', p_holder is not null and p_holder = auth.uid())::text;
 end;
 $$;
 
@@ -9060,7 +9076,7 @@ begin
     limit 1;
 
     if found then
-      return jsonb_build_object('ok', false, 'in_use', true, 'reason', 'locked');
+      perform public._locks_raise('game', p_resource_id, v_blocker.holder_context, v_blocker.holder_user_id);
     end if;
 
     -- 312: maile w kolejce z zaproszeniami do ankiety tej gry (link
@@ -9086,8 +9102,7 @@ begin
     limit 1;
 
     if found then
-      return jsonb_build_object('ok', false, 'in_use', true, 'reason', 'locked',
-        'blocker_type', v_blocker.resource_type, 'blocker_context', v_blocker.holder_context);
+      perform public._locks_raise(v_blocker.resource_type, v_blocker.resource_id, v_blocker.holder_context, v_blocker.holder_user_id);
     end if;
 
     delete from public.user_logos where id = p_resource_id;
@@ -9105,7 +9120,7 @@ begin
     limit 1;
 
     if found then
-      return jsonb_build_object('ok', false, 'in_use', true, 'reason', 'locked');
+      perform public._locks_raise('base', p_resource_id, v_blocker.holder_context, v_blocker.holder_user_id);
     end if;
 
     -- Którykolwiek element WEWNĄTRZ tej bazy (pytanie/folder/tag) ma teraz
@@ -9127,7 +9142,7 @@ begin
           ))
         )
     ) then
-      return jsonb_build_object('ok', false, 'in_use', true, 'reason', 'locked');
+      perform public._locks_raise('base_item', p_resource_id, 'base-explorer', null);
     end if;
 
     delete from public.question_bases where id = p_resource_id;
@@ -14427,7 +14442,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('logos:' || v_uid::text, 0));
   select * into b from public.edit_lock_blockers('logos', v_uid, 'exclusive', p_tab_id) limit 1;
   if found then
-    return jsonb_build_object('ok', false, 'error', 'locked', 'blocker_context', b.holder_context);
+    perform public._locks_raise('logos', v_uid, b.holder_context, b.holder_user_id);
   end if;
   if exists (select 1 from public.user_logos where user_id = v_uid and name = v_name) then
     return jsonb_build_object('ok', false, 'error', 'name_taken');
@@ -20788,7 +20803,7 @@ begin
     end if;
     select * into v_blocker from public.edit_lock_blockers('game', p_resource_id, 'exclusive', p_tab_id) limit 1;
     if found then
-      return jsonb_build_object('ok', false, 'in_use', true, 'reason', 'locked');
+      perform public._locks_raise('game', p_resource_id, v_blocker.holder_context, v_blocker.holder_user_id);
     end if;
     update public.games set name = v_name where id = p_resource_id and owner_id = v_uid;
 
@@ -20798,7 +20813,7 @@ begin
     end if;
     select * into v_blocker from public.edit_lock_blockers('base', p_resource_id, 'exclusive', p_tab_id) limit 1;
     if found then
-      return jsonb_build_object('ok', false, 'in_use', true, 'reason', 'locked');
+      perform public._locks_raise('base', p_resource_id, v_blocker.holder_context, v_blocker.holder_user_id);
     end if;
     update public.question_bases set name = v_name, updated_at = now()
      where id = p_resource_id and owner_id = v_uid;
@@ -22288,8 +22303,7 @@ begin
   limit 1;
 
   if found then
-    return jsonb_build_object('ok', false, 'in_use', true, 'reason', 'locked',
-      'blocker_type', v_blocker.resource_type, 'blocker_context', v_blocker.holder_context);
+    perform public._locks_raise(v_blocker.resource_type, v_blocker.resource_id, v_blocker.holder_context, v_blocker.holder_user_id);
   end if;
 
   update public.user_logos
@@ -30665,5 +30679,5 @@ ALTER TABLE "public"."user_market_library" ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict fTOEOaD2t61fst7ex14i9SabUzcjT6zMIG1lGB664glmoths5H1OyRyVkqxwrgw
+\unrestrict 6msWKFsfcK3dQBa6E7hboBZ6DtAzAFcjgC20akaU7ApQCgx7VPcI9oONCQ5Mfed
 
