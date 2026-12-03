@@ -10,7 +10,7 @@ import { addRenameGesture } from "../../shared/js/core/rename-gesture.js";
 import { sb } from "../../shared/js/core/supabase.js";
 import { fetchBadges } from "../../shared/js/core/nav-contact-badges.js";
 import { ROW_GONE } from "../../shared/js/core/db-guard.js";
-import { acquireResourceLock, getTabId } from "../../shared/js/core/resource-lock.js";
+import { acquireResourceLock, getTabId, lockRefusal } from "../../shared/js/core/resource-lock.js";
 import { alertModal, confirmModal, promptModal, progressModal } from "../../shared/js/core/modal.js";
 import { isGuestUser, hideForGuest } from "../../shared/js/core/guest-mode.js";
 import { getUiLang, initI18n, t } from "../../shared/translation/translation.js";
@@ -401,8 +401,8 @@ async function renameBase(baseId, newName) {
     p_name: safeName(newName),
     p_tab_id: getTabId(),
   });
-  if (error) throw error;
-  if (data?.in_use) {
+  if (error && !lockRefusal(error)) throw error;
+  if (lockRefusal(error)) {
     const e = new Error("base in use");
     e.code = "RESOURCE_IN_USE";
     throw e;
@@ -455,12 +455,12 @@ async function deleteBase(base) {
   }
   if (error) {
     console.warn("[bases] delete error:", error);
-    void alertModal({ text: t("bases.delete.failed") });
+    void alertModal({ text: lockRefusal(error) ? t("bases.delete.inUse") : t("bases.delete.failed") });
     return;
   }
   if (!data?.ok) {
-    console.warn("[bases] delete blocked:", data);
-    void alertModal({ text: data?.in_use ? t("bases.delete.inUse") : t("bases.delete.failed") });
+    console.warn("[bases] delete failed:", data);
+    void alertModal({ text: t("bases.delete.failed") });
   }
 }
 

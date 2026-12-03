@@ -3,7 +3,7 @@
 // aktywną rozgrywkę i blokady innych kart; ta karta podaje swój identyfikator,
 // więc własna blokada (edytor otwarty w tej karcie) nie przeszkadza.
 import { sb } from "./supabase.js";
-import { getTabId } from "./resource-lock.js";
+import { getTabId, lockRefusal } from "./resource-lock.js";
 import { ROW_GONE } from "./db-guard.js";
 
 const GONE = new Set(["not_found_or_forbidden", "question_not_found", "answer_not_found"]);
@@ -22,6 +22,8 @@ export function contentError(res) {
 
 async function call(fn, args) {
   const { data, error } = await sb().rpc(fn, args);
+  const lock = lockRefusal(error);
+  if (lock) throw contentError({ error: "locked", blocker_context: lock.context, same_user: lock.same_user });
   if (error) throw error;
   if (!data?.ok) throw contentError(data);
   return data;

@@ -664,3 +664,14 @@ export async function isResourceBusy(resourceType, resourceId) {
   if (error) throw error;
   return !!data?.length;
 }
+
+/**
+ * Odmowa bazy z powodu blokady (migracje 550, 551 — jedna postać w całej bazie):
+ * wyjątek 'resource_locked' z DETAIL { type, id, context, same_user }.
+ * Zwraca ten opis (context: gdzie otwarte — editor, settings, polls, control,
+ * base-explorer, logo-editor…) albo null, gdy to inny błąd.
+ */
+export function lockRefusal(error) {
+  if (!/\bresource_locked\b/.test(String(error?.message || ""))) return null;
+  try { return JSON.parse(error.details || "{}") || {}; } catch { return {}; }
+}

@@ -7,7 +7,7 @@
 import { sb } from "../../shared/js/core/supabase.js";
 import { t } from "../../shared/translation/translation.js";
 import { confirmModal, alertModal } from "../../shared/js/core/modal.js";
-import { isResourceBusy, getTabId } from "../../shared/js/core/resource-lock.js";
+import { isResourceBusy, getTabId, lockRefusal } from "../../shared/js/core/resource-lock.js";
 import { validateGame, TYPES } from "../../shared/js/core/game-validate.js";
 
 const SOURCE_TYPES = [TYPES.PREPARED, TYPES.POLL_POINTS, TYPES.POLL_TEXT];
@@ -137,7 +137,7 @@ export async function changeGameType(game) {
   const { data, error } = await sb().rpc("game_change_type", { p_tab_id: getTabId(), p_game_id: game.id, p_type: to, p_reset: closed, p_keep: closed && keep() });
   if (error || !data?.ok) {
     console.error("[games] game_change_type:", error || data);
-    const code = /\bresource_locked\b/.test(error?.message || "") ? "resourceLock.gameMessage"
+    const code = lockRefusal(error) ? "resourceLock.gameMessage"
       : data?.code ? `gameValidate.${data.code}` : "games.changeType.failed";
     void alertModal({ text: t(code) });
     return null;

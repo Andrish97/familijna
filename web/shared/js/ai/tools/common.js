@@ -7,7 +7,15 @@ export const noArgs = { type: "object", properties: {} };
 /** RPC przez połączenie z ctx.db (przeglądarka albo serwer MCP); błąd jako wyjątek. */
 export async function rpc(ctx, fn, args) {
   const { data, error } = await ctx.db.rpc(fn, args);
-  if (error) throw new Error(error.message || "rpc_failed");
+  if (error) {
+    // odmowa z powodu blokady (migracje 550, 551): co i gdzie jest otwarte
+    if (/\bresource_locked\b/.test(String(error.message || ""))) {
+      let d = {};
+      try { d = JSON.parse(error.details || "{}") || {}; } catch { d = {}; }
+      throw new Error(`open_elsewhere: ${d.type || "resource"} is open right now in another tab or device (${d.context || "unknown page"}) — nothing was changed; ask the user to close it there`);
+    }
+    throw new Error(error.message || "rpc_failed");
+  }
   return data;
 }
 

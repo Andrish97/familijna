@@ -17,7 +17,7 @@ import { qrDataUrl } from "../../shared/js/core/qr-code.js";
 import { initI18n, t, getUiLang } from "../../shared/translation/translation.js";
 import { backHref, PAGES } from "../../shared/js/core/nav-map.js";
 import { tabFromUrl, setTab, markActiveTab } from "../../shared/js/core/tabs.js";
-import { guardResourceLock, getTabId } from "../../shared/js/core/resource-lock.js";
+import { guardResourceLock, getTabId, lockRefusal } from "../../shared/js/core/resource-lock.js";
 import { validateGame, gameRuleErrorMessage, guardGameState } from "../../shared/js/core/game-validate.js";
 import { sendPollInviteMails } from "../../shared/js/core/poll-mail.js";
 import "../../shared/js/core/contact-modal.js";
@@ -355,7 +355,7 @@ async function listQuestionsBasic() {
 
 function rpcErrText(error, data) {
   // E31: gra otwarta gdzie indziej — zrozumiały komunikat zamiast kodu
-  if (/\bresource_locked\b/.test(error?.message || "")) return t("resourceLock.gameMessage");
+  if (lockRefusal(error)) return t("resourceLock.gameMessage");
   return error?.message || error?.details || data?.err || data?.error || t("common.genericError");
 }
 

@@ -26,13 +26,13 @@ begin
     raise exception 'qb_save_question: brak odmowy';
   exception when sqlstate 'P0001' then
     get stacked diagnostics d = pg_exception_detail;
-    if sqlerrm <> 'qb:locked' or (d::jsonb)->>'context' <> 'base-explorer' then raise exception 'qb: % %', sqlerrm, d; end if;
+    if sqlerrm <> 'resource_locked' or (d::jsonb)->>'context' <> 'base-explorer' then raise exception 'qb: % %', sqlerrm, d; end if;
   end;
   -- usunięcie folderu z tym pytaniem (poddrzewo) — też odmowa
   begin
     perform public.qb_delete_items('00000000-0000-4000-8000-000000550d01', null, array['00000000-0000-4000-8000-000000550e01']::uuid[], 'tab-ai');
     raise exception 'qb_delete_items: brak odmowy';
-  exception when sqlstate 'P0001' then if sqlerrm <> 'qb:locked' then raise; end if;
+  exception when sqlstate 'P0001' then if sqlerrm <> 'resource_locked' then raise; end if;
   end;
   -- ankieta przy grze otwartej w edytorze
   begin
@@ -55,7 +55,7 @@ do $$ begin
   begin
     perform public.qb_save_question('00000000-0000-4000-8000-000000550d01', '00000000-0000-4000-8000-000000550f01', '{"text":"X?","answers":[]}');
     raise exception 'współpracownik: brak odmowy';
-  exception when sqlstate 'P0001' then if sqlerrm <> 'qb:locked' then raise; end if;
+  exception when sqlstate 'P0001' then if sqlerrm <> 'resource_locked' then raise; end if;
   end;
 end $$;
 -- cudze zasoby nie zdradzają blokad (ai_resources_busy, _locks_assert)

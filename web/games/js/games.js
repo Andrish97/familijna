@@ -41,7 +41,7 @@ import {
   rulesFromState,
   editGate,
 } from "../../shared/js/core/game-validate.js";
-import { isResourceBusy, acquireResourceLock, getTabId } from "../../shared/js/core/resource-lock.js";
+import { isResourceBusy, acquireResourceLock, getTabId, lockRefusal } from "../../shared/js/core/resource-lock.js";
 import { createGameWithContent } from "../../shared/js/core/game-content.js";
 import { icon, iconText } from "../../shared/js/core/icons.js";
 import { initListSearch } from "../../shared/js/core/list-search.js";
@@ -394,8 +394,8 @@ async function renameGame(gameId, newName) {
     p_name: val,
     p_tab_id: getTabId(),
   });
-  if (error) throw error;
-  if (data?.in_use) {
+  if (error && !lockRefusal(error)) throw error;
+  if (lockRefusal(error)) {
     void alertModal({ text: t("resourceLock.gameMessage") });
     return false;
   }
@@ -673,6 +673,11 @@ async function deleteGame(game) {
     p_resource_id: game.id,
     p_tab_id: getTabId(),
   });
+  if (lockRefusal(error)) {
+    console.warn("[games] delete blocked:", error.details);
+    void alertModal({ text: MSG.alertDeleteInUseLocked() });
+    return;
+  }
   if (error) {
     console.error("[games] delete error:", error);
     void alertModal({ text: MSG.alertDeleteFailed() });

@@ -2,7 +2,7 @@
 // Dostęp do tabeli user_logos i plików logo w Storage.
 
 import { sb } from "../../shared/js/core/supabase.js";
-import { getTabId } from "../../shared/js/core/resource-lock.js";
+import { getTabId, lockRefusal } from "../../shared/js/core/resource-lock.js";
 import { storagePathFromUrl } from "./image.js";
 import { decodeImportedLogoImage } from "../../shared/js/core/logo-image-data.js";
 
@@ -14,6 +14,12 @@ function busyError(result) {
   e.code = "RESOURCE_IN_USE";
   e.reason = result?.blocker_type === "logo" ? "logo" : (result?.blocker_context || result?.reason);
   return e;
+}
+
+/** Odmowa z powodu blokady (resource_locked) jako błąd „zasób zajęty”; inny błąd bez zmian. */
+function rpcError(error) {
+  const lock = lockRefusal(error);
+  return lock ? busyError({ blocker_type: lock.type, blocker_context: lock.context }) : error;
 }
 
 export function isUniqueViolation(e) {
@@ -49,12 +55,12 @@ export async function fetchLogo(id) {
 }
 
 // Nowe logo przez endpoint (migracja 534): pula logo trzymana przez inną
-// kartę -> 'locked'; nazwa zajęta -> kod 23505 jak dotąd (isUniqueViolation).
+// kartę -> błąd „zasób zajęty” (resource_locked); nazwa zajęta -> kod 23505 jak dotąd (isUniqueViolation).
 export async function createLogo(row) {
   const { data, error } = await sb().rpc("logo_create", {
     p_name: row.name, p_type: row.type, p_payload: row.payload, p_tab_id: getTabId(),
   });
-  if (error) throw error;
+  if (error) throw rpcError(error);
   if (!data?.ok) {
     const e = new Error(data?.error || "create_failed");
     e.code = data?.error === "name_taken" ? "23505" : data?.error;
@@ -90,13 +96,13 @@ export async function removeLogoImageUrl(imageUrl, userId) {
 // karta (p_tab_id) nie przeszkadza sama sobie.
 export async function updateLogo(id, patch) {
   const { data, error } = await sb().rpc("update_logo_checked", { p_logo_id: id, p_patch: patch, p_tab_id: getTabId() });
-  if (error) throw error;
+  if (error) throw rpcError(error);
   if (!data?.ok) throw busyError(data);
 }
 
 // Plik obrazu w Storage usuwa baza razem z wierszem (migracja 313).
 export async function deleteLogo(id) {
   const { data: result, error } = await sb().rpc("delete_resource_checked", { p_resource_type: "logo", p_resource_id: id, p_tab_id: getTabId() });
-  if (error) throw error;
+  if (error) throw rpcError(error);
   if (!result?.ok) throw busyError(result);
 }

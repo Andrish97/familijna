@@ -15,8 +15,8 @@ const ERRORS = {
   "qb:not_authenticated": { code: "FORBIDDEN", key: "resourceLock.forbiddenMessage" },
   "qb:cycle": { code: "CYCLE", key: "baseExplorer.errors.moveIntoChild" },
   "qb:duplicate": { code: "DUPLICATE", key: "baseExplorer.tags.errors.duplicate" },
-  // E31 (migracja 550): element trzymany przez inną kartę / innego użytkownika
-  "qb:locked": { code: "LOCKED", key: "resourceLock.baseItemMessage" },
+  // E31 (migracje 550, 551): element trzymany przez inną kartę / innego użytkownika
+  resource_locked: { code: "LOCKED", key: "resourceLock.baseItemMessage" },
 };
 
 // Każda zmiana podaje kartę (E31): baza odmawia, gdy zasób trzyma inna karta,
