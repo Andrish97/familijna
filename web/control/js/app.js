@@ -1582,7 +1582,7 @@ async function main() {
         // trybu testowego wypierają te urządzenia, a one pokazują komunikat
         // o trybie testowym (migracja 552; decyzja właściciela 2026-12-03).
         const connected = payload && !store.state.settings.testMode
-          ? ["display", "host", "buzzer"].filter((kind) => presenceFlags[kind] === true) : [];
+          ? ["display", "host", "buzzer"].filter((kind) => presenceFlags[kind] === true && lastDeviceDiagnostics?.[kind]?.testFrame !== true) : [];
         if (connected.length) {
           const ok = await confirmModal({
             title: t("control.testModeDevicesTitle"),
