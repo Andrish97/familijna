@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 6msWKFsfcK3dQBa6E7hboBZ6DtAzAFcjgC20akaU7ApQCgx7VPcI9oONCQ5Mfed
+\restrict GMYMdMSJUG8judufZb7xBaAsuNqTDx9XxadH0xh18o2NqfG6o7i224ybCqUfNNL
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.6
@@ -1256,6 +1256,25 @@ BEGIN
   RETURN jsonb_build_object('ok',true,'state',v_connection.state,
     'epoch',v_connection.epoch,'lease_expires_at',v_slot.lease_expires_at,
     'waiting_count',v_waiting,'queue_position',v_position);
+END;
+$$;
+
+
+--
+-- Name: _control_device_test_mode_guard("uuid", "jsonb"); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION "public"."_control_device_test_mode_guard"("p_game_id" "uuid", "p_meta" "jsonb") RETURNS "void"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'public'
+    AS $$
+BEGIN
+  IF coalesce(p_meta->'test_frame' = 'true'::jsonb, false) THEN RETURN; END IF;
+  IF EXISTS (SELECT 1 FROM public.game_state
+             WHERE game_id = p_game_id
+               AND detail #> '{settings,testMode}' = 'true'::jsonb) THEN
+    RAISE EXCEPTION 'test_mode';
+  END IF;
 END;
 $$;
 
@@ -8071,6 +8090,7 @@ BEGIN
      OR NOT public.control_device_key_valid(p_game_id,p_device_type,p_key) THEN
     RAISE EXCEPTION 'forbidden';
   END IF;
+  PERFORM public._control_device_test_mode_guard(p_game_id,p_meta);
   v_session_id := public._control_device_session_for_key(p_game_id,p_device_type,p_key);
   IF NOT EXISTS (SELECT 1 FROM public.control_runtime_sessions
     WHERE id=v_session_id AND game_id=p_game_id AND device_protocol=2
@@ -30679,5 +30699,5 @@ ALTER TABLE "public"."user_market_library" ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 6msWKFsfcK3dQBa6E7hboBZ6DtAzAFcjgC20akaU7ApQCgx7VPcI9oONCQ5Mfed
+\unrestrict GMYMdMSJUG8judufZb7xBaAsuNqTDx9XxadH0xh18o2NqfG6o7i224ybCqUfNNL
 
