@@ -223,7 +223,8 @@ W *Ustawieniach konta* znajdziesz także:
 
 Na górnym pasku przycisk z flagą zmienia język (polski, angielski, ukraiński), a przycisk
 wyglądu obok niego — kolory serwisu. Na telefonie oba są w menu [Menu|hamburger], na górze,
-jako „Wygląd” i „Język”:
+jako „Wygląd” i „Język” — chyba że w menu nie byłoby nic więcej (np. strona główna bez
+logowania), wtedy zostają na pasku:
 
 - **Automatyczny** — jasny albo ciemny, tak jak ustawienia telefonu lub komputera,
 - **Jasny** albo **Ciemny** — zawsze ten sam, niezależnie od urządzenia.

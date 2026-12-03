@@ -500,6 +500,9 @@ function initTopbarController() {
   const section2Placeholder = document.createComment('topbar-section-2-restore');
   // Telefon (decyzja 2026-11-26): motyw i język w menu ☰ — w pasku zostają
   // czat, Wskazówki i ☰. Przyciski wracają do section-3 poza układem telefonu.
+  // Same motyw i język nie tworzą menu (decyzja użytkownika 2026-12-03): gdy
+  // w ☰ nie byłoby nic innego (Prywatność, strona główna bez logowania),
+  // zostają w pasku, a ☰ się nie pokazuje.
   const prefsPlaceholder = document.createComment('topbar-prefs-restore');
   const PREFS = ':scope > .theme-switcher, :scope > .lang-switcher';
   const prefsInBar = () => [...section3.querySelectorAll(PREFS)];
@@ -512,6 +515,7 @@ function initTopbarController() {
   let overlay, panel, mount, tabGroup, groupPrefs, sepPrefs, group2, group4, sep, toggleBtn, toggleBadge, badgeObserver;
   let isMobileMounted = false;
   let navRequiresMobile = false;
+  let contentObserver = null;
 
   // Suma liczników przycisków WIDOCZNYCH w panelu (schowane, np. „Więcej”
   // albo przycisk ukryty dla gościa, nie mogą podbijać licznika hamburgera).
@@ -540,18 +544,20 @@ function initTopbarController() {
     return st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0';
   };
 
+  // Treść menu poza motywem i językiem (te same nie uzasadniają ☰).
   const hasVisibleMenuItems = () => {
     if (!isMobileMounted || !mount) return false;
     return (tabGroup?.childElementCount || 0) > 0 ||
-      [...mount.querySelectorAll(menuContentSelector)].some(el => !isHiddenWithin(el, mount));
+      [...mount.querySelectorAll(menuContentSelector)]
+        .some(el => !groupPrefs?.contains(el) && !isHiddenWithin(el, mount));
   };
 
   const hasMenuContent = () => {
     const hasTabs = !!simpleTabs?.querySelector('.tab, button, [role="tab"]');
     const sel = 'button, a, .btn, [role="button"], [role="tab"], .user-btn, .lang-switcher, .theme-switcher, .top-status';
-    return hasTabs || (isCompactLayout() && prefsInBar().length > 0) ||
-      [...section2.querySelectorAll(sel)].some(isVisible) ||
-      [...section4.querySelectorAll(sel)].some(isVisible);
+    return hasTabs ||
+      [section2, section4].some((root) => [...root.querySelectorAll(sel)]
+        .some((el) => isVisible(el) && !isHiddenWithin(el, root)));
   };
 
   const close = () => {
@@ -680,7 +686,6 @@ function initTopbarController() {
     const visibleItems = (root) => [...root.querySelectorAll(menuContentSelector)].filter(isVisible);
     syncSep();
     const hasAnything =
-      (groupPrefs?.childElementCount || 0) > 0 ||
       (tabGroup?.childElementCount || 0) > 0 ||
       visibleItems(group2).length > 0 ||
       visibleItems(group4).length > 0;
@@ -726,6 +731,7 @@ function initTopbarController() {
     });
     badgeObserver.observe(mount, { subtree: true, childList: true, characterData: true, attributes: true });
     updateMenuBadge();
+    contentObserver?.takeRecords();
   };
 
   const unmountMobile = () => {
@@ -763,16 +769,21 @@ function initTopbarController() {
 
     // Przelicz overflow po przywróceniu section-2
     _overflowState?.collapseAll();
+    // Własne przenosiny przycisków to nie nowa treść menu (bez pętli).
+    contentObserver?.takeRecords();
   };
 
-  const hasPrefs = () => prefsInBar().length > 0 || (groupPrefs?.childElementCount || 0) > 0;
   const syncMode = () => {
-    if (useMediaMobileMode() || navRequiresMobile || (isCompactLayout() && hasPrefs())) { mountMobile(); syncPrefs(); }
+    if (useMediaMobileMode() || navRequiresMobile || (isCompactLayout() && hasMenuContent())) { mountMobile(); syncPrefs(); }
     else unmountMobile();
   };
   // Motyw i język dokładane po starcie paska (theme-switcher, translation.js).
-  new MutationObserver(() => { if (prefsInBar().length && isCompactLayout()) syncMode(); })
+  new MutationObserver(() => { if (prefsInBar().length && isCompactLayout() && isMobileMounted) syncMode(); })
     .observe(section3, { childList: true });
+  // Treść menu pojawia się po starcie (konto, „Zaloguj”, przyciski strony) —
+  // wtedy dopiero ☰, a motyw i język przechodzą do niego.
+  contentObserver = new MutationObserver(() => { if (!isMobileMounted && isCompactLayout()) syncMode(); });
+  contentObserver.observe(topbar, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 
   window.addEventListener('topbar:mobile-required', (event) => {
     navRequiresMobile = !!event.detail?.required;

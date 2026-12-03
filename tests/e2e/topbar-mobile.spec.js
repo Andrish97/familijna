@@ -1,6 +1,7 @@
 // Górny pasek na telefonie (decyzja 2026-11-26/27): w pasku czat, Wskazówki
 // i ☰ — kwadratowe; wygląd i język w menu ☰ (rząd z podpisami); zmiana wyglądu
-// z menu działa; na komputerze wygląd i język zostają w pasku.
+// z menu działa; na komputerze wygląd i język zostają w pasku. Gdy w ☰ byłyby
+// same wygląd i język (decyzja 2026-12-03), zostają w pasku, a ☰ nie ma.
 const { test, expect } = require("./helpers/e2e-test");
 const { serveBranchCode } = require("./helpers/branch-code");
 
@@ -18,14 +19,24 @@ async function sizes(page, selectors) {
   }), selectors);
 }
 
-test("telefon: w pasku czat, Wskazówki i ☰ (kwadratowe); wygląd i język w menu", async ({ browser, accounts, loginAs }) => {
+test("telefon: w pasku czat, Wskazówki i ☰ (kwadratowe); wygląd i język w menu, bez pustego ☰", async ({ browser, accounts, loginAs }) => {
   test.setTimeout(120_000);
   const context = await browser.newContext({ ...PHONE, serviceWorkers: "block" });
   const page = await context.newPage();
-  await serveBranchCode(context, { pages: ["account", "games"] });
-  await loginAs(page, context, accounts.standard[0]);
+  await serveBranchCode(context, { pages: ["account", "games", "bases", "privacy"] });
+  // Bez logowania na Prywatności w ☰ nie byłoby nic poza wyglądem i językiem.
+  await page.goto(`${ORIGIN}/privacy/`, { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".topbar .theme-btn")).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".topbar .lang-btn")).toBeVisible();
+  await expect(page.locator(".topbar .topbar-menu-toggle")).toHaveCount(0);
 
-  for (const path of ["/account/", "/games/"]) {
+  await loginAs(page, context, accounts.standard[0]);
+  // Ustawienia konta: poza wyglądem i językiem menu byłoby puste.
+  await page.goto(`${ORIGIN}/account/`, { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".topbar .theme-btn")).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".topbar .topbar-menu-toggle")).toHaveCount(0);
+
+  for (const path of ["/bases/", "/games/"]) {
     await page.goto(`${ORIGIN}${path}`, { waitUntil: "domcontentloaded" });
     const toggle = page.locator(".topbar .topbar-menu-toggle");
     await expect(toggle).toBeVisible({ timeout: 20000 });
