@@ -23,7 +23,7 @@ export default [
     confirm: () => "irreversible",
     async run(_args, ctx) {
       { const busy = await resourcesBusy(ctx, [{ type: "my_demo" }]); if (busy) return busy; }
-      await rpc(ctx, "restore_my_demo", { p_lang: ctx.lang });
+      await rpc(ctx, "restore_my_demo", { p_tab_id: ctx.tabId || null, p_lang: ctx.lang });
       ctx.changed({ type: "game", id: "demo" });
       return { ok: true };
     },

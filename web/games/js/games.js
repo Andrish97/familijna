@@ -525,7 +525,7 @@ async function exportSelectedGameToBase(baseId, onProgress) {
   if (typeof onProgress === "function") {
     onProgress({ step: MSG.exportBaseQuestionsStep(), i: 0, n: questions.length, msg: "" });
   }
-  const { data, error } = await sb().rpc("qb_import_folder", { p_base_id: baseId, p_name: gameName, p_questions: questions });
+  const { data, error } = await sb().rpc("qb_import_folder", { p_tab_id: getTabId(), p_base_id: baseId, p_name: gameName, p_questions: questions });
   if (error) throw error;
   if (!data?.ok) throw new Error(data?.error || "export_failed");
   if (typeof onProgress === "function") {

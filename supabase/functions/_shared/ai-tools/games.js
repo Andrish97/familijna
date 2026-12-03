@@ -118,7 +118,7 @@ export default [
       const info = rules?.change_type;
       if (!info?.ok) return { ok: false, error: "not_allowed", reason: info?.reason || null };
       const closed = !!info.needsReset;
-      const res = await rpc(ctx, "game_change_type", { p_game_id: game_id, p_type: type, p_reset: closed, p_keep: closed && !!keep_results });
+      const res = await rpc(ctx, "game_change_type", { p_tab_id: ctx.tabId || null, p_game_id: game_id, p_type: type, p_reset: closed, p_keep: closed && !!keep_results });
       if (res?.ok) ctx.changed({ type: "game", id: game_id });
       return res;
     },
@@ -136,7 +136,7 @@ export default [
         text: q.text,
         answers: [...(q.answers || [])].sort((a, b) => a.ord - b.ord).map((a) => ({ text: a.text, fixed_points: a.fixed_points })),
       }));
-      const res = await rpc(ctx, "qb_import_folder", { p_base_id: base_id, p_name: game.name, p_questions: questions });
+      const res = await rpc(ctx, "qb_import_folder", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_name: game.name, p_questions: questions });
       if (res?.ok) ctx.changed({ type: "base", id: base_id });
       return res;
     },

@@ -84,10 +84,10 @@ export default [
       const list = Array.isArray(questions) ? questions : [];
       let res;
       if (folder_name) {
-        res = await rpc(ctx, "qb_import_folder", { p_base_id: base_id, p_name: folder_name, p_questions: list.map((q) => payloadOf(q)) });
+        res = await rpc(ctx, "qb_import_folder", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_name: folder_name, p_questions: list.map((q) => payloadOf(q)) });
       } else {
         const ids = [];
-        for (const q of list) ids.push(await rpc(ctx, "qb_create_question", { p_base_id: base_id, p_category_id: folder_id || null, p_payload: payloadOf(q) }));
+        for (const q of list) ids.push(await rpc(ctx, "qb_create_question", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_category_id: folder_id || null, p_payload: payloadOf(q) }));
         res = { ok: true, question_ids: ids };
       }
       ctx.changed({ type: "base", id: base_id });
@@ -100,7 +100,7 @@ export default [
     inputSchema: { type: "object", properties: { base_id: uuid, parent_id: uuid, name: { type: "string" } }, required: ["base_id", "name"] },
     async run({ base_id, parent_id, name }, ctx) {
       { const busy = await resourcesBusy(ctx, baseResources(base_id, { target: parent_id })); if (busy) return busy; }
-      const res = await rpc(ctx, "qb_create_folder", { p_base_id: base_id, p_parent_id: parent_id || null, p_name: name });
+      const res = await rpc(ctx, "qb_create_folder", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_parent_id: parent_id || null, p_name: name });
       ctx.changed({ type: "base", id: base_id });
       return { ok: true, result: res };
     },
@@ -113,7 +113,7 @@ export default [
       { const busy = await resourcesBusy(ctx, baseResources(base_id, { questions: [question_id] })); if (busy) return busy; }
       const [row] = await rows(ctx.db.from("qb_questions").select("payload").eq("id", question_id).eq("base_id", base_id));
       if (!row) return { error: "not_found" };
-      await rpc(ctx, "qb_save_question", { p_base_id: base_id, p_id: question_id, p_payload: payloadOf(question, row.payload || {}) });
+      await rpc(ctx, "qb_save_question", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_id: question_id, p_payload: payloadOf(question, row.payload || {}) });
       ctx.changed({ type: "base", id: base_id });
       return { ok: true };
     },
@@ -124,7 +124,7 @@ export default [
     inputSchema: { type: "object", properties: { base_id: uuid, folder_id: uuid, name: { type: "string" } }, required: ["base_id", "folder_id", "name"] },
     async run({ base_id, folder_id, name }, ctx) {
       { const busy = await resourcesBusy(ctx, baseResources(base_id, { foldersFlat: [folder_id] })); if (busy) return busy; }
-      const res = await rpc(ctx, "qb_rename_folder", { p_base_id: base_id, p_id: folder_id, p_name: name });
+      const res = await rpc(ctx, "qb_rename_folder", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_id: folder_id, p_name: name });
       ctx.changed({ type: "base", id: base_id });
       return { ok: true, result: res };
     },
@@ -135,7 +135,7 @@ export default [
     inputSchema: { type: "object", properties: { base_id: uuid, question_ids: uuidList, folder_ids: uuidList, target_folder_id: uuid }, required: ["base_id"] },
     async run({ base_id, question_ids, folder_ids, target_folder_id }, ctx) {
       { const busy = await resourcesBusy(ctx, baseResources(base_id, { questions: question_ids, folders: folder_ids, target: target_folder_id })); if (busy) return busy; }
-      const res = await rpc(ctx, "qb_move_items", {
+      const res = await rpc(ctx, "qb_move_items", { p_tab_id: ctx.tabId || null,
         p_base_id: base_id, p_question_ids: question_ids?.length ? question_ids : null,
         p_folder_ids: folder_ids?.length ? folder_ids : null, p_target: target_folder_id || null,
       });
@@ -149,7 +149,7 @@ export default [
     inputSchema: { type: "object", properties: { base_id: uuid, question_ids: uuidList, folder_ids: uuidList }, required: ["base_id"] },
     async run({ base_id, question_ids, folder_ids }, ctx) {
       { const busy = await resourcesBusy(ctx, baseResources(base_id, { questions: question_ids, folders: folder_ids })); if (busy) return busy; }
-      const res = await rpc(ctx, "qb_delete_items", {
+      const res = await rpc(ctx, "qb_delete_items", { p_tab_id: ctx.tabId || null,
         p_base_id: base_id, p_question_ids: question_ids?.length ? question_ids : null, p_folder_ids: folder_ids?.length ? folder_ids : null,
       });
       ctx.changed({ type: "base", id: base_id });
@@ -162,7 +162,7 @@ export default [
     inputSchema: { type: "object", properties: { base_id: uuid, question_ids: uuidList, folder_ids: uuidList, target_folder_id: uuid }, required: ["base_id"] },
     async run({ base_id, question_ids, folder_ids, target_folder_id }, ctx) {
       { const busy = await resourcesBusy(ctx, baseResources(base_id, { target: target_folder_id })); if (busy) return busy; }
-      const res = await rpc(ctx, "qb_copy_items", {
+      const res = await rpc(ctx, "qb_copy_items", { p_tab_id: ctx.tabId || null,
         p_base_id: base_id, p_question_ids: question_ids?.length ? question_ids : null, p_folder_ids: folder_ids?.length ? folder_ids : null,
         p_target: target_folder_id || null, p_copy_label: COPY_LABEL[ctx.lang] || COPY_LABEL.pl,
       });
@@ -194,11 +194,11 @@ export default [
       if (a.action === "save") {
         if (!String(a.name || "").trim()) return { ok: false, error: "name_required" };
         if (a.color && !/^#[0-9a-f]{6}$/i.test(a.color)) return { ok: false, error: "invalid_color" };
-        res = await rpc(ctx, "qb_save_tag", { p_base_id: a.base_id, p_id: a.tag_id || null, p_name: String(a.name).trim(), p_color: a.color || "#c4c4c4" });
+        res = await rpc(ctx, "qb_save_tag", { p_tab_id: ctx.tabId || null, p_base_id: a.base_id, p_id: a.tag_id || null, p_name: String(a.name).trim(), p_color: a.color || "#c4c4c4" });
       } else if (a.action === "delete") {
-        res = await rpc(ctx, "qb_delete_tags", { p_base_id: a.base_id, p_tag_ids: a.tag_ids || (a.tag_id ? [a.tag_id] : []) });
+        res = await rpc(ctx, "qb_delete_tags", { p_tab_id: ctx.tabId || null, p_base_id: a.base_id, p_tag_ids: a.tag_ids || (a.tag_id ? [a.tag_id] : []) });
       } else if (a.action === "attach" || a.action === "detach") {
-        res = await rpc(ctx, "qb_set_tag_links", {
+        res = await rpc(ctx, "qb_set_tag_links", { p_tab_id: ctx.tabId || null,
           p_base_id: a.base_id, p_tag_ids: a.tag_ids || (a.tag_id ? [a.tag_id] : []),
           p_question_ids: a.question_ids?.length ? a.question_ids : null, p_folder_ids: a.folder_ids?.length ? a.folder_ids : null, p_on: a.action === "attach",
         });
@@ -227,8 +227,8 @@ export default [
         };
       }
       const res = action === "restore"
-        ? await rpc(ctx, "qb_trash_restore", { p_base_id: base_id, p_trash_ids: trash_ids || [] })
-        : await rpc(ctx, "qb_trash_purge", { p_base_id: base_id, p_trash_ids: trash_ids?.length ? trash_ids : null });
+        ? await rpc(ctx, "qb_trash_restore", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_trash_ids: trash_ids || [] })
+        : await rpc(ctx, "qb_trash_purge", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_trash_ids: trash_ids?.length ? trash_ids : null });
       ctx.changed({ type: "base", id: base_id });
       return res ?? { ok: true };
     },
@@ -283,7 +283,7 @@ export default [
     inputSchema: { type: "object", properties: { base_id: uuid, parent_id: uuid, folder_ids: uuidList }, required: ["base_id", "folder_ids"] },
     async run({ base_id, parent_id, folder_ids }, ctx) {
       { const busy = await resourcesBusy(ctx, baseResources(base_id, { target: parent_id, foldersFlat: folder_ids })); if (busy) return busy; }
-      const res = await rpc(ctx, "qb_reorder_folders", { p_base_id: base_id, p_parent_id: parent_id || null, p_ordered_ids: folder_ids });
+      const res = await rpc(ctx, "qb_reorder_folders", { p_tab_id: ctx.tabId || null, p_base_id: base_id, p_parent_id: parent_id || null, p_ordered_ids: folder_ids });
       ctx.changed({ type: "base", id: base_id });
       return res ?? { ok: true };
     },

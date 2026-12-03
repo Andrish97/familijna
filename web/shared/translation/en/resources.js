@@ -56,6 +56,7 @@ const en = {
     logoPoolBusy: "A game is being played or game settings are open.",
     baseOpenMessage: "The database is open — it can't be changed as a whole.",
     baseChangingMessage: "The whole database is being changed.",
+    demoOpenMessage: "One of the demo games, bases or logos is open in another tab or on another device — close it and try again.",
     baseAccessRevokedTitle: "Access revoked",
     baseAccessRevokedMessage: "Your access to this database was revoked.",
   },

@@ -4,6 +4,7 @@
 // Funkcje zwracają to, co zwraca baza (m.in. stan „przed” zmianą).
 
 import { sb } from "../../../shared/js/core/supabase.js";
+import { getTabId } from "../../../shared/js/core/resource-lock.js";
 import { ROW_GONE } from "../../../shared/js/core/db-guard.js";
 import { t } from "../../../shared/translation/translation.js";
 
@@ -14,10 +15,15 @@ const ERRORS = {
   "qb:not_authenticated": { code: "FORBIDDEN", key: "resourceLock.forbiddenMessage" },
   "qb:cycle": { code: "CYCLE", key: "baseExplorer.errors.moveIntoChild" },
   "qb:duplicate": { code: "DUPLICATE", key: "baseExplorer.tags.errors.duplicate" },
+  // E31 (migracja 550): element trzymany przez inną kartę / innego użytkownika
+  "qb:locked": { code: "LOCKED", key: "resourceLock.baseItemMessage" },
 };
 
+// Każda zmiana podaje kartę (E31): baza odmawia, gdy zasób trzyma inna karta,
+// własne blokady tej karty (withLocks) nie przeszkadzają.
+const READS = new Set(["qb_trash_list"]);
 async function call(fn, args) {
-  const { data, error } = await sb().rpc(fn, args);
+  const { data, error } = await sb().rpc(fn, READS.has(fn) ? args : { ...args, p_tab_id: getTabId() });
   if (!error) return data;
   const known = ERRORS[String(error.message || "").trim()];
   if (!known) throw error;

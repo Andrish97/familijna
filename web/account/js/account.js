@@ -15,6 +15,7 @@ import { isGuestUser, hideForGuest } from "../../shared/js/core/guest-mode.js";
 import "../../shared/js/core/contact-modal.js";
 import { icon, iconText } from "../../shared/js/core/icons.js";
 import { openRatingEditor } from "../../shared/js/core/rating-system.js";
+import { getTabId } from "../../shared/js/core/resource-lock.js";
 
 const usernameInput = document.getElementById("username");
 const emailInput = document.getElementById("email");
@@ -639,10 +640,11 @@ async function wireDemoActions(user) {
     if (!ok) return;
     const lang = localStorage.getItem("uiLang") || "pl";
 
-    const { error } = await sb().rpc("restore_my_demo", { p_lang: lang });
+    const { error } = await sb().rpc("restore_my_demo", { p_tab_id: getTabId(), p_lang: lang });
     if (error) {
       console.error("restore_my_demo error:", error);
-      toast(t("manual.demo.restoreFailed"), { kind: "error" });
+      // E31: któraś rzecz demo otwarta gdzie indziej — powiedz, co zamknąć
+      toast(t(/\bresource_locked\b/.test(error.message || "") ? "resourceLock.demoOpenMessage" : "manual.demo.restoreFailed"), { kind: "error" });
       return;
     }
 

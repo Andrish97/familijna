@@ -69,6 +69,7 @@ const pl = {
     logoPoolBusy: "Trwa rozgrywka albo otwarte ustawienia gry.",
     baseOpenMessage: "Baza jest otwarta — zmiana całej bazy niemożliwa.",
     baseChangingMessage: "Trwa zmiana całej bazy.",
+    demoOpenMessage: "Któraś z gier, baz albo logo demo jest otwarta w innej karcie lub na innym urządzeniu — zamknij ją i spróbuj ponownie.",
     baseAccessRevokedTitle: "Odebrano Ci dostęp",
     baseAccessRevokedMessage: "Odebrano Ci dostęp do tej bazy.",
   },

@@ -112,6 +112,8 @@ export function gameRuleErrorMessage(err) {
   // walidacja zapisu tekstów (migracja 404): oba edytory pytań
   const bad = m.match(/content_invalid:(\w+)(?::(.*))?/);
   if (bad) return t(`gameValidate.${bad[1]}`, { chars: (bad[2] || "").trim() });
+  // E31 (migracja 550): gra otwarta w innej karcie / na innym urządzeniu
+  if (/\bresource_locked\b/.test(m)) return t("resourceLock.gameMessage");
   // wyjątki RPC Zatrzymaj / Wznów / Podlicz (migracja 315)
   if (/\bpoll_not_open\b/.test(m)) return t("gameValidate.stopOnlyOpen");
   if (/\bpoll_not_stopped\b/.test(m)) return t("gameValidate.resumeOnlyStopped");

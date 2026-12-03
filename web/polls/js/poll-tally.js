@@ -23,6 +23,7 @@ import { makeResultRow } from "../../shared/js/core/poll-results.js";
 import { sortAnswersByPoints } from "../../shared/js/core/answer-order.js";
 import { loadFont5x7 } from "../../shared/js/core/logo-preview.js";
 import { ANSWER_MAX, clipChars, cleanAnswerText } from "../../shared/js/core/answer-text.js";
+import { getTabId } from "../../shared/js/core/resource-lock.js";
 
 import {
   pointsPollAnalysis,
@@ -656,7 +657,7 @@ export function createTally({ gameId, pollResults, ui }) {
     dirty = false;
     savingChain = savingChain.then(async () => {
       try {
-        const { error } = await sb().rpc("poll_text_tally_draft_save", { p_game_id: gameId, p_draft: payload });
+        const { error } = await sb().rpc("poll_text_tally_draft_save", { p_tab_id: getTabId(), p_game_id: gameId, p_draft: payload });
         if (error) throw error;
         if (!dirty) {
           setSave("");

@@ -17,7 +17,7 @@ import { qrDataUrl } from "../../shared/js/core/qr-code.js";
 import { initI18n, t, getUiLang } from "../../shared/translation/translation.js";
 import { backHref, PAGES } from "../../shared/js/core/nav-map.js";
 import { tabFromUrl, setTab, markActiveTab } from "../../shared/js/core/tabs.js";
-import { guardResourceLock } from "../../shared/js/core/resource-lock.js";
+import { guardResourceLock, getTabId } from "../../shared/js/core/resource-lock.js";
 import { validateGame, gameRuleErrorMessage, guardGameState } from "../../shared/js/core/game-validate.js";
 import { sendPollInviteMails } from "../../shared/js/core/poll-mail.js";
 import "../../shared/js/core/contact-modal.js";
@@ -354,6 +354,8 @@ async function listQuestionsBasic() {
 }
 
 function rpcErrText(error, data) {
+  // E31: gra otwarta gdzie indziej — zrozumiały komunikat zamiast kodu
+  if (/\bresource_locked\b/.test(error?.message || "")) return t("resourceLock.gameMessage");
   return error?.message || error?.details || data?.err || data?.error || t("common.genericError");
 }
 
@@ -492,10 +494,10 @@ async function approveTallyFlow() {
 
   try {
     if (points) {
-      const { error } = await sb().rpc("poll_points_tally", { p_game_id: gameId });
+      const { error } = await sb().rpc("poll_points_tally", { p_tab_id: getTabId(), p_game_id: gameId });
       if (error) throw error;
     } else {
-      const { error } = await sb().rpc("poll_text_tally_apply", { p_game_id: gameId, p_payload: tally.textPayload() });
+      const { error } = await sb().rpc("poll_text_tally_apply", { p_tab_id: getTabId(), p_game_id: gameId, p_payload: tally.textPayload() });
       if (error) throw error;
     }
     tally.finish();
@@ -702,6 +704,7 @@ function renderSubs(force = false) {
 // Wysyłka zaproszeń do zaznaczonych; wywołujący pilnuje `busy`.
 async function sendInvitesCore() {
   const { data, error } = await sb().rpc("poll_share_send", {
+    p_tab_id: getTabId(),
     p_game_id: gameId,
     p_friend_ids: [...selectedFriendIds],
     p_subscriber_ids: [...selectedSubIds],
@@ -852,7 +855,7 @@ async function remindShare(tk, sub) {
   if (busy || game?.status !== STATUS.POLL_OPEN) return;
   busy = true;
   try {
-    const { data, error } = await sb().rpc("poll_share_remind", { p_game_id: gameId, p_task_id: tk.id });
+    const { data, error } = await sb().rpc("poll_share_remind", { p_tab_id: getTabId(), p_game_id: gameId, p_task_id: tk.id });
     if (error) throw error;
     if (!data?.ok) {
       if (data?.err === "cooldown" && data.cooldown_until) {
@@ -891,7 +894,7 @@ async function removeShare(tk, sub) {
   if (!ok) return;
   busy = true;
   try {
-    const { data, error } = await sb().rpc("poll_share_remove", { p_game_id: gameId, p_task_id: tk.id });
+    const { data, error } = await sb().rpc("poll_share_remove", { p_tab_id: getTabId(), p_game_id: gameId, p_task_id: tk.id });
     if (error || data?.ok === false) throw new Error(rpcErrText(error, data));
   } catch (e) {
     console.error("[polls] remove share", e);
@@ -1159,7 +1162,7 @@ async function openPollFlow() {
   if (!ok) return;
 
   try {
-    const { error } = await sb().rpc("poll_open", { p_game_id: gameId, p_key: game.share_key_poll });
+    const { error } = await sb().rpc("poll_open", { p_tab_id: getTabId(), p_game_id: gameId, p_key: game.share_key_poll });
     if (error) throw error;
   } catch (e) {
     console.error("[polls] open error:", e);
@@ -1177,7 +1180,7 @@ async function stopPollFlow() {
   if (!ok) return;
 
   try {
-    const { data, error } = await sb().rpc("poll_stop", { p_game_id: gameId });
+    const { data, error } = await sb().rpc("poll_stop", { p_tab_id: getTabId(), p_game_id: gameId });
     if (error || data?.ok === false) throw error || new Error(rpcErrText(null, data));
   } catch (e) {
     console.error("[polls] stop error:", e);
@@ -1195,7 +1198,7 @@ async function resumePollFlow() {
   if (!ok) return;
 
   try {
-    const { data, error } = await sb().rpc("poll_resume", { p_game_id: gameId });
+    const { data, error } = await sb().rpc("poll_resume", { p_tab_id: getTabId(), p_game_id: gameId });
     if (error || data?.ok === false) throw error || new Error(rpcErrText(null, data));
   } catch (e) {
     console.error("[polls] resume error:", e);
@@ -1213,7 +1216,7 @@ async function abortPollFlow() {
   if (!ok) return;
 
   try {
-    const { data, error } = await sb().rpc("poll_abort", { p_game_id: gameId });
+    const { data, error } = await sb().rpc("poll_abort", { p_tab_id: getTabId(), p_game_id: gameId });
     if (error || data?.ok === false) throw new Error(rpcErrText(error, data));
     if (tallyActive) {
       tally.finish();
@@ -1240,10 +1243,10 @@ async function restartPollFlow() {
 
   let aborted = false;
   try {
-    const { data, error } = await sb().rpc("poll_abort", { p_game_id: gameId });
+    const { data, error } = await sb().rpc("poll_abort", { p_tab_id: getTabId(), p_game_id: gameId });
     if (error || data?.ok === false || !data?.share_key_poll) throw new Error(rpcErrText(error, data));
     aborted = true;
-    const { error: e2 } = await sb().rpc("poll_open", { p_game_id: gameId, p_key: data.share_key_poll });
+    const { error: e2 } = await sb().rpc("poll_open", { p_tab_id: getTabId(), p_game_id: gameId, p_key: data.share_key_poll });
     if (e2) throw e2;
   } catch (e) {
     console.error("[polls] reopen error:", e);

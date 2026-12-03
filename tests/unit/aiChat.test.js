@@ -444,7 +444,7 @@ test("pozostałe czynności stron: bazy, ankiety, zmiana typu, Zadania, Rynek, p
   assert.deepEqual(calls.at(-1)[1].p_questions, [{ text: "Q1", answers: [{ text: "X", points: 50 }] }]);
 
   await run("change_game_type", { game_id: "g", type: "poll_points", keep_results: true });
-  assert.deepEqual(calls.at(-1), ["game_change_type", { p_game_id: "g", p_type: "poll_points", p_reset: true, p_keep: true }]);
+  assert.deepEqual(calls.at(-1), ["game_change_type", { p_tab_id: "tab", p_game_id: "g", p_type: "poll_points", p_reset: true, p_keep: true }]);
 
   r = await run("get_poll_link", { game_id: "g1" });
   assert.equal(r.link, "https://www.familijna.app/go/?p=anon&id=g1&key=KEY&lang=pl");
@@ -512,7 +512,7 @@ test("braki ze spisu: import z tekstu, zmiana logo, ponowna ankieta, reset ustaw
   await run("set_email_notifications", { enabled: false });
   assert.deepEqual(calls.at(-1), ["set_my_email_notifications", { p_user_id: "u1", p_enabled: false }]);
   await run("restore_demo", {});
-  assert.deepEqual(calls.at(-1), ["restore_my_demo", { p_lang: "pl" }]);
+  assert.deepEqual(calls.at(-1), ["restore_my_demo", { p_tab_id: "tab", p_lang: "pl" }]);
 });
 
 test("zmiana nazwy użytkownika i zgłoszenie gry do Społeczności — endpointy", async () => {
