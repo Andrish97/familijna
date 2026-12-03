@@ -99,6 +99,8 @@ export function createPresence({ gameId, onChange, onTransientError }) {
         audioLockDetail: typeof meta.audio_lock_detail === "string" ? meta.audio_lock_detail : null,
         // Urządzenie bez kanału na żywo czyta stan z bazy (tryb zapasowy).
         realtimeLive: meta.realtime_live !== false,
+        // Trwale wolne łącze urządzenia albo serwera (pomiar network-probe).
+        netSlow: meta.net_slow === "device_network" || meta.net_slow === "server" ? meta.net_slow : null,
       }];
     }));
     const fp = JSON.stringify({
@@ -107,6 +109,7 @@ export function createPresence({ gameId, onChange, onTransientError }) {
       displayAudioDiagnosticId: deviceDiagnostics.display.audioDiagnostic?.id || null,
       displayAudioLock: [deviceDiagnostics.display.audioLockReason, deviceDiagnostics.display.audioLockDetail],
       realtimeLive: KINDS.map(kind => deviceDiagnostics[kind].realtimeLive),
+      netSlow: KINDS.map(kind => deviceDiagnostics[kind].netSlow),
     });
     if (fp === lastReported) return;
     lastReported = fp;

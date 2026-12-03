@@ -29,7 +29,7 @@ const NOT_RESYNC_SOURCES = new Set([TRANSPORT, "rpc_bootstrap", "press", POLL_SO
 export const POLL_FALLBACK_AFTER_MS = 5_000;
 export const POLL_MS = 2_000;
 
-export function createSubscription({ gameId, deviceType, key, onRow, onError, onCompletion = null, signal = false, sameRevChanged = null, getLeaseArgs = () => ({}), beforeResync = null, log = () => {}, onLiveChange = null }) {
+export function createSubscription({ gameId, deviceType, key, onRow, onError, onCompletion = null, signal = false, sameRevChanged = null, getLeaseArgs = () => ({}), beforeResync = null, log = () => {}, onLiveChange = null, onNetworkChange = null }) {
   let active = false;
   let channel = null;
   let signalChannel = null;
@@ -69,6 +69,8 @@ export function createSubscription({ gameId, deviceType, key, onRow, onError, on
       if (!active || !sessionStarted) return;
       log({ event_type: "network_state", source: "probe", phase, visibility: document.visibilityState === "hidden" ? "hidden" : "visible", ...data });
     },
+    // Trwałe spowolnienie → Control pokazuje ostrzeżenie (metadane lease).
+    onState: (verdict) => onNetworkChange?.(verdict),
   });
 
   function transportContext() {

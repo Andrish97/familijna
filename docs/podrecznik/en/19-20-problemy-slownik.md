@@ -99,6 +99,12 @@ Each item: **symptom** → possible cause → what to do.
   goes on, but the picture and sound on that device lag by 2–3 seconds. Turn off web protection in
   the antivirus or the VPN for this site, or use another network or browser. The message disappears
   by itself when the connection comes back.
+- **“Slow network” above the hint in the panel** → the connection of the named device (or of the
+  panel itself) has been slow for over ten seconds, usually because of weak Wi-Fi or mobile signal →
+  the game goes on, but the picture or actions on that device may lag. Move the device closer to the
+  router, or switch it to another Wi-Fi or to mobile data. When the panel says the server is
+  responding slowly, there is nothing to do on your side. The message disappears by itself when
+  the connection is back to normal.
 - **The panel shows a device as asleep** → the phone
   with the buttons or the host tablet went dark or was switched to another app → keep the screen
   on for the whole game, plug the device into a charger, lengthen the automatic screen lock

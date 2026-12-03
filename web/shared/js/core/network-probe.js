@@ -73,8 +73,15 @@ export async function measureNetwork({ pingUrl, rpc, fetchImpl = globalThis.fetc
  * @param {(phase: string, data: object) => void} o.send zapis zdarzenia
  * @param {number} [o.intervalMs] odstęp przy sprawnym łączu
  * @param {number} [o.incidentIntervalMs] odstęp w trakcie spowolnienia
+ * @param {(verdict: "device_network"|"server"|null) => void} [o.onState]
+ *   stan do pokazania w Control: werdykt, gdy spowolnienie trwa co najmniej
+ *   STATE_AFTER_SAMPLES pomiarów (~10 s), null po powrocie do normy
  */
-export function createNetworkMonitor({ probe, send, intervalMs = 30_000, incidentIntervalMs = 5_000, firstDelayMs = 3_000, now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+// Ostrzeżenie dopiero przy trwałym spowolnieniu — pojedynczy skok nie miga
+// w Control (decyzja właściciela 2026-12-03).
+export const STATE_AFTER_SAMPLES = 3;
+
+export function createNetworkMonitor({ probe, send, onState = null, intervalMs = 30_000, incidentIntervalMs = 5_000, firstDelayMs = 3_000, now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   let running = false;
   let timer = null;
   let inFlight = false;
@@ -82,6 +89,14 @@ export function createNetworkMonitor({ probe, send, intervalMs = 30_000, inciden
   let incident = null;
   let okStreak = 0;
   let lastProbeAt = 0;
+  let shownVerdict = null;
+
+  function showState(verdict) {
+    if (verdict === shownVerdict) return;
+    shownVerdict = verdict;
+    try { onState?.(verdict); } catch { /* Ostrzeżenie nigdy nie przerywa gry. */ }
+  }
+  const incidentVerdict = () => (incident.server > incident.device_network ? "server" : "device_network");
 
   const sampleData = (s, verdict) => ({
     verdict, edge_ms: s.edgeMs, db_ms: s.dbMs, edge_failed: s.edgeFailed, db_failed: s.dbFailed,
@@ -111,6 +126,7 @@ export function createNetworkMonitor({ probe, send, intervalMs = 30_000, inciden
       incident[verdict] += 1;
       incident.maxEdge = Math.max(incident.maxEdge, sample.edgeMs);
       incident.maxDb = Math.max(incident.maxDb, sample.dbMs);
+      if (incident.samples >= STATE_AFTER_SAMPLES) showState(incidentVerdict());
       return;
     }
     if (!incident) return;
@@ -118,7 +134,7 @@ export function createNetworkMonitor({ probe, send, intervalMs = 30_000, inciden
     // Dwa kolejne dobre pomiary zamykają spowolnienie.
     if (okStreak < 2) return;
     send("recovered", {
-      verdict: incident.server > incident.device_network ? "server" : "device_network",
+      verdict: incidentVerdict(),
       duration_ms: now() - incident.startedAt, samples: incident.samples,
       device_network_samples: incident.device_network, server_samples: incident.server,
       max_edge_ms: incident.maxEdge, max_db_ms: incident.maxDb,
@@ -126,6 +142,7 @@ export function createNetworkMonitor({ probe, send, intervalMs = 30_000, inciden
     });
     incident = null;
     okStreak = 0;
+    showState(null);
   }
 
   async function tick() {
@@ -153,6 +170,7 @@ export function createNetworkMonitor({ probe, send, intervalMs = 30_000, inciden
       incident = null;
       okStreak = 0;
       baselineSent = false;
+      showState(null);
     },
     // Natychmiastowy pomiar przy objawie (błąd odczytu, timeout); najwyżej
     // raz na 5 s.

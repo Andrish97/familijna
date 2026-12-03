@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classifyProbe, createNetworkMonitor, measureNetwork } from "../../web/shared/js/core/network-probe.js";
+import { classifyProbe, createNetworkMonitor, measureNetwork, STATE_AFTER_SAMPLES } from "../../web/shared/js/core/network-probe.js";
 
 test("classifyProbe: wolny Cloudflare = łącze urządzenia, wolna sama baza = serwer", () => {
   assert.equal(classifyProbe({ edgeMs: 80, dbMs: 200 }), "ok");
@@ -67,6 +67,44 @@ test("createNetworkMonitor: pomiar startowy, spowolnienie raz, powrót po dwóch
   monitor.stop();
   await clock.advance(60_000);
   assert.equal(sent.length, 3);
+});
+
+test("createNetworkMonitor: ostrzeżenie dla Control dopiero przy trwałym spowolnieniu, znika po powrocie", async () => {
+  assert.equal(STATE_AFTER_SAMPLES, 3);
+  const clock = fakeClock();
+  const slow = { edgeMs: 1400, dbMs: 1600 };
+  const fast = { edgeMs: 80, dbMs: 120 };
+  // Krótki skok (2 pomiary) — bez ostrzeżenia; potem 3 wolne — ostrzeżenie.
+  const samples = [fast, slow, slow, fast, fast, slow, slow, slow, fast, fast, slow, slow, slow];
+  const states = [];
+  const monitor = createNetworkMonitor({
+    probe: async () => samples.shift() ?? fast,
+    send: () => {},
+    onState: (verdict) => states.push(verdict),
+    now: clock.now, setTimer: clock.setTimer, clearTimer: clock.clearTimer,
+  });
+  monitor.start();
+  await clock.advance(3_000); // baseline
+  await clock.advance(30_000); // wolno 1
+  await clock.advance(5_000); // wolno 2
+  await clock.advance(5_000); // dobry
+  await clock.advance(5_000); // dobry — koniec krótkiego skoku
+  assert.deepEqual(states, []);
+  await clock.advance(30_000); // wolno 1
+  await clock.advance(5_000); // wolno 2
+  assert.deepEqual(states, []);
+  await clock.advance(5_000); // wolno 3 — ostrzeżenie
+  assert.deepEqual(states, ["device_network"]);
+  await clock.advance(5_000); // dobry
+  assert.deepEqual(states, ["device_network"]);
+  await clock.advance(5_000); // drugi dobry — ostrzeżenie znika
+  assert.deepEqual(states, ["device_network", null]);
+  await clock.advance(30_000);
+  await clock.advance(5_000);
+  await clock.advance(5_000);
+  assert.deepEqual(states, ["device_network", null, "device_network"]);
+  monitor.stop(); // koniec gry — ostrzeżenie znika
+  assert.deepEqual(states, ["device_network", null, "device_network", null]);
 });
 
 test("measureNetwork: karta w tle nie mierzy; błąd RPC liczony jako nieudany", async () => {

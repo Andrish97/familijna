@@ -7,7 +7,7 @@ import { createNetworkMonitor, measureNetwork } from "../../shared/js/core/netwo
 import { collectDeviceInfo, createSessionLog, watchPageLifecycle, watchRuntimeErrors } from "../../shared/js/core/session-log.js";
 
 
-export function createSessionTelemetry(gameId, getState, subscribe = () => () => {}) {
+export function createSessionTelemetry(gameId, getState, subscribe = () => () => {}, { onNetworkChange = null } = {}) {
   // Token użytkownika do wysyłki przy zamknięciu strony (fetch keepalive).
   let accessToken = null;
   const refreshToken = () => sb().auth.getSession()
@@ -47,6 +47,8 @@ export function createSessionTelemetry(gameId, getState, subscribe = () => () =>
       if (!networkActive) return;
       log.push({ event_type: "network_state", source: "probe", phase, visibility: document.hidden ? "hidden" : "visible", ...data });
     },
+    // Trwale wolne łącze tego komputera/telefonu → podpowiedź w Control.
+    onState: (verdict) => onNetworkChange?.(verdict),
   });
   function syncNetwork(state) {
     const next = !!state?.locks?.gameStarted && !state?.locks?.gameEnded;

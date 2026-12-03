@@ -99,6 +99,11 @@ Każdy punkt: **objaw** → możliwa przyczyna → co zrobić.
   ale obraz i dźwięk na tym urządzeniu spóźniają się o 2–3 sekundy. Wyłącz ochronę sieci
   w antywirusie lub VPN dla tej strony albo użyj innej sieci lub przeglądarki. Komunikat znika
   sam, gdy połączenie wróci.
+- **„Wolna sieć” nad podpowiedzią w panelu** → łącze wskazanego urządzenia (albo samego panelu)
+  od ponad dziesięciu sekund działa wolno, zwykle przez słaby zasięg Wi-Fi lub komórkowy → gra trwa
+  dalej, ale obraz albo akcje na tym urządzeniu mogą się spóźniać. Zbliż urządzenie do routera,
+  przełącz je na inne Wi-Fi albo dane komórkowe. Gdy panel informuje, że serwer odpowiada wolniej,
+  po Twojej stronie nic nie trzeba robić. Komunikat znika sam, gdy łącze wróci do normy.
 - **Panel pokazuje urządzenie jako uśpione** → telefon
   z przyciskami albo tablet prowadzącego zgasł lub przełączono na inną aplikację → trzymaj ekran
   włączony przez całą grę, podłącz urządzenie do ładowarki, wydłuż czas automatycznej blokady

@@ -340,7 +340,15 @@ async function main() {
   const store = createStore(gameId);
   const [expiredTimer] = await Promise.all([store.hydrate(), sfxInitP]);
   isGameInProgress = () => !!store.state.locks.gameStarted && !store.state.locks.gameEnded;
-  sessionTelemetry = createSessionTelemetry(gameId, () => store.state, store.subscribe);
+  // Trwale wolne łącze samego Control (pomiar network-probe): "device_network",
+  // "server" albo null. Podpowiedź pokazuje absentDevicesNotice.
+  let controlNetSlow = null;
+  sessionTelemetry = createSessionTelemetry(gameId, () => store.state, store.subscribe, {
+    onNetworkChange: (verdict) => {
+      controlNetSlow = verdict;
+      setTimeout(() => { try { renderCurrent(); } catch { /* Ostrzeżenie nie przerywa gry. */ } }, 0);
+    },
+  });
   try {
     const navigation = JSON.parse(sessionStorage.getItem(manualNavigationKey) || "null");
     if (navigation?.gameId === gameId && typeof navigation.navigationId === "string") {
@@ -985,8 +993,17 @@ async function main() {
     if (!absent.length) {
       // Urządzenie połączone, ale bez kanału na żywo (tryb zapasowy: odczyt
       // z bazy co 2 s) — zwykle antywirus, VPN lub proxy blokuje WebSockety.
-      const slow = ["display", "host", "buzzer"].filter((kind) => presenceFlags[kind] && lastDeviceDiagnostics?.[kind]?.realtimeLive === false);
-      return slow.length ? t("control.hints.deviceNoLive", { devices: slow.map(deviceLabel).join(", ") }) : null;
+      const connected = ["display", "host", "buzzer"].filter((kind) => presenceFlags[kind]);
+      const noLive = connected.filter((kind) => lastDeviceDiagnostics?.[kind]?.realtimeLive === false);
+      if (noLive.length) return t("control.hints.deviceNoLive", { devices: noLive.map(deviceLabel).join(", ") });
+      // Trwale wolne łącze (pomiar network-probe, ~10 s): najpierw sieć tego
+      // urządzenia Control, potem urządzeń, na końcu wolny serwer — na to
+      // grający nic nie poradzi, więc tylko spokojna informacja.
+      if (controlNetSlow === "device_network") return t("control.hints.controlSlowNet");
+      const slowNet = connected.filter((kind) => lastDeviceDiagnostics?.[kind]?.netSlow === "device_network");
+      if (slowNet.length) return t("control.hints.deviceSlowNet", { devices: slowNet.map(deviceLabel).join(", ") });
+      const serverSlow = controlNetSlow === "server" || connected.some((kind) => lastDeviceDiagnostics?.[kind]?.netSlow === "server");
+      return serverSlow ? t("control.hints.serverSlow") : null;
     }
     const asleep = absent.filter((kind) => absenceCause(lastDeviceDiagnostics?.[kind]) === "asleep");
     const key = asleep.length === absent.length ? "control.hints.deviceAsleep" : "control.hints.deviceOffline";
