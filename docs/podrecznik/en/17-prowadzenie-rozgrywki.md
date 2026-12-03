@@ -110,8 +110,9 @@ show the Host and the Buzzer, and a computer shows the Display. Sharing devices 
 ![A physical buzzer instead of a phone; the Host not connected yet](zrzut:play-control-devices-mixed)
 
 **Test mode** shows the Display, the Host and the Buzzer in one window, next to the panel — for
-trying out a game on one computer (it needs a large window). For a real game, use separate
-devices (→ 19.4).
+trying out a game on one computer (it needs a large window). In test mode no other device can
+connect: a phone or tablet with a link to this game shows "The game is in test mode" and connects
+by itself once test mode is turned off. For a real game, use separate devices (→ 19.4).
 
 **The host screen** has two parts: top and bottom in portrait, left and right in landscape. The first
 shows the game stage (e.g. "ROUND 1 — PLAY") and the question, the second — the materials: the answers

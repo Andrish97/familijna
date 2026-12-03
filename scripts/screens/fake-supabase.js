@@ -4,7 +4,8 @@
 //
 // Dane: window.__SCREENS_DB__ = { user, tables, rpc, relations }
 //   tables    -- { nazwa: [wiersze] } (zapisy insert/update/delete trafiają do pamięci)
-//   rpc       -- { nazwa: wartość } albo { nazwa: "fn:<źródło funkcji (args, db)>" }
+//   rpc       -- { nazwa: wartość } albo { nazwa: "fn:<źródło funkcji (args, db)>" };
+//                odmowa bazy: { nazwa: { __error: { message, code } } }
 //   relations -- osadzenia select("..., answers(...)"): { "rodzic.dziecko": { fk, local?, one? } }
 // Zapytania, których dane nie znają, trafiają do window.__SCREENS_MISSES__
 // (runner wypisuje je po każdej scenie -- znak, że trzeba dopisać dane).
@@ -197,6 +198,8 @@
       const v = db.rpc[name];
       data = typeof v === "string" && v.startsWith("fn:") ? (0, eval)(`(${v.slice(3)})`)(args || {}, db) : clone(v);
     } else miss("rpc", name);
+    // Odmowa bazy (RAISE EXCEPTION): { __error: { message, code } }.
+    if (data && typeof data === "object" && data.__error) return chainable(respond({ data: null, error: data.__error, status: 400 }, `rpc ${name}`));
     return chainable(respond({ data, error: null, status: 200 }, `rpc ${name}`));
   }
 

@@ -109,8 +109,9 @@ pokazują Prowadzącego i Przycisk, a komputer — Wyświetlacz. Udostępnianie 
 ![Przycisk fizyczny zamiast telefonu; Prowadzący jeszcze niepodłączony](zrzut:play-control-devices-mixed)
 
 **Tryb testowy** pokazuje Wyświetlacz, Prowadzącego i Przycisk w jednym oknie, obok panelu — do
-próby gry na jednym komputerze (wymaga dużego okna). Do prawdziwej rozgrywki używaj osobnych
-urządzeń (→ 19.4).
+próby gry na jednym komputerze (wymaga dużego okna). W trybie testowym nie da się podłączyć
+innego urządzenia: telefon czy tablet z linkiem do tej gry pokazuje „Gra jest w trybie testowym”
+i łączy się sam po wyłączeniu trybu. Do prawdziwej rozgrywki używaj osobnych urządzeń (→ 19.4).
 
 **Ekran prowadzącego** ma dwie części: w pionie górną i dolną, w poziomie lewą i prawą. Pierwsza
 pokazuje etap gry (np. „RUNDA 1 — ROZGRYWKA”) i pytanie, druga — materiały: odpowiedzi

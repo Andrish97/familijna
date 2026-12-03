@@ -249,3 +249,45 @@ test("odmowa 'forbidden' przy heartbeat: kolejne takty coraz rzadziej, powrót k
   assert.equal(beats(), 3);
   lease.stop();
 });
+
+test("tryb testowy: urządzenie spoza Control dostaje 'test_mode', ponawia co 10 s i podłącza się po wyłączeniu", async () => {
+  let now = 2_000_000;
+  const calls = [];
+  let registerError = { message: "test_mode", code: "P0001" };
+  const client = {
+    rpc(name, params) {
+      calls.push({ name, params });
+      return { abortSignal: async () => name === "control_device_instance_register" && registerError
+        ? { data: null, error: registerError }
+        : { data: { mode: "lease", state: "primary", epoch: 1 }, error: null } };
+    },
+  };
+  let tickFn = null;
+  const states = [];
+  const context = {
+    sb: () => client, t: key => key,
+    document: { visibilityState: "visible", hasFocus: () => true, addEventListener() {}, removeEventListener() {}, getElementById: () => null },
+    window: { addEventListener() {}, removeEventListener() {} },
+    crypto: { randomUUID: () => "connection-t" }, AbortSignal,
+    Date: { now: () => now },
+    getDevicePresenceMeta: () => ({}), startTicker: (fn) => { tickFn = fn; return () => {}; }, ...sessionLogStubs(), navigator: { onLine: true },
+  };
+  const create = vm.runInNewContext(`${source}; createDeviceLease;`, context);
+  const lease = create({ gameId: "game", deviceType: "buzzer", key: "key", onState: ({ state }) => states.push(state) });
+  await lease.start();
+  assert.equal(lease.state, "test_mode");
+  assert.deepEqual(states, ["test_mode"]);
+  // Telefon poza ramką Control nie wysyła znacznika ramki.
+  assert.equal(calls[0].params.p_meta.test_frame, undefined);
+  const registers = () => calls.filter((c) => c.name === "control_device_instance_register").length;
+  const flush = () => new Promise((resolve) => setImmediate(resolve));
+  now += 3_000; tickFn(); await flush();
+  assert.equal(registers(), 1, "w oknie 10 s bez ponowienia");
+  // Tryb testowy wyłączony — kolejna próba po 10 s przyjmuje urządzenie.
+  registerError = null;
+  now += 7_500; tickFn(); await flush();
+  assert.equal(registers(), 2);
+  assert.equal(lease.state, "primary");
+  assert.equal(states.at(-1), "primary");
+  lease.stop();
+});

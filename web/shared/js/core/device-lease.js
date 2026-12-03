@@ -8,6 +8,7 @@ import { onWakeLockChange } from "./keep-alive.js";
 
 
 const HEARTBEAT_MS = 3_000;
+const TEST_MODE_RETRY_MS = 10_000;
 const makeConnectionId = () => globalThis.crypto?.randomUUID?.()
   || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
     const r = Math.random() * 16 | 0;
@@ -34,9 +35,13 @@ export function updateDeviceLeaseOverlay(state) {
     return;
   }
   const replaced = state === "replaced";
-  setBlockingIcon(overlay, replaced ? "phone" : "refresh");
-  document.getElementById("deviceLeaseTitle").textContent = t(replaced ? "deviceLease.replacedTitle" : "deviceLease.reconnectingTitle");
-  document.getElementById("deviceLeaseMsg").textContent = t(replaced ? "deviceLease.replacedText" : "deviceLease.reconnectingText");
+  // Gra w trybie testowym: urządzenia działają tylko w ramkach panelu Control
+  // (migracja 552) — obce urządzenie czeka, aż tryb testowy zostanie wyłączony.
+  const testMode = state === "test_mode";
+  const kind = replaced ? "replaced" : testMode ? "testMode" : "reconnecting";
+  setBlockingIcon(overlay, replaced || testMode ? "phone" : "refresh");
+  document.getElementById("deviceLeaseTitle").textContent = t(`deviceLease.${kind}Title`);
+  document.getElementById("deviceLeaseMsg").textContent = t(`deviceLease.${kind}Text`);
   overlay.querySelector(".blocking-actions").hidden = !replaced;
   setBlockingOpen(overlay, true);
 }
@@ -72,6 +77,9 @@ export function createDeviceLease({ gameId, deviceType, key, onState }) {
     visibility: document.visibilityState || "unknown",
     focused: !!document.hasFocus?.(),
     ...progress,
+    // Ramka trybu testowego w karcie Control — tylko ona może się podłączyć,
+    // gdy gra jest w trybie testowym (migracja 552).
+    ...(insideControlTestFrame ? { test_frame: true } : {}),
   });
 
   function publish(data = {}) {
@@ -196,12 +204,21 @@ export function createDeviceLease({ gameId, deviceType, key, onState }) {
       void log.flush();
       return data;
     } catch (error) {
-      if (String(error?.message || "") === "forbidden") {
+      const refusal = String(error?.message || "");
+      if (refusal === "forbidden") {
         forbiddenCount += 1;
         forbiddenUntil = Date.now() + Math.min(60_000, HEARTBEAT_MS * 2 ** Math.min(forbiddenCount, 5));
       }
+      // Tryb testowy: ponowna próba co TEST_MODE_RETRY_MS — po wyłączeniu
+      // trybu testowego urządzenie podłącza się samo.
+      if (refusal === "test_mode") forbiddenUntil = Date.now() + TEST_MODE_RETRY_MS;
       if (register || registerNext || mode !== "lease") registerNext = true;
-      if (mode === "lease") {
+      if (refusal === "test_mode") {
+        mode = "lease";
+        state = "test_mode";
+        epoch = null;
+        onState?.({ mode, state, epoch, queuePosition: null, waitingCount: 0, error });
+      } else if (mode === "lease") {
         state = "unavailable";
         onState?.({ mode, state, epoch, queuePosition: null, waitingCount: 0, error });
       }

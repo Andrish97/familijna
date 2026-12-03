@@ -6,6 +6,8 @@ const pl = {
     takeover: "Używaj tutaj",
     reconnectingTitle: "Sprawdzam połączenie urządzenia",
     reconnectingText: "Do czasu potwierdzenia połączenia ten ekran nie steruje grą. Spróbuję połączyć się ponownie automatycznie.",
+    testModeTitle: "Gra jest w trybie testowym",
+    testModeText: "W trybie testowym wyświetlacz, prowadzący i przycisk działają w panelu Control. Żeby użyć tego urządzenia, wyłącz tryb testowy w Control — połączę się automatycznie.",
   },
   deviceWake: {
     title: "Ekran może się wygasić",

@@ -391,6 +391,10 @@ module.exports = [
     steps: [dropRealtimeTokenMiss], db: buzzerDb((row, d) => S.duel(row, d)) },
   { id: "play-buzzer-waiting", category: CAT, title: "Przycisk — drugie urządzenie w kolejce (czeka na zwolnienie)", path: BUZZER_URL, sources: BUZZER, gameState: "round", ready: "#deviceLeaseOverlay:not([hidden])", devices: ["phone-landscape"], settle: 600,
     steps: [dropRealtimeTokenMiss], db: (db, lang) => { buzzerDb((row, d) => S.duel(row, d))(db, lang); db.rpc.control_device_instance_register = { mode: "lease", state: "waiting", queue_position: 1, waiting_count: 1 }; db.rpc.control_device_instance_heartbeat = db.rpc.control_device_instance_register; } },
+  // Decyzja 2026-12-03: gra w trybie testowym — urządzenie spoza Control
+  // (migracja 552, odmowa 'test_mode') pokazuje komunikat i czeka.
+  { id: "play-buzzer-test-mode", category: CAT, title: "Przycisk — gra w trybie testowym: urządzenie spoza Control nie podłącza się", path: BUZZER_URL, sources: BUZZER, gameState: "round", ready: "#deviceLeaseOverlay[data-lease-state=test_mode]", devices: ["phone-landscape"], settle: 600,
+    steps: [dropRealtimeTokenMiss], db: (db, lang) => { buzzerDb((row, d) => S.duel(row, d))(db, lang); db.rpc.control_device_instance_register = { __error: { message: "test_mode", code: "P0001" } }; } },
   { id: "play-buzzer-no-key", category: CAT, title: "Przycisk — link bez klucza (błąd wczytania)", path: "/control/buzzer/", sources: BUZZER, ready: "#deviceLoadError:not([hidden])", devices: ["phone-landscape"], guest: true },
 
   // ======================= /connect/ =======================

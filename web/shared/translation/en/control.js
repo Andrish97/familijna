@@ -6,6 +6,8 @@ const en = {
     takeover: "Use here",
     reconnectingTitle: "Checking the device connection",
     reconnectingText: "This screen cannot control the game until its connection is confirmed. It will retry automatically.",
+    testModeTitle: "The game is in test mode",
+    testModeText: "In test mode the display, host and button run inside the Control panel. To use this device, turn off test mode in Control — it will connect automatically.",
   },
   deviceWake: {
     title: "The screen may turn off",
