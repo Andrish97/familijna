@@ -101,8 +101,9 @@ Each item: **symptom** → possible cause → what to do.
   by itself when the connection comes back.
 - **“Slow network” above the hint in the panel** → the connection of the named device (or of the
   panel itself) has been slow for over ten seconds, usually because of weak Wi-Fi or mobile signal →
-  the game goes on, but the picture or actions on that device may lag. Move the device closer to the
-  router, or switch it to another Wi-Fi or to mobile data. When the panel says the server is
+  the game goes on, but the picture or actions on that device may lag. Improve the signal (closer to
+  the router or somewhere with better reception) or switch the device to another network, e.g. from
+  Wi-Fi to mobile data or the other way round. When the panel says the server is
   responding slowly, there is nothing to do on your side. The message disappears by itself when
   the connection is back to normal.
 - **The panel shows a device as asleep** → the phone
