@@ -4172,6 +4172,16 @@ test("control2: tryb testowy — guard, trzy iframe, odświeżenie, buzzer i zap
     await expect(page.getByLabel('Przycisk fizyczny')).toBeEnabled();
     await expect(page.locator('#btnFriends')).toBeVisible();
     await page.locator('#controlTestToggle').check();
+    // [e2e-diag] ponowne włączenie trybu testowego (#2621, #2623: 0 ramek):
+    // okno ostrzeżenia o urządzeniach? stan przełącznika i kropek urządzeń.
+    await page.waitForTimeout(1500);
+    console.log('[e2e-diag:testmode-recheck]', JSON.stringify(await page.evaluate(() => ({
+      modal: [...document.querySelectorAll('.uni-modal')].filter(el => el.getClientRects().length).map(el => el.textContent.trim().slice(0, 80)),
+      checked: document.querySelector('#controlTestToggle')?.checked,
+      disabled: document.querySelector('#controlTestToggle')?.disabled,
+      frames: document.querySelectorAll('#controlTestDevices iframe').length,
+      dots: ['dotDisplayRow', 'dotHostRow', 'dotBuzzerRow'].map(id => document.getElementById(id)?.className || null),
+    }))));
     await expect(page.locator('#controlTestDevices iframe')).toHaveCount(3);
     await page.locator('.toggle-item:has(input[name="soundSource"][value="display"])').click();
     const display = page.frameLocator('iframe[data-test-device="display"]');
