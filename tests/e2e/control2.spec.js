@@ -3653,6 +3653,8 @@ test("control2: koniec gry bez finału w trybie \"punkty\" — Wyświetlacz poka
     await expect(hostPage.locator("#paperText2")).not.toBeEmpty();
     await page.getByRole("button", { name: /^(Zakończ rundę|Przejdź do zakończenia gry)$/ }).click();
     await expect(page.locator("#c2TopbarProgress")).toHaveAttribute("data-tooltip", progressRe("Koniec gry"), { timeout: 22000 });
+    // Koniec gry = „udana chwila” dla prośby o ocenę (rating-moment.js, 2026-12-04).
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("fam:app_rating_moment") || "null")?.kind)).toBe("game");
     await expect(hostPage.locator("#paperText1")).toBeEmpty();
     await expect(hostPage.locator("#paperText2")).toBeEmpty();
 
