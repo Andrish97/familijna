@@ -1,7 +1,7 @@
 // manual/js/search.js
 // Wyszukiwarka podręcznika: to samo pole co wyszukiwarki list (searchBox / searchText /
 // searchClear), wyniki od razu podczas pisania — podrozdział, rozdział i fragment
-// z zaznaczonym trafieniem. Strzałki + Enter, Esc czyści. Szukanej frazy nie zapamiętujemy.
+// z zaznaczonym trafieniem. Strzałki + Enter, Esc czyści. Szukanej frazy nie zapamiętujemy w przeglądarce.
 
 import { t } from "../../shared/translation/translation.js";
 import { icon } from "../../shared/js/core/icons.js";
@@ -86,8 +86,8 @@ function snippet(text, words, width = 120) {
  * @param {HTMLElement} host   miejsce na pole i wyniki
  * @param {() => Array} getEntries
  * @param {(entry, query) => void} onPick
- * @param {(result: "hit"|"empty"|"pick") => void} [onStat]  statystyka bez frazy: po chwili
- *   bez pisania — czy są wyniki (raz na frazę), oraz wybór wyniku
+ * @param {(result: "hit"|"empty"|"pick", query?: string) => void} [onStat]  statystyka: po chwili
+ *   bez pisania — czy są wyniki (raz na frazę; fraza tylko przy braku wyników), oraz wybór wyniku
  */
 export function initManualSearch(host, getEntries, onPick, onStat = null) {
   host.innerHTML = `
@@ -107,7 +107,7 @@ export function initManualSearch(host, getEntries, onPick, onStat = null) {
     statTimer = setTimeout(() => {
       if (q === statQuery || norm(input.value).trim() !== q) return;
       statQuery = q;
-      onStat(found ? "hit" : "empty");
+      onStat(found ? "hit" : "empty", found ? undefined : input.value.trim());
     }, 1500);
   };
 

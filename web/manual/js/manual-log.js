@@ -1,7 +1,8 @@
 // manual/js/manual-log.js
 // Statystyki Wskazówek dla panelu admina (migracja 553): dzienne liczniki bez historii
 // przeglądania — otwarty rozdział, strona, z której przyszedł czytelnik („?”), czy
-// wyszukiwanie coś znalazło, powiększenie zrzutu. Szukanej frazy nie wysyłamy.
+// wyszukiwanie coś znalazło, powiększenie zrzutu. Frazę wysyłamy tylko, gdy nic nie
+// znaleziono (555, zgoda właściciela) — serwer odrzuca e-maile i długie ciągi cyfr.
 // Przeglądarkę rozpoznaje losowy identyfikator w localStorage (unikalni czytelnicy dnia).
 // Roboty nic nie wysyłają; przeglądarka sterowana testami — identyfikator „e2e-”
 // (serwer go pomija). Błąd zapisu nigdy nie przeszkadza w czytaniu.
@@ -43,11 +44,12 @@ export function entrySource(href) {
 
 export const isBot = (ua = globalThis.navigator?.userAgent || "") => BOT.test(ua);
 
-export function logManual(kind, key, lang = null) {
+export function logManual(kind, key, lang = null, query = null) {
   if (isBot()) return;
   // Supabase dopiero przy wysyłce (ten sam moduł co reszta strony; testy unit importują bez niego).
   import("../../shared/js/core/supabase.js")
-    .then(({ sb }) => sb().rpc("manual_log", { p_kind: kind, p_key: String(key), p_visitor: manualVisitor(), p_lang: lang }))
+    .then(({ sb }) => sb().rpc("manual_log", { p_kind: kind, p_key: String(key), p_visitor: manualVisitor(), p_lang: lang,
+      ...(kind === "search" && key === "empty" && query ? { p_query: String(query).slice(0, 60) } : {}) }))
     .then(({ error }) => { if (error) console.warn("[manual-log]", kind, error.message); })
     .catch(() => { /* bez Supabase podręcznik działa dalej */ });
 }

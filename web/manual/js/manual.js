@@ -217,7 +217,7 @@ function wireSearch() {
     for (const el of scope) highlight(el, query);
     const first = article.querySelector("mark.m-hit");
     if (first) { first.scrollIntoView({ block: "center" }); keepInView(first, "center"); }
-  }, (result) => logManual("search", result, getUiLang()));
+  }, (result, query) => logManual("search", result, getUiLang(), query));
 }
 
 // Elementy podrozdziału: nagłówek i wszystko do następnego nagłówka tego samego lub wyższego poziomu.
