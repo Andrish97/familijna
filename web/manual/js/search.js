@@ -86,8 +86,10 @@ function snippet(text, words, width = 120) {
  * @param {HTMLElement} host   miejsce na pole i wyniki
  * @param {() => Array} getEntries
  * @param {(entry, query) => void} onPick
+ * @param {(result: "hit"|"empty"|"pick") => void} [onStat]  statystyka bez frazy: po chwili
+ *   bez pisania — czy są wyniki (raz na frazę), oraz wybór wyniku
  */
-export function initManualSearch(host, getEntries, onPick) {
+export function initManualSearch(host, getEntries, onPick, onStat = null) {
   host.innerHTML = `
     <div class="searchBox searchBox--field">${icon("search")}<input class="searchText" type="search" enterkeyhint="search" autocomplete="off"><button class="btn-plain searchClear" type="button" hidden>${icon("close")}</button></div>
     <div class="m-search-results" role="listbox" hidden></div>`;
@@ -97,6 +99,17 @@ export function initManualSearch(host, getEntries, onPick) {
   let results = [];
   let active = -1;
   let renderRequest = 0;
+  let statTimer = 0;
+  let statQuery = "";
+  const settle = (q, found) => {
+    clearTimeout(statTimer);
+    if (!onStat || !q) return;
+    statTimer = setTimeout(() => {
+      if (q === statQuery || norm(input.value).trim() !== q) return;
+      statQuery = q;
+      onStat(found ? "hit" : "empty");
+    }, 1500);
+  };
 
   const label = () => {
     input.placeholder = t("manual.search");
@@ -111,10 +124,11 @@ export function initManualSearch(host, getEntries, onPick) {
     const q = input.value;
     clear.hidden = !q;
     const words = norm(q).split(/\s+/).filter((w) => w.length > 1);
-    if (!words.length) { list.hidden = true; list.innerHTML = ""; results = []; return; }
+    if (!words.length) { list.hidden = true; list.innerHTML = ""; results = []; settle("", false); return; }
     const entries = await getEntries();
     if (request !== renderRequest) return;
     results = searchIndex(entries, q);
+    settle(norm(q).trim(), results.length > 0);
     active = results.length ? 0 : -1;
     list.hidden = false;
     list.innerHTML = results.length
@@ -128,6 +142,7 @@ export function initManualSearch(host, getEntries, onPick) {
   const pick = (i) => {
     const e = results[i];
     if (!e) return;
+    onStat?.("pick");
     onPick(e, input.value);
   };
   const setActive = (i) => {

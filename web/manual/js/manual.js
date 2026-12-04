@@ -18,6 +18,7 @@ import chapterLoaders from "../content/chapter-loaders.js";
 
 import { manualToc, manualArticle } from "./render.js";
 import { syncPublicSeo } from "../../shared/js/core/public-seo.js";
+import { entrySource, logManual } from "./manual-log.js";
 
 const CONTENT = {
   pl: () => import("../content/pl.js"),
@@ -50,6 +51,7 @@ let searchIndexPromise = null;
 let showRequest = 0;
 let search = null;
 let tocList = null;
+let loggedView = null;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const chapterHref = (id, hash = "", from = null) => {
@@ -163,6 +165,7 @@ function wireCarousels(root) {
 // z przybliżaniem palcami).
 let viewer = null;
 function openShot(img) {
+  logManual("zoom", current || "toc", getUiLang());
   viewer ||= createImageViewer({ backBtn: document.getElementById("btnImageViewerBack") });
   viewer.open(img.currentSrc || img.src, img.alt, img);
 }
@@ -214,7 +217,7 @@ function wireSearch() {
     for (const el of scope) highlight(el, query);
     const first = article.querySelector("mark.m-hit");
     if (first) { first.scrollIntoView({ block: "center" }); keepInView(first, "center"); }
-  });
+  }, (result) => logManual("search", result, getUiLang()));
 }
 
 // Elementy podrozdziału: nagłówek i wszystko do następnego nagłówka tego samego lub wyższego poziomu.
@@ -253,6 +256,8 @@ async function show(id, hash = "", { updateUrl = true, smooth = false, from = nu
   if (ch && !reuse) await loadChapter(ch, lang);
   if (request !== showRequest || manual !== doc || getUiLang() !== lang) return;
   current = ch ? ch.id : null;
+  // Statystyka: jedno otwarcie na wejście w rozdział (zmiana języka go nie powtarza).
+  if ((current || "toc") !== loggedView) { loggedView = current || "toc"; logManual("view", loggedView, lang); }
   returnTo = ch && from && titleOf(from) ? from : null;
   if (reuse) {
     // Nie odłączaj widocznych obrazów/linków przy przejęciu gotowego HTML.
@@ -354,6 +359,7 @@ async function init() {
   });
   await i18nP;
   wireSearch();
+  logManual("entry", entrySource(location.href), getUiLang());
   try {
     await renderForLang({ hydrate: true });
     // Wcześniej linki HTML działają normalnie, bez przechwytywania kliknięć.
