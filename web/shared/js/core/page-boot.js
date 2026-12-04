@@ -184,6 +184,16 @@
   root.dataset.orientation = next.orientation;
   root.toggleAttribute("data-compact", next.compact);
   root.toggleAttribute("data-sheet", next.sheet);
+  // Wysokość okna strony (--app-h, tokens.css): rzeczywisty obszar strony
+  // (clientHeight = blok początkowy). Zainstalowana aplikacja na Androidzie
+  // liczyła 100dvh z całego ekranu (z paskiem stanu i gestów) — dół strony
+  // i stopka wypadały pod ekran (zgłoszenie 2026-12-04, edytor gry).
+  const setAppHeight = () => {
+    const h = root.clientHeight;
+    if (h > 0) root.style.setProperty("--app-h", `${h}px`);
+  };
+  setAppHeight();
+  window.addEventListener?.("resize", setAppHeight, { passive: true });
   // Import modułu z już otwartej karty po wdrożeniu nie uruchamia ponownie
   // bramki startowej. Atrybuty i API profilu nadal są dostępne.
   if (document.readyState === "complete" && !root.classList.contains("page-loading")) return;

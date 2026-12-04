@@ -23,7 +23,7 @@
 
   .wrap.wide{
       width: 90%;
-      min-height: calc(100dvh - var(--topbar-h, 70px));
+      min-height: calc(var(--app-h) - var(--topbar-h, 70px));
   }
 
   .wrap.wide > .shell {
@@ -293,7 +293,7 @@
 
 
   @media (max-width: 600px) {
-    .shareModal { width: calc(100% - 24px); padding: 15px; gap: 10px; max-height: 90dvh; }
+    .shareModal { width: calc(100% - 24px); padding: 15px; gap: 10px; max-height: calc(var(--app-h) * .90); }
     .shareModal > .shareSection { padding: 10px; }
     .shareModal .shareList { gap: 8px; }
     .shareModal .shareRow { gap: 8px; padding: 9px; }
@@ -499,7 +499,7 @@
      tworzy programowo przewijalny kontener; przy przywracaniu fokusu pola
      przeglądarka zmieniała jego scrollLeft i przesuwała całą kartę. clip
      zachowuje przycinanie, ale nie pozwala zmienić poziomego położenia. */
-  .wrap.wide:has(.c2-gameplay-card, .stepFoot) { height:calc(100dvh - var(--topbar-h, 70px)); min-height:0; display:flex; flex-direction:column; overflow:clip; }
+  .wrap.wide:has(.c2-gameplay-card, .stepFoot) { height:calc(var(--app-h) - var(--topbar-h, 70px)); min-height:0; display:flex; flex-direction:column; overflow:clip; }
   .wrap.wide:has(.c2-gameplay-card, .stepFoot) > .shell { flex:1; width:100%; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
   .shell:has(.c2-gameplay-card, .stepFoot) > .control-tabs-card { flex:1; width:100%; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
   .control-tabs-card:has(.c2-gameplay-card, .stepFoot) > .control-main-card { flex:1; width:100%; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
@@ -516,7 +516,7 @@
      rozgrywka (zgłoszone: nowy rozmiar działał dopiero od "Rozpocznij
      rundę"). Rozmiary wewnątrz kroków to calc(var(--c2-fs) * x), nie em —
      zagnieżdżone klasy się nie mnożą. */
-  body { --c2-fs:clamp(14px, min((100vh - 223px) * .031, 1.6vw), 28px); }
+  body { --c2-fs:clamp(14px, min((var(--app-h) - 223px) * .031, 1.6vw), 28px); }
   .c2-gameplay-card { flex:1; width:100%; min-width:0; min-height:0; box-sizing:border-box; display:flex; flex-direction:column; font-size:calc(var(--c2-fs) * var(--c2-fit, 1)); }
   /* Przyciski w treści Control (zgłoszenie 2026-10-24: różne rozmiary): jeden
      rozmiar w całym panelu — czcionka --c2-btn-fs skaluje się z --c2-fs,

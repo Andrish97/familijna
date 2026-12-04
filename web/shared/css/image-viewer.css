@@ -11,7 +11,7 @@
      (--imgv-chrome, mierzona w image-viewer.js): obraz wypełnia okno i mieści
      się w całości, bez ucinania dołu przy niższym oknie przeglądarki. */
   .imgv-panel {
-    --imgv-max-h: min(88vh, 960px);
+    --imgv-max-h: min(calc(var(--app-h) * .88), 960px);
     width: min(92vw, 1432px, calc((var(--imgv-max-h) - var(--imgv-chrome, 120px)) * var(--imgv-ratio, 1.6) + 32px));
     max-width: 92vw;
     max-height: var(--imgv-max-h);
@@ -23,7 +23,7 @@
   @media (max-width: 980px) {
     /* Wąskie okno bez arkusza: zwykły modal z marginesami po bokach. */
     .imgv-overlay { padding: 3vw; }
-    .imgv-panel { width: 94vw; max-width: 94vw; height: 90vh; height: 90dvh; max-height: 90vh; }
+    .imgv-panel { width: 94vw; max-width: 94vw; height: calc(var(--app-h) * .90); max-height: calc(var(--app-h) * .90); }
   }
 
   .imgv-top {

@@ -1,7 +1,7 @@
 /* css/poll-go.css */
 @layer page {
   body.poll-go-body {
-    min-height: 100dvh;
+    min-height: var(--app-h);
     background: var(--bg);
     color: var(--text);
     display: flex;

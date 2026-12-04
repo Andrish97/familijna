@@ -4,7 +4,7 @@
 
   /* --home-top (topbar + pasek etapów) i --pipeline-top ustawia index.js. */
   body.home-body {
-    min-height: 100vh;
+    min-height: var(--app-h);
     margin: 0;
     padding-top: var(--home-top, var(--topbar-h));
     color: var(--text);

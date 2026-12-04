@@ -51,7 +51,7 @@
 body,html {
     margin: 0;
     padding: 0;
-    height: 100dvh;
+    height: var(--app-h);
     width: 100dvw;
     overflow: hidden;
     background: var(--host-paper-bg);
@@ -67,7 +67,7 @@ body,html {
     margin: 0;
     overflow: hidden;
     user-select: none;
-    height: 100dvh;
+    height: var(--app-h);
     width: 100dvw;
     touch-action: auto;
     box-sizing: border-box

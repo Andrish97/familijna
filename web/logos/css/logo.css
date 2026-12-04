@@ -453,7 +453,7 @@
   }
   .fontPickPop .fontPickPanel{
     width: min(520px, calc(100vw - 16px));
-    max-height: min(360px, calc(100vh - 24px));
+    max-height: min(360px, calc(var(--app-h) - 24px));
     overflow: hidden;
     padding: 0;
   }
@@ -908,7 +908,7 @@
     position: relative;
     width: min(98vw, 1800px);
     max-width: min(98vw, 1800px);
-    max-height: min(90vh, 1000px);
+    max-height: min(calc(var(--app-h) * .90), 1000px);
     overflow: hidden;
     display: flex;
     flex-direction: column;
