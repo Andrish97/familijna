@@ -11,8 +11,14 @@ export const TOAST_DEFAULT_MS = 3000;
  * sposób pokazania wyniku. kind: "error" | "ok" | "" (wygląd: .importMsg
  * [data-kind] w silniku). Pusty komunikat znika (atrybut hidden).
  */
+// Statystyki stron (site-metrics.js): komunikat błędu pokazany użytkownikowi.
+function signalError(via) {
+  try { globalThis.dispatchEvent?.(new CustomEvent("familijna:error-shown", { detail: { via } })); } catch { /* bez statystyk */ }
+}
+
 export function setMessage(el, text = "", kind = "") {
   if (!el) return;
+  if (text && kind === "error") signalError("message");
   el.textContent = text || "";
   if (kind) el.dataset.kind = kind;
   else delete el.dataset.kind;
@@ -55,6 +61,7 @@ export function toast(message, { kind = "info", ms = TOAST_DEFAULT_MS } = {}) {
   if (!text || typeof document === "undefined") return;
   const el = ensureBox();
   const isError = kind === "error";
+  if (isError) signalError("toast");
   clearTimeout(timer);
   clearTimeout(hideTimer);
   textEl.textContent = text;

@@ -5,12 +5,14 @@ const PAGES = new Set(['home','games','control','editor','game-settings','bases'
 // adresów) i dla stron głosowania uczestnika z zewnątrz (nie są częścią obecności).
 const EXCLUDED_PREFIXES = ['polls/vote','control/display','control/host','control/buzzer'];
 const SUBPAGES = {'bases/explorer':'base-explorer','games/editor':'editor','games/settings':'game-settings',connect:'connect-device'};
+// Pierwszy segment adresu inny niż klucz strony (/logos/ → logo).
+const SEGMENTS = {logos:'logo'};
 export function activityPage(pathname) {
   const segments = pathname.split('/').filter(Boolean);
   const joined = segments.join('/');
   if (EXCLUDED_PREFIXES.some((prefix) => joined === prefix || joined.startsWith(prefix + '/'))) return null;
   const two = segments.slice(0, 2).join('/');
-  return SUBPAGES[two] || segments[0] || 'home';
+  return SUBPAGES[two] || SEGMENTS[segments[0]] || segments[0] || 'home';
 }
 export function startActivity(client) {
   const page = activityPage(location.pathname);

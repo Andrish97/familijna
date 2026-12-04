@@ -10,6 +10,7 @@ export const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiO
 export const REALTIME_OPTIONS = { heartbeatIntervalMs: 10_000 };
 
 import { startActivity } from "./activity.js";
+import { startSiteMetrics } from "./site-metrics.js";
 import { applyLegacyHandoff } from "./legacy-handoff.js";
 
 
@@ -30,6 +31,7 @@ export function sb() {
   // żeby reszta stron mogła używać window.supabaseClient
   window.supabaseClient = _client;
   startActivity(_client);
+  startSiteMetrics(_client);
 
   return _client;
 }
