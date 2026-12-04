@@ -1,6 +1,6 @@
 @layer page {
   .account-body {
-    min-height: 100vh;
+    min-height: var(--app-h);
     background: var(--bg);
     color: var(--text);
   }

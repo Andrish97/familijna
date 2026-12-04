@@ -36,7 +36,7 @@
     animation-timing-function: ease;
   }
   html {
-    min-height: 100dvh;
+    min-height: var(--app-h);
     background: var(--bg);
   }
   /* Zachowaj szerokość układu, gdy wysuwane menu blokuje przewijanie body. */
@@ -44,7 +44,7 @@
   body.explorer-drawer-open { overflow: hidden; } /* szuflada Eksploratora na telefonie */
 
   body {
-    min-height: 100dvh;
+    min-height: var(--app-h);
     display: flex;
     flex-direction: column;
     font-family: var(--font-ui);
@@ -162,7 +162,7 @@
   }
 
   html.pseudoFS body {
-    height: 100dvh;
+    height: var(--app-h);
     overflow: auto;
     -webkit-overflow-scrolling: touch;
   }
@@ -2119,7 +2119,7 @@
 
   /* Wysyłanie kopii (resource-send.js). */
   .resource-send-modal {
-    max-height: 90dvh;
+    max-height: calc(var(--app-h) * .90);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -2262,7 +2262,7 @@
   /* ── Ekran blokady strony (.page--block, decyzja §11 pkt 8): przerwa
      techniczna i 404 — jedna karta na środku, tytuł, tekst, przyciski. Ładują
      go też telewizory (flat.css). ── */
-  .page--block { min-height: 100vh; background: var(--bg); color: var(--text); }
+  .page--block { min-height: var(--app-h); background: var(--bg); color: var(--text); }
   .block-main {
     flex: 1 0 auto;
     display: flex;
@@ -2293,7 +2293,7 @@
   }
   /* Niski ekran poziomo: karta przewija się sama zamiast wchodzić pod stopkę. */
   @media (orientation: landscape) and (max-height: 500px) {
-    .page--block { min-height: 100dvh; height: 100dvh; overflow: hidden; }
+    .page--block { min-height: var(--app-h); height: var(--app-h); overflow: hidden; }
     .block-main {
       flex: 1 1 0;
       min-height: 0;
@@ -3016,7 +3016,7 @@
     position: relative;
     width: 100%;
     max-width: 760px;
-    height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px) + 12px));
+    height: calc(var(--app-h) - max(16px, env(safe-area-inset-top, 0px) + 12px));
     min-height: 0;
     max-height: none;
     margin: 0;
@@ -3046,10 +3046,10 @@
   :where(:root[data-sheet]) body.sheet-open .overlay.modal--sheet.sheet-active.keyboard-shrink {
     inset: auto 0;
     top: var(--vv-top, 0px);
-    height: var(--vv-h, 100dvh);
+    height: var(--vv-h, var(--app-h));
   }
   :where(:root[data-sheet]) .modal--sheet.sheet-active.keyboard-shrink .modal {
-    height: calc(var(--vv-h, 100dvh) - max(16px, env(safe-area-inset-top, 0px) + 12px));
+    height: calc(var(--vv-h, var(--app-h)) - max(16px, env(safe-area-inset-top, 0px) + 12px));
   }
   :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-shrink .modal { padding-bottom: 10px; }
   :where(:root[data-sheet][data-keyboard]) .modal--sheet.sheet-active.keyboard-shrink .ai-quota { display: none; }
@@ -3061,9 +3061,9 @@
      ekranu, żeby pole i przyciski zostały nad klawiaturą. */
   :where(:root[data-sheet]) .modal--sheet.sheet-active.sheet-fit .modal {
     height: auto;
-    min-height: min(78dvh, calc(100dvh - max(16px, env(safe-area-inset-top, 0px) + 12px)));
+    min-height: min(calc(var(--app-h) * .78), calc(var(--app-h) - max(16px, env(safe-area-inset-top, 0px) + 12px)));
     justify-content: flex-start;
-    max-height: calc(100dvh - max(16px, env(safe-area-inset-top, 0px) + 12px));
+    max-height: calc(var(--app-h) - max(16px, env(safe-area-inset-top, 0px) + 12px));
   }
 
   /* Pasek do przeciągania (zamyka: przeciągnięcie w dół albo stuknięcie). */
@@ -3086,7 +3086,7 @@
   /* Tablet: niższy panel z bocznymi krawędziami. */
   @media (min-width: 601px) {
     :where(:root[data-sheet]) .modal--sheet.sheet-active .modal {
-      height: min(88dvh, 920px);
+      height: min(calc(var(--app-h) * .88), 920px);
       border: 1px solid var(--line);
       border-bottom: 0;
     }
@@ -3399,7 +3399,7 @@
      na telefonie zasłonka od dołu. Lista wiadomości przewija się, pole
      wpisywania zostaje na dole. .is-instant: otwarte okno wraca po przejściu
      na inną stronę bez animacji wejścia. */
-  .modal.ai-chat { width: min(620px, 100%); height: min(80vh, 760px); display: flex; flex-direction: column; }
+  .modal.ai-chat { width: min(620px, 100%); height: min(calc(var(--app-h) * .80), 760px); display: flex; flex-direction: column; }
   .ai-chat-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
   .ai-chat-actions { justify-content: flex-end; }
   /* Historia rozmów: osobny widok w miejscu rozmowy (nagłówek, lista). */
@@ -3478,8 +3478,8 @@
   /* Strona bez przewijania (.page-fit na body): wysokość okna, topbar (z safe
      area) i stopka zostają, main wypełnia resztę, przewija się tylko treść. */
   body.page-fit {
-    height: 100dvh;
-    min-height: 100dvh;
+    height: var(--app-h);
+    min-height: var(--app-h);
     background: var(--bg);
     color: var(--text);
     display: flex;
@@ -3981,7 +3981,7 @@
   }
   .auth-body {
     box-sizing: border-box;
-    height: 100dvh;
+    height: var(--app-h);
     margin: 0;
     display: grid;
     grid-template-rows: 1fr auto;

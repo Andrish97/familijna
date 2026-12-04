@@ -8,7 +8,7 @@
   /* ===== Body / layout ===== */
   body.mkt-body {
     height: auto;
-    min-height: 100vh;
+    min-height: var(--app-h);
     overflow-y: auto;
     overflow-x: hidden;
   }

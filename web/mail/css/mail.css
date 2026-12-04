@@ -3,7 +3,7 @@
   .mail-entry h1.title,
   .mail-body h1.title{ font-size: 18px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
 
-  .mail-body{height:100dvh;overflow:hidden}
+  .mail-body{height:var(--app-h);overflow:hidden}
   .mail-body .brand{text-decoration:none}
   .mail-wrap{width:100%;box-sizing:border-box;margin:0 auto;padding:24px var(--page-pad-right) 24px var(--page-pad-left);flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:22px}
   .mail-entry{margin:0;padding:24px;overflow:auto}

@@ -18,8 +18,8 @@
   /* Strona bez przewijania (.page-fit na body): wysokość okna, topbar (z safe
      area) i stopka zostają, main wypełnia resztę, przewija się tylko treść. */
   body.page-fit {
-    height: 100dvh;
-    min-height: 100dvh;
+    height: var(--app-h);
+    min-height: var(--app-h);
     background: var(--bg);
     color: var(--text);
     display: flex;
@@ -521,7 +521,7 @@
   }
   .auth-body {
     box-sizing: border-box;
-    height: 100dvh;
+    height: var(--app-h);
     margin: 0;
     display: grid;
     grid-template-rows: 1fr auto;
