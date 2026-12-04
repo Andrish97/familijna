@@ -4,6 +4,7 @@ import { t } from "../../translation/translation.js";
 import { alertModal, choiceModal, confirmModal } from "./modal.js";
 import { icon } from "./icons.js";
 import { isSheetViewport } from "./modal-sheet.js";
+import { clearRatingMoment, readRatingMoment } from "./rating-moment.js";
 
 
 const RATING_LS_PREFIX = "fam:app_rated:";
@@ -11,9 +12,12 @@ const RATING_DISMISSED_PREFIX = "fam:app_rating_dismissed_at:";
 const RATING_SUPPRESSED_PREFIX = "fam:app_rating_suppressed:";
 const LEGACY_DISMISSED_KEY = "fam:app_rating_dismissed_at";
 const LEGACY_SUPPRESSED_KEY = "fam:app_rating_suppressed";
-// Prośba o ocenę: 2 dni od założenia konta (także konta gościa), po „Później”
-// znowu po 3 dniach (decyzja użytkownika 2026-11-08).
+// Prośba o ocenę (konta i goście): po udanej chwili (skończona gra w Control,
+// zatwierdzone wyniki ankiety -- rating-moment.js) najwcześniej 2 dni od
+// założenia konta; bez takiej chwili 7 dni od założenia konta (zapas).
+// Po „Później”/X znowu po 3 dniach (decyzje użytkownika 2026-11-08, 2026-12-04).
 export const RATING_FIRST_AFTER_DAYS = 2;
+export const RATING_FALLBACK_AFTER_DAYS = 7;
 export const RATING_REMIND_AFTER_DAYS = 3;
 // Prośba tylko na spokojnych stronach (listy i Konto) -- nigdy w edytorach,
 // Control, ankiecie w toku ani przy głosowaniu (decyzja użytkownika 2026-11-27).
@@ -28,8 +32,9 @@ function deviceKind() {
   try { return globalThis.FamilijnaDevice?.getDeviceProfile?.()?.formFactor || null; } catch { return null; }
 }
 
-function logPrompt(outcome, page, { ms = null, stars = null } = {}) {
+function logPrompt(outcome, page, { ms = null, stars = null, trigger = null } = {}) {
   const args = { p_outcome: outcome, p_page: page };
+  if (trigger) args.p_trigger = trigger;
   const device = deviceKind();
   if (device) args.p_device = device;
   if (Number.isFinite(ms)) args.p_ms = Math.max(0, Math.round(ms));
@@ -77,7 +82,9 @@ async function showRatingIfEligible(user, page) {
     if (!Number.isFinite(createdAtMs)) return;
     const now = new Date();
     const diffFromCreation = (now.getTime() - createdAtMs) / (1000 * 60 * 60 * 24);
-    if (diffFromCreation < RATING_FIRST_AFTER_DAYS) return;
+    const moment = readRatingMoment(now.getTime());
+    const trigger = moment ? moment.kind : "fallback";
+    if (diffFromCreation < (moment ? RATING_FIRST_AFTER_DAYS : RATING_FALLBACK_AFTER_DAYS)) return;
 
     // 4. Sprawdź czy modal był niedawno zamknięty (ponowne przypomnienie)
     const dismissedAt = readStorage(dismissedKey) || readStorage(LEGACY_DISMISSED_KEY);
@@ -106,12 +113,13 @@ async function showRatingIfEligible(user, page) {
     }
 
     // Pokaż modal
-    await showRatingModal(user.id, page, { ratedKey, dismissedKey, suppressedKey });
+    clearRatingMoment();
+    await showRatingModal(user.id, page, trigger, { ratedKey, dismissedKey, suppressedKey });
 }
 
 // Prośba o ocenę: wspólne choiceModal (modal.js) z trzema przyciskami.
 // X / Esc / klik w tło działa jak „Później” (wróci po RATING_REMIND_AFTER_DAYS).
-async function showRatingModal(userId, page, storageKeys) {
+async function showRatingModal(userId, page, trigger, storageKeys) {
   const { body, stars, commentEl, selected } = ratingBody();
   // Telefon/tablet: stopka okna od dołu mieści tylko ikony -- „Nie pytaj więcej”
   // (⊗) wyglądało jak „Zamknij”. Tam w stopce samo „Wyślij ocenę”, a „Później”
@@ -137,7 +145,7 @@ async function showRatingModal(userId, page, storageKeys) {
     }
     body.appendChild(row);
   }
-  logPrompt("shown", page);
+  logPrompt("shown", page, { trigger });
   const shownAt = Date.now();
   const result = await choiceModal({
     title: t("common.rating.modal.title"),
@@ -165,7 +173,7 @@ async function showRatingModal(userId, page, storageKeys) {
     },
   });
   const outcome = result === "send" ? "sent" : result === "never" ? "never" : result === "later" ? "later" : "closed";
-  logPrompt(outcome, page, { ms: Date.now() - shownAt, stars: outcome === "sent" ? null : selected.value || null });
+  logPrompt(outcome, page, { ms: Date.now() - shownAt, stars: outcome === "sent" ? null : selected.value || null, trigger });
   if (result === "send") {
     writeStorage(storageKeys.ratedKey, "true");
     await alertModal({ title: t("common.rating.modal.thanksTitle"), text: t("common.rating.modal.thanksSub"), okText: t("common.done") });

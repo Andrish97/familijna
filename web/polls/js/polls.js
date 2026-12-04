@@ -28,6 +28,7 @@ import { toast, hideToast } from "../../shared/js/core/toast.js";
 import { createTally } from "./poll-tally.js";
 
 import { createCooldownTicker } from "../../shared/js/core/cooldown.js";
+import { markRatingMoment } from "../../shared/js/core/rating-moment.js";
 
 // initI18n is called at the start of DOMContentLoaded (see below)
 
@@ -502,6 +503,7 @@ async function approveTallyFlow() {
     }
     tally.finish();
     tallyActive = false;
+    markRatingMoment("poll"); // zatwierdzone wyniki = udana chwila dla prośby o ocenę
   } catch (e) {
     console.error("[polls] tally error:", e);
     await alertModal({ text: `${t("polls.errors.tally")}\n\n${gameRuleErrorMessage(e) || e?.message || e}` });

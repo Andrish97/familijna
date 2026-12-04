@@ -33,7 +33,9 @@ test.beforeEach(async ({ context }) => {
 // inną datę, a prośba o ocenę liczy dni od rejestracji). Strona bierze
 // użytkownika z sesji zapisanej w przeglądarce (auth.js loadUser), więc
 // zmieniamy ją tam i przeładowujemy; /auth/v1/user -- dla ścieżki „fresh”.
-async function registeredDaysAgo(page, context, days) {
+// moment: „udana chwila” (rating-moment.js) zapisana przed przeładowaniem --
+// "game" / "poll" albo null (bez chwili: prośba dopiero po 7 dniach).
+async function registeredDaysAgo(page, context, days, { moment = "game" } = {}) {
   const createdAt = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
   await context.route("**/auth/v1/user", async (route) => {
     if (route.request().method() !== "GET") return route.continue();
@@ -44,7 +46,9 @@ async function registeredDaysAgo(page, context, days) {
     user.created_at = createdAt;
     await route.fulfill({ response, json: user });
   });
-  const changed = await page.evaluate((iso) => {
+  const changed = await page.evaluate(([iso, kind]) => {
+    if (kind) localStorage.setItem("fam:app_rating_moment", JSON.stringify({ kind, at: Date.now() }));
+    else localStorage.removeItem("fam:app_rating_moment");
     let n = 0;
     for (const key of Object.keys(localStorage)) {
       if (!/^sb-.*-auth-token$/.test(key)) continue;
@@ -55,13 +59,13 @@ async function registeredDaysAgo(page, context, days) {
       n += 1;
     }
     return n;
-  }, createdAt);
+  }, [createdAt, moment]);
   expect(changed, "sesja Supabase w localStorage").toBeGreaterThan(0);
   await page.reload({ waitUntil: "domcontentloaded" });
 }
 
 test.describe("system ocen", () => {
-  test("modal pojawia się zalogowanemu użytkownikowi bez oceny po 2 dniach", async ({ page, context, accounts, loginAs }) => {
+  test("po skończonej grze modal pojawia się zalogowanemu bez oceny po 2 dniach", async ({ page, context, accounts, loginAs }) => {
     // 546: pokazanie i wybór zapisywane w bazie (konto e2e -- poza statystykami).
     const logged = [];
     page.on("request", (req) => {
@@ -78,7 +82,7 @@ test.describe("system ocen", () => {
     expect(res.status(), "zapis wyboru").toBe(200);
     expect(await res.json()).toBe(true);
     expect(logged).toEqual(expect.arrayContaining([
-      expect.objectContaining({ p_outcome: "shown", p_page: "games", p_device: "desktop" }),
+      expect.objectContaining({ p_outcome: "shown", p_page: "games", p_device: "desktop", p_trigger: "game" }),
       expect.objectContaining({ p_outcome: "later", p_page: "games", p_device: "desktop" }),
     ]));
     // 555: czas od pokazania do wyboru
@@ -94,6 +98,19 @@ test.describe("system ocen", () => {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1500);
     await expect(page.locator("#ratingOverlay")).toHaveCount(0);
+  });
+
+  test("bez udanej chwili: nie po 2 dniach, dopiero po 7 (zapas)", async ({ page, context, accounts, loginAs }) => {
+    const shown = page.waitForRequest((req) => req.url().includes("/rest/v1/rpc/app_rating_prompt_log")
+      && req.postDataJSON()?.p_outcome === "shown", { timeout: 30000 });
+    await loginAs(page, context, accounts.standard[0], { suppressRating: false });
+    await registeredDaysAgo(page, context, 2.1, { moment: null });
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1500);
+    await expect(page.locator("#ratingOverlay")).toHaveCount(0);
+    await registeredDaysAgo(page, context, 7.1, { moment: null });
+    await expect(page.locator("#ratingOverlay .rating-modal")).toBeVisible({ timeout: 15000 });
+    expect((await shown).postDataJSON()).toEqual(expect.objectContaining({ p_trigger: "fallback" }));
   });
 
   test("gość (tylko CI) też dostaje prośbę o ocenę po 2 dniach", async ({ page, context }) => {

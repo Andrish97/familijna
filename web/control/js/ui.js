@@ -30,6 +30,7 @@ import { hasDisplayGlyph } from "../../shared/js/display/fonts.js";
 import { loadFont5x7 } from "../../shared/js/core/logo-preview.js";
 import { FINAL_DISPLAY_MAX } from "../../shared/js/core/answer-text.js";
 import { setCell } from "../../shared/js/core/geometry.js";
+import { markRatingMoment } from "../../shared/js/core/rating-moment.js";
 
 
 const $ = (id) => document.getElementById(id);
@@ -1970,14 +1971,15 @@ export function createUI({ root, emit }) {
     else if (s === "setup_finish") renderSetupFinish(state, ctx);
     else if (s === "r_intro" || s === "r_roundStart") renderRounds(state);
     else if (s === "r_duel" || s === "r_play") renderRounds(state);
-    else if (s === "r_gameEnd") renderGameEnd(state);
+    // Koniec gry (bez finału albo po finale) = udana chwila dla prośby o ocenę.
+    else if (s === "r_gameEnd") { markRatingMoment("game"); renderGameEnd(state); }
     else if (s === "f_start") renderFinalStart(state);
     else if (s === "f_p1_entry") renderFinalEntry(state, 1);
     else if (s.startsWith("f_p1_map_q")) renderFinalMapping(state, 1, Number(s.slice(-1)) - 1);
     else if (s === "f_p2_start") renderFinalP2Start(state);
     else if (s === "f_p2_entry") renderFinalEntry(state, 2);
     else if (s.startsWith("f_p2_map_q")) renderFinalMapping(state, 2, Number(s.slice(-1)) - 1);
-    else if (s === "f_end") renderFinalEnd(state);
+    else if (s === "f_end") { markRatingMoment("game"); renderFinalEnd(state); }
     else {
       clear();
       root.appendChild(h("div", { class: "c2-card-inner" }, [h("p", { text: t("control.unhandledStepDebug", { step: s }) })]));
