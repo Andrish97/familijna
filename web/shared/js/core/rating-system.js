@@ -22,9 +22,20 @@ let activePrompt = null;
 
 // Pokazanie i wybór trafiają do bazy (lejek w panelu admina, migracja 546).
 // Błąd zapisu nie zatrzymuje okna.
-function logPrompt(outcome, page) {
+// detail (555): { ms } czas od pokazania, { stars } gwiazdki przy rezygnacji;
+// urządzenie z profilu strony (page-boot.js).
+function deviceKind() {
+  try { return globalThis.FamilijnaDevice?.getDeviceProfile?.()?.formFactor || null; } catch { return null; }
+}
+
+function logPrompt(outcome, page, { ms = null, stars = null } = {}) {
+  const args = { p_outcome: outcome, p_page: page };
+  const device = deviceKind();
+  if (device) args.p_device = device;
+  if (Number.isFinite(ms)) args.p_ms = Math.max(0, Math.round(ms));
+  if (stars) args.p_stars = stars;
   try {
-    void Promise.resolve(sb().rpc("app_rating_prompt_log", { p_outcome: outcome, p_page: page }))
+    void Promise.resolve(sb().rpc("app_rating_prompt_log", args))
       .then((res) => { if (res?.error) console.warn("[rating] log failed", res.error); })
       .catch((error) => console.warn("[rating] log failed", error));
   } catch (error) {
@@ -127,6 +138,7 @@ async function showRatingModal(userId, page, storageKeys) {
     body.appendChild(row);
   }
   logPrompt("shown", page);
+  const shownAt = Date.now();
   const result = await choiceModal({
     title: t("common.rating.modal.title"),
     text: t("common.rating.modal.sub"),
@@ -152,7 +164,8 @@ async function showRatingModal(userId, page, storageKeys) {
       }
     },
   });
-  logPrompt(result === "send" ? "sent" : result === "never" ? "never" : result === "later" ? "later" : "closed", page);
+  const outcome = result === "send" ? "sent" : result === "never" ? "never" : result === "later" ? "later" : "closed";
+  logPrompt(outcome, page, { ms: Date.now() - shownAt, stars: outcome === "sent" ? null : selected.value || null });
   if (result === "send") {
     writeStorage(storageKeys.ratedKey, "true");
     await alertModal({ title: t("common.rating.modal.thanksTitle"), text: t("common.rating.modal.thanksSub"), okText: t("common.done") });
