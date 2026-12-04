@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict GMYMdMSJUG8judufZb7xBaAsuNqTDx9XxadH0xh18o2NqfG6o7i224ybCqUfNNL
+\restrict UkMBh9q869jLuNdCytj8j8Yu10hOUW3qONBftKtJT3v0jeI5fJfoO2X8o4b12zT
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.6
@@ -11887,6 +11887,84 @@ $$;
 
 
 --
+-- Name: get_admin_manual_stats(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION "public"."get_admin_manual_stats"() RETURNS "jsonb"
+    LANGUAGE "sql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+  WITH today AS (SELECT (now() AT TIME ZONE 'Europe/Warsaw')::date AS d),
+  r AS (SELECT * FROM public.manual_readers WHERE visitor NOT LIKE 'e2e-%' AND events > 0),
+  dd AS (SELECT * FROM public.manual_daily WHERE day > (SELECT d FROM today) - 30),
+  days AS (
+    SELECT g.d::date AS day FROM generate_series((SELECT d FROM today) - 13, (SELECT d FROM today), interval '1 day') AS g(d)
+  ),
+  sums AS (
+    SELECT kind, key,
+           sum(n) AS n30,
+           sum(n) FILTER (WHERE day > (SELECT d FROM today) - 7) AS n7
+    FROM dd GROUP BY kind, key
+  )
+  SELECT jsonb_build_object(
+    'readers', (SELECT jsonb_build_object(
+        'today', count(DISTINCT visitor) FILTER (WHERE day = (SELECT d FROM today)),
+        'last_7d', count(DISTINCT visitor) FILTER (WHERE day > (SELECT d FROM today) - 7),
+        'last_30d', count(DISTINCT visitor) FILTER (WHERE day > (SELECT d FROM today) - 30),
+        'logged_in_30d', count(DISTINCT visitor) FILTER (WHERE day > (SELECT d FROM today) - 30 AND logged_in),
+        'pl_30d', count(DISTINCT visitor) FILTER (WHERE day > (SELECT d FROM today) - 30 AND lang = 'pl'),
+        'en_30d', count(DISTINCT visitor) FILTER (WHERE day > (SELECT d FROM today) - 30 AND lang = 'en'),
+        'uk_30d', count(DISTINCT visitor) FILTER (WHERE day > (SELECT d FROM today) - 30 AND lang = 'uk'))
+      FROM r),
+    'totals', (SELECT coalesce(jsonb_object_agg(kind, jsonb_build_object(
+        'today', (SELECT coalesce(sum(n), 0) FROM dd x WHERE x.kind = k.kind AND x.day = (SELECT d FROM today)),
+        'last_7d', (SELECT coalesce(sum(n), 0) FROM dd x WHERE x.kind = k.kind AND x.day > (SELECT d FROM today) - 7),
+        'last_30d', (SELECT coalesce(sum(n), 0) FROM dd x WHERE x.kind = k.kind))), '{}'::jsonb)
+      FROM unnest(ARRAY['view','entry','search','zoom']) AS k(kind)),
+    'keys', (SELECT coalesce(jsonb_agg(jsonb_build_object('kind', kind, 'key', key, 'last_7d', coalesce(n7, 0), 'last_30d', n30)
+        ORDER BY kind, n30 DESC, key), '[]'::jsonb) FROM sums),
+    'daily', (SELECT jsonb_agg(jsonb_build_object('day', days.day,
+        'views', (SELECT coalesce(sum(n), 0) FROM public.manual_daily x WHERE x.day = days.day AND x.kind = 'view'),
+        'readers', (SELECT count(*) FROM r WHERE r.day = days.day)) ORDER BY days.day)
+      FROM days)
+  );
+$$;
+
+
+--
+-- Name: get_admin_page_usage(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION "public"."get_admin_page_usage"() RETURNS "jsonb"
+    LANGUAGE "sql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $$
+  WITH today AS (SELECT (now() AT TIME ZONE 'Europe/Warsaw')::date AS d),
+  s AS (
+    SELECT * FROM public.site_page_days
+    WHERE day > (SELECT d FROM today) - 30
+      AND user_id NOT IN (SELECT user_id FROM public.stats_exclusions_effective)
+  ), pages AS (
+    SELECT page,
+      count(DISTINCT user_id) FILTER (WHERE day = (SELECT d FROM today)) AS today,
+      count(DISTINCT user_id) FILTER (WHERE day > (SELECT d FROM today) - 7) AS last_7d,
+      count(DISTINCT user_id) AS last_30d,
+      count(*) AS person_days_30d
+    FROM s GROUP BY page
+  )
+  SELECT jsonb_build_object(
+    'since', (SELECT min(day) FROM public.site_page_days),
+    'people', (SELECT jsonb_build_object(
+        'today', count(DISTINCT user_id) FILTER (WHERE day = (SELECT d FROM today)),
+        'last_7d', count(DISTINCT user_id) FILTER (WHERE day > (SELECT d FROM today) - 7),
+        'last_30d', count(DISTINCT user_id)) FROM s),
+    'pages', (SELECT coalesce(jsonb_agg(jsonb_build_object('page', page, 'today', today, 'last_7d', last_7d,
+        'last_30d', last_30d, 'person_days_30d', person_days_30d) ORDER BY last_30d DESC, page), '[]'::jsonb) FROM pages)
+  );
+$$;
+
+
+--
 -- Name: get_admin_poll_details(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -15518,6 +15596,52 @@ BEGIN
  FROM candidates c WHERE q.id=c.id;
  GET DIAGNOSTICS affected=ROW_COUNT; RETURN affected;
 END $$;
+
+
+--
+-- Name: manual_log("text", "text", "text", "text"); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION "public"."manual_log"("p_kind" "text", "p_key" "text", "p_visitor" "text", "p_lang" "text" DEFAULT NULL::"text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'pg_temp'
+    AS $_$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_day date := (now() AT TIME ZONE 'Europe/Warsaw')::date;
+  v_events integer;
+BEGIN
+  IF coalesce(p_visitor, '') !~ '^[A-Za-z0-9_-]{8,64}$' OR NOT (
+       (p_kind IN ('view','zoom') AND coalesce(p_key, '') ~ '^(toc|[0-9]{1,2})$')
+    OR (p_kind = 'entry' AND p_key IN ('direct','other','home','games','control','editor','game-settings',
+          'bases','base-explorer','logo','polls','friends','subscribers','tasks','account','marketplace',
+          'manual','connect-device'))
+    OR (p_kind = 'search' AND p_key IN ('hit','empty','pick'))) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'invalid');
+  END IF;
+  IF p_visitor LIKE 'e2e-%'
+     OR (v_uid IS NOT NULL AND EXISTS (SELECT 1 FROM public.stats_exclusions_effective e WHERE e.user_id = v_uid)) THEN
+    RETURN jsonb_build_object('ok', true, 'skipped', true);
+  END IF;
+  INSERT INTO public.manual_readers AS r (day, visitor, logged_in, lang, events)
+  VALUES (v_day, p_visitor, v_uid IS NOT NULL, CASE WHEN p_lang IN ('pl','en','uk') THEN p_lang END, 1)
+  ON CONFLICT (day, visitor) DO UPDATE SET
+    events = r.events + 1,
+    logged_in = r.logged_in OR EXCLUDED.logged_in,
+    lang = coalesce(EXCLUDED.lang, r.lang)
+  RETURNING events INTO v_events;
+  IF v_events > 300 THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'rate_limited');
+  END IF;
+  INSERT INTO public.manual_daily AS d (day, kind, key, n) VALUES (v_day, p_kind, p_key, 1)
+  ON CONFLICT (day, kind, key) DO UPDATE SET n = d.n + 1;
+  IF random() < 0.01 THEN
+    DELETE FROM public.manual_daily WHERE day < v_day - 90;
+    DELETE FROM public.manual_readers WHERE day < v_day - 90;
+  END IF;
+  RETURN jsonb_build_object('ok', true);
+END;
+$_$;
 
 
 --
@@ -21427,6 +21551,13 @@ BEGIN
  DELETE FROM public.site_activity WHERE last_seen_at < now()-interval '1 day';
  DELETE FROM public.site_activity_hours WHERE bucket < now()-interval '90 days';
  INSERT INTO public.site_activity_hours(bucket,user_id) VALUES(date_trunc('hour',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC',uid) ON CONFLICT DO NOTHING;
+ -- 553: która strona danego dnia (tylko widoczna karta), bez godzin i kolejności.
+ IF coalesce(p_visible,true) THEN
+   INSERT INTO public.site_page_days(day,page,user_id) VALUES((now() AT TIME ZONE 'Europe/Warsaw')::date,p_page,uid) ON CONFLICT DO NOTHING;
+   IF random() < 0.001 THEN
+     DELETE FROM public.site_page_days WHERE day < (now() AT TIME ZONE 'Europe/Warsaw')::date - 90;
+   END IF;
+ END IF;
  INSERT INTO public.site_activity(user_id,tab_id,page,game_id,visible,last_seen_at)
  VALUES(uid,p_tab_id,p_page,gid,coalesce(p_visible,true),now())
  ON CONFLICT(user_id,tab_id) DO UPDATE SET page=excluded.page,game_id=excluded.game_id,visible=excluded.visible,last_seen_at=excluded.last_seen_at;
@@ -23238,6 +23369,35 @@ CREATE TABLE "public"."mail_settings" (
 
 
 --
+-- Name: manual_daily; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE "public"."manual_daily" (
+    "day" "date" NOT NULL,
+    "kind" "text" NOT NULL,
+    "key" "text" NOT NULL,
+    "n" integer DEFAULT 0 NOT NULL,
+    CONSTRAINT "manual_daily_key_check" CHECK (("key" ~ '^[a-z0-9.-]{1,24}$'::"text")),
+    CONSTRAINT "manual_daily_kind_check" CHECK (("kind" = ANY (ARRAY['view'::"text", 'entry'::"text", 'search'::"text", 'zoom'::"text"])))
+);
+
+
+--
+-- Name: manual_readers; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE "public"."manual_readers" (
+    "day" "date" NOT NULL,
+    "visitor" "text" NOT NULL,
+    "logged_in" boolean DEFAULT false NOT NULL,
+    "lang" "text",
+    "events" integer DEFAULT 0 NOT NULL,
+    CONSTRAINT "manual_readers_lang_check" CHECK (("lang" = ANY (ARRAY['pl'::"text", 'en'::"text", 'uk'::"text"]))),
+    CONSTRAINT "manual_readers_visitor_check" CHECK (("visitor" ~ '^[A-Za-z0-9_-]{8,64}$'::"text"))
+);
+
+
+--
 -- Name: market_game_questions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -24370,6 +24530,17 @@ CREATE TABLE "public"."site_activity_hours" (
 
 
 --
+-- Name: site_page_days; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE "public"."site_page_days" (
+    "day" "date" NOT NULL,
+    "page" "text" NOT NULL,
+    "user_id" "uuid" NOT NULL
+);
+
+
+--
 -- Name: snake_events; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -25102,6 +25273,22 @@ ALTER TABLE ONLY "public"."mail_settings"
 
 
 --
+-- Name: manual_daily manual_daily_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY "public"."manual_daily"
+    ADD CONSTRAINT "manual_daily_pkey" PRIMARY KEY ("day", "kind", "key");
+
+
+--
+-- Name: manual_readers manual_readers_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY "public"."manual_readers"
+    ADD CONSTRAINT "manual_readers_pkey" PRIMARY KEY ("day", "visitor");
+
+
+--
 -- Name: market_game_questions market_game_questions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25789,6 +25976,14 @@ ALTER TABLE ONLY "public"."site_activity_hours"
 
 ALTER TABLE ONLY "public"."site_activity"
     ADD CONSTRAINT "site_activity_pkey" PRIMARY KEY ("user_id", "tab_id");
+
+
+--
+-- Name: site_page_days site_page_days_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY "public"."site_page_days"
+    ADD CONSTRAINT "site_page_days_pkey" PRIMARY KEY ("day", "page", "user_id");
 
 
 --
@@ -29106,6 +29301,14 @@ ALTER TABLE ONLY "public"."site_activity"
 
 
 --
+-- Name: site_page_days site_page_days_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY "public"."site_page_days"
+    ADD CONSTRAINT "site_page_days_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."profiles"("id") ON DELETE CASCADE;
+
+
+--
 -- Name: snake_events snake_events_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -29712,6 +29915,18 @@ CREATE POLICY "mail_settings_read_none" ON "public"."mail_settings" FOR SELECT T
 
 CREATE POLICY "mail_settings_write_none" ON "public"."mail_settings" TO "authenticated" USING (false) WITH CHECK (false);
 
+
+--
+-- Name: manual_daily; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE "public"."manual_daily" ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: manual_readers; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE "public"."manual_readers" ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: market_game_questions; Type: ROW SECURITY; Schema: public; Owner: -
@@ -30545,6 +30760,12 @@ ALTER TABLE "public"."site_activity" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."site_activity_hours" ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: site_page_days; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE "public"."site_page_days" ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: snake_events; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -30699,5 +30920,5 @@ ALTER TABLE "public"."user_market_library" ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict GMYMdMSJUG8judufZb7xBaAsuNqTDx9XxadH0xh18o2NqfG6o7i224ybCqUfNNL
+\unrestrict UkMBh9q869jLuNdCytj8j8Yu10hOUW3qONBftKtJT3v0jeI5fJfoO2X8o4b12zT
 
