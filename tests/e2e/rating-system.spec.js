@@ -78,9 +78,13 @@ test.describe("system ocen", () => {
     expect(res.status(), "zapis wyboru").toBe(200);
     expect(await res.json()).toBe(true);
     expect(logged).toEqual(expect.arrayContaining([
-      { p_outcome: "shown", p_page: "games" },
-      { p_outcome: "later", p_page: "games" },
+      expect.objectContaining({ p_outcome: "shown", p_page: "games", p_device: "desktop" }),
+      expect.objectContaining({ p_outcome: "later", p_page: "games", p_device: "desktop" }),
     ]));
+    // 555: czas od pokazania do wyboru
+    const later = logged.find((x) => x.p_outcome === "later");
+    expect(typeof later.p_ms).toBe("number");
+    expect(later.p_ms).toBeGreaterThanOrEqual(0);
   });
 
   test("modal nie pojawia się przed upływem 2 dni od rejestracji", async ({ page, context, accounts, loginAs }) => {
@@ -125,8 +129,12 @@ test.describe("system ocen — telefon", () => {
     // napis widoczny (nie sama ikona)
     expect((await never.innerText()).trim().length).toBeGreaterThan(3);
     expect((await later.innerText()).trim().length).toBeGreaterThan(3);
+    // gwiazdka przed rezygnacją (555: stars w zdarzeniu)
+    await overlay.locator('.star-btn[data-value="3"]').click();
     await never.click();
-    expect((await neverSaved).status()).toBe(200);
+    const saved = await neverSaved;
+    expect(saved.status()).toBe(200);
+    expect(saved.request().postDataJSON()).toEqual(expect.objectContaining({ p_device: "phone", p_stars: 3 }));
     await expect(overlay).toHaveCount(0);
   });
 });
