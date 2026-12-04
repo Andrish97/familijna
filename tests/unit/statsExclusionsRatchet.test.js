@@ -20,6 +20,8 @@ const NOT_USER_STATS = new Map([
   ["sync_market_game_rating_stats", "trigger utrzymujący pamięć podręczną ocen gry, nie statystyka panelu"],
   ["push_outbox_stats", "E29: liczby wysyłek powiadomień push według zdarzenia (diagnostyka agent_reader), bez użytkowników"],
   ["get_admin_manual_stats", "553: anonimowe liczniki Wskazówek; konta testowe, wykluczone i identyfikatory e2e- odrzuca już zapis (manual_log)"],
+  ["get_admin_manual_empty_queries", "555: frazy Wskazówek bez wyników, bez osób; wykluczonych odrzuca zapis (manual_log)"],
+  ["get_admin_site_metrics", "555: anonimowe liczniki stron (urządzenie, ładowanie, błędy); wykluczonych i e2e- odrzuca zapis (site_metric_log)"],
 ]);
 // Funkcje panelu admina liczące użytkowników, bez „stats” w nazwie.
 const ADMIN_USER_STATS = ["get_ratings_admin", "get_app_rating_stats", "get_maintenance_activity", "agent_mail_window_counts"];

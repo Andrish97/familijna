@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict H4JA6Q9UeLjTkI8XPwKkn6zNPAMvyDyugUAq0npxu9Zjt7HAkh2tbKx7qMK0zOi
+\restrict IvcYYnXPKBfrvHKGYgQm9KCH2oGPTdPm3kr15JFjYRtHpmdIpFRZRXjJp97D6H8
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.6
@@ -6918,10 +6918,10 @@ $$;
 
 
 --
--- Name: app_rating_prompt_log("text", "text"); Type: FUNCTION; Schema: public; Owner: -
+-- Name: app_rating_prompt_log("text", "text", integer, "text", smallint); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION "public"."app_rating_prompt_log"("p_outcome" "text", "p_page" "text") RETURNS boolean
+CREATE FUNCTION "public"."app_rating_prompt_log"("p_outcome" "text", "p_page" "text", "p_ms" integer DEFAULT NULL::integer, "p_device" "text" DEFAULT NULL::"text", "p_stars" smallint DEFAULT NULL::smallint) RETURNS boolean
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public', 'pg_temp'
     AS $_$
@@ -6935,11 +6935,14 @@ BEGIN
         WHERE e.user_id = v_uid AND e.created_at > now() - interval '1 day') >= 40 THEN
     RETURN false;
   END IF;
-  INSERT INTO public.app_rating_prompt_events (user_id, outcome, page, from_guest, test_account)
+  INSERT INTO public.app_rating_prompt_events (user_id, outcome, page, from_guest, test_account, ms_open, device, stars)
   VALUES (
     v_uid, p_outcome, p_page,
     coalesce((SELECT p.is_guest FROM public.profiles p WHERE p.id = v_uid), false),
-    EXISTS (SELECT 1 FROM public.stats_exclusions_effective x WHERE x.user_id = v_uid)
+    EXISTS (SELECT 1 FROM public.stats_exclusions_effective x WHERE x.user_id = v_uid),
+    CASE WHEN p_ms BETWEEN 0 AND 86400000 THEN p_ms END,
+    CASE WHEN p_device IN ('phone', 'tablet', 'desktop', 'tv') THEN p_device END,
+    CASE WHEN p_stars BETWEEN 1 AND 5 THEN p_stars END
   );
   RETURN true;
 END $_$;
@@ -12902,7 +12905,14 @@ CREATE FUNCTION "public"."get_rating_prompt_funnel"() RETURNS "jsonb"
     'closed', (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'closed'),
     'users',  (SELECT count(DISTINCT user_id) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'shown'),
     'guest_shown', (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'shown' AND from_guest),
-    'guest_sent',  (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'sent' AND from_guest)
+    'guest_sent',  (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'sent' AND from_guest),
+    'closed_fast', (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'closed' AND ms_open < 3000),
+    'closed_median_s', (SELECT round((percentile_cont(0.5) WITHIN GROUP (ORDER BY ms_open) / 1000.0)::numeric, 1)
+                          FROM ev WHERE ev.created_at >= now() - w.span AND outcome IN ('closed', 'later', 'never') AND ms_open IS NOT NULL),
+    'abandoned_stars', (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome IN ('closed', 'later', 'never') AND stars IS NOT NULL),
+    'shown_phone',   (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'shown' AND device = 'phone'),
+    'shown_tablet',  (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'shown' AND device = 'tablet'),
+    'shown_desktop', (SELECT count(*) FROM ev WHERE ev.created_at >= now() - w.span AND outcome = 'shown' AND device IN ('desktop', 'tv'))
   )), '{}'::jsonb)
   FROM win w;
 $$;
@@ -22762,8 +22772,14 @@ CREATE TABLE "public"."app_rating_prompt_events" (
     "from_guest" boolean DEFAULT false NOT NULL,
     "test_account" boolean DEFAULT false NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "ms_open" integer,
+    "device" "text",
+    "stars" smallint,
+    CONSTRAINT "app_rating_prompt_events_device_check" CHECK ((("device" IS NULL) OR ("device" = ANY (ARRAY['phone'::"text", 'tablet'::"text", 'desktop'::"text", 'tv'::"text"])))),
+    CONSTRAINT "app_rating_prompt_events_ms_open_check" CHECK ((("ms_open" IS NULL) OR (("ms_open" >= 0) AND ("ms_open" <= 86400000)))),
     CONSTRAINT "app_rating_prompt_events_outcome_check" CHECK (("outcome" = ANY (ARRAY['shown'::"text", 'sent'::"text", 'later'::"text", 'never'::"text", 'closed'::"text"]))),
-    CONSTRAINT "app_rating_prompt_events_page_check" CHECK (("page" ~ '^[A-Za-z]{1,32}$'::"text"))
+    CONSTRAINT "app_rating_prompt_events_page_check" CHECK (("page" ~ '^[A-Za-z]{1,32}$'::"text")),
+    CONSTRAINT "app_rating_prompt_events_stars_check" CHECK ((("stars" IS NULL) OR (("stars" >= 1) AND ("stars" <= 5))))
 );
 
 
@@ -30998,5 +31014,5 @@ ALTER TABLE "public"."user_market_library" ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict H4JA6Q9UeLjTkI8XPwKkn6zNPAMvyDyugUAq0npxu9Zjt7HAkh2tbKx7qMK0zOi
+\unrestrict IvcYYnXPKBfrvHKGYgQm9KCH2oGPTdPm3kr15JFjYRtHpmdIpFRZRXjJp97D6H8
 
