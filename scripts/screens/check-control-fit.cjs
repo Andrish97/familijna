@@ -6,6 +6,9 @@
 // fit-text.js (--c2-fit). Wypisuje czcionkę bazową; zrzuty w out/control-fit/.
 //   node scripts/screens/check-control-fit.cjs
 //   zmienne: VP=1280x720,... LANGS=pl,uk QLEN=100 SCREENS=finale2:f_p2_entry,... TEAM=40
+//   WARN=one — jeden żółty komunikat (brak Prowadzącego i Przycisku);
+//   WARN=two — dwa żółte komunikaty naraz (schowany Wyświetlacz + brak
+//   Prowadzącego i Przycisku), najgorszy przypadek nad podpowiedzią.
 const path = require("node:path");
 const fs = require("node:fs");
 const repo = path.resolve(__dirname, "../..");
@@ -85,6 +88,12 @@ function inspect() {
     while (next < jobs.length) {
       const job = jobs[next++];
       const db = buildDb(job.lang, { gameState: gameState(buildGameState, job.lang, job.kind, job.step) });
+      if (process.env.WARN === "one") {
+        db.rpc.control_devices_snapshot = "fn:() => { const dev = (on) => ({ primary_online: on, waiting_count: 0, visibility: 'visible', focused: on, audio_unlocked: true, meta: {}, last_seen_at: new Date(Date.now() - (on ? 0 : 20e3)).toISOString() }); return { ok: true, devices: { display: dev(true), host: dev(false), buzzer: dev(false) } }; }";
+      }
+      if (process.env.WARN === "two") {
+        db.rpc.control_devices_snapshot = "fn:() => { const dev = (on, extra) => ({ primary_online: on, waiting_count: 0, visibility: 'visible', focused: on, audio_unlocked: true, meta: {}, last_seen_at: new Date(Date.now() - (on ? 0 : 20e3)).toISOString(), ...extra }); return { ok: true, devices: { display: dev(true, { visibility: 'hidden', focused: false }), host: dev(false), buzzer: dev(false) } }; }";
+      }
       const context = await newContext(browser, db, job.lang, { width: job.w, height: job.h, scale: 1, mobile: false });
       const page = await context.newPage();
       const errors = [];
@@ -94,8 +103,9 @@ function inspect() {
       try {
         await page.waitForSelector(".c2-gameplay-card", { timeout: 15000 });
         await page.evaluate(() => document.fonts.ready);
-        await page.waitForTimeout(600);
+        await page.waitForTimeout(process.env.WARN ? 2500 : 600);
         r = await page.evaluate(inspect);
+        if (process.env.WARN) r.warns = await page.evaluate(() => document.querySelectorAll(".c2-hint-warn").length);
       } catch { r = { base: null, problems: ["brak ekranu rozgrywki (okno poniżej minimum Control?)"] }; }
       if (errors.length) r.problems.push(`błąd JS: ${errors[0].slice(0, 120)}`);
       await page.screenshot({ path: path.join(OUT, `${job.step}-${job.lang}-${job.w}x${job.h}.png`) });
@@ -113,7 +123,8 @@ function inspect() {
     const issues = rs.filter((r) => r.problems.length);
     bad += issues.length;
     const base = rs.find((r) => r.base)?.base;
-    console.log(`${`${w}×${h}`.padEnd(10)} czcionka ${base ? `${base.toFixed(1)} px` : "-"}  ${issues.length ? issues.map((r) => `${r.step}/${r.lang}: ${r.problems.slice(0, 2).join("; ")}`).join(" | ") : "ok"}`);
+    const warns = process.env.WARN ? ` ostrzeżeń ${[...new Set(rs.map((r) => r.warns))].join("/")}` : "";
+    console.log(`${`${w}×${h}`.padEnd(10)}${warns} czcionka ${base ? `${base.toFixed(1)} px` : "-"}  ${issues.length ? issues.map((r) => `${r.step}/${r.lang}: ${r.problems.slice(0, 2).join("; ")}`).join(" | ") : "ok"}`);
   }
   console.log(bad ? `\n${bad} przypadków z problemem (pytania ${QLEN} znaków)` : `\nwszystko się mieści bez zabezpieczenia (pytania ${QLEN} znaków)`);
   if (bad) process.exitCode = 1;

@@ -1006,7 +1006,10 @@ async function main() {
     const framesLinger = store.state.settings.testMode || Date.now() < testFramesClosedAt + TEST_FRAMES_LINGER_MS;
     for (const kind of ["display", "host", "buzzer"]) {
       if (framesLinger) { lastDeviceContext[kind] = null; continue; }
-      const context = flags[kind] === true ? diagnostics?.[kind]?.browserContextId || null : null;
+      // Tylko przejęcie od działającego urządzenia: po zerwaniu (brak
+      // w statusie) nowe podłączenie z innego sprzętu to nie „inne miejsce”.
+      if (flags[kind] !== true) { lastDeviceContext[kind] = null; continue; }
+      const context = diagnostics?.[kind]?.browserContextId || null;
       if (!context) continue;
       if (lastDeviceContext[kind] && context !== lastDeviceContext[kind]) {
         deviceMovedAt[kind] = Date.now();

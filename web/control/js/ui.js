@@ -2001,7 +2001,17 @@ export function createUI({ root, emit }) {
     const editButton = root.querySelector("#btnOpenGsModal");
     if (editButton) bindShortcut(editButton, "e", () => emit("setup.openSettings"));
     const hint = root.querySelector(".c2-hint");
-    if (hint && !/^(devices_|setup_)/.test(s) && !hint.querySelector(".c2-hint-shortcuts")) {
+    // Najwyżej jedna żółta informacja nad podpowiedzią (najważniejsza): brak
+    // urządzenia / gra czeka (devicesAbsent, kolejność w app.js) przed
+    // schowanym Wyświetlaczem. Na czas informacji bez listy skrótów — inaczej
+    // kolumna podpowiedzi nie mieściła się i zabezpieczenie fit-text
+    // zmniejszało czcionkę całej rozgrywki (check-control-fit WARN=one/two,
+    // 2026-12-05: do 76 % na 1920×1080).
+    const gameplayHint = hint && !/^(devices_|setup_)/.test(s);
+    const warnText = gameplayHint ? (ctx.devicesAbsent || (ctx.displayHidden ? t("control.hints.displayHidden") : "")) : "";
+    if (hint) hint.querySelectorAll(":scope > .c2-hint-warn").forEach((el) => el.remove());
+    if (warnText) hint.querySelector(".c2-hint-shortcuts")?.remove();
+    if (gameplayHint && !warnText && !hint.querySelector(".c2-hint-shortcuts")) {
       const list = h("div", { class: "c2-hint-shortcuts" }, [
         h("div", { class: "c2-hint-shortcuts-title", text: `${t("control.keyboardShortcutsTitle")}:` }),
       ]);
@@ -2018,18 +2028,9 @@ export function createUI({ root, emit }) {
       const main = hint.querySelector(".c2-hint-main") || hint.insertBefore(h("div", { class: "c2-hint-main" }), hint.firstChild);
       main.textContent = t("control.hints.armed");
     }
-    // Wyświetlacz w tle tej samej przeglądarki: przeglądarka spowalnia ukryte
-    // karty, więc plansza i dźwięk się spóźniają (eksport 24.10, 111 przełączeń
-    // okien w jednej grze). Ostrzeżenie nad treścią podpowiedzi.
-    if (hint && ctx.displayHidden && !/^(devices_|setup_)/.test(s)) {
-      hint.insertBefore(h("div", { class: "c2-hint-warn", role: "status", text: t("control.hints.displayHidden") }), hint.firstChild);
-    }
-    // Brakujące urządzenie (decyzja 2026-10-29) i urządzenie, na które gra
-    // czeka (decyzja 2026-12-05: zamiast okna „Utracono połączenie”) —
-    // informacja nad podpowiedzią; ta druga mruga przy kliknięciu
-    // w nieaktywny przycisk (app.js).
-    if (hint && ctx.devicesAbsent && !/^(devices_|setup_)/.test(s)) {
-      hint.insertBefore(h("div", { class: `c2-hint-warn${ctx.devicesBlocked ? " c2-hint-warn--blocking" : ""}`, role: "status", text: ctx.devicesAbsent }), hint.firstChild);
+    // Ta, na którą gra czeka, mruga przy kliknięciu w nieaktywny przycisk (app.js).
+    if (warnText) {
+      hint.insertBefore(h("div", { class: `c2-hint-warn${ctx.devicesAbsent && ctx.devicesBlocked ? " c2-hint-warn--blocking" : ""}`, role: "status", text: warnText }), hint.firstChild);
     }
     const scrollArea = root.querySelector(".c2-scroll-area");
     if (scrollArea) scrollArea.scrollTop = scrollBefore;
