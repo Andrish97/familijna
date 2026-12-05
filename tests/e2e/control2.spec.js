@@ -2661,8 +2661,8 @@ test("control2: dźwięk ze źródła Wyświetlacz — odblokowanie, głośnoś�
     // Control blokuje odsłanianie do momentu potwierdzenia przez nową kartę.
     await displayPage.context().close();
     await expect(page.locator("#dotDisplay")).toHaveClass(/\bbad\b/, { timeout: 20000 });
-    await expect(page.locator("#deviceLostOverlay")).toBeVisible({ timeout: 10000 });
-    await page.locator("#deviceLostOverlay .uni-foot .btn.gold").click();
+    // Decyzja 2026-12-05: zamiast okna „Utracono połączenie” informacja w panelu.
+    await expect(page.locator(".c2-hint-warn--blocking")).toContainText("Wyświetlacz", { timeout: 10000 });
     displayPage = await reconnectViaModal(browser, page, "display", contexts, []);
     await expect(displayPage.locator("#audioUnlockScreen")).toBeVisible({ timeout: 15000 });
     await expect(answerTile(page, 2)).toBeDisabled();
@@ -3254,7 +3254,7 @@ test("control2: awaria odczytu stanu urządzeń wstrzymuje akcje bez fałszywego
     await expect(confirm).toBeDisabled({ timeout: 5000 });
     await page.waitForTimeout(7500);
     await expect(confirm).toBeDisabled();
-    await expect(page.locator("#deviceLostOverlay")).toBeHidden();
+    await expect(page.locator(".c2-hint-warn--blocking")).toHaveCount(0);
     for (const id of ["dotDisplay", "dotHost", "dotBuzzer"]) {
       await expect(page.locator(`#${id}`)).toHaveClass(/\bok\b/);
     }
@@ -3324,7 +3324,7 @@ test("control2: zerwanie połączenia wszystkich trzech urządzeń naraz i ponow
     for (const id of ["dotDisplay", "dotHost", "dotBuzzer"]) {
       await expect(page.locator(`#${id}`)).toHaveClass(/\bok\b/);
     }
-    await expect(page.locator("#deviceLostOverlay")).toBeHidden();
+    await expect(page.locator(".c2-hint-warn--blocking")).toHaveCount(0);
     const unavailableSessions = await readControl2Sessions(page, game.id);
     expect((unavailableSessions[0].stats_detail.events || []).filter(event => event.kind === "disconnect")).toHaveLength(0);
     await page.unroute(snapshotRoute);
@@ -3340,10 +3340,10 @@ test("control2: zerwanie połączenia wszystkich trzech urządzeń naraz i ponow
     await expect(page.locator("#dotBuzzer")).toHaveClass(/\bbad\b/, { timeout: 15000 });
     await expect(answerTile(page, 2)).toBeDisabled();
     await expect(page.locator(".c2-gameplay .msg-pill")).toHaveCount(0);
-    await expect(page.locator("#deviceLostOverlay")).toBeVisible();
-    await expect(page.locator("#deviceLostOverlay .mSub")).toContainText("Wyświetlacz");
-    await expect(page.locator("#deviceLostOverlay .uni-foot .btn.gold")).toHaveText("OK");
-    await page.locator("#deviceLostOverlay .uni-foot .btn.gold").click();
+    // Decyzja 2026-12-05: zamiast okna „Utracono połączenie” stała informacja
+    // w panelu; kliknięcie w nieaktywny przycisk ją podświetla.
+    await expect(page.locator(".c2-hint-warn--blocking")).toContainText("Gra czeka na: Wyświetlacz");
+    await expect(page.locator("#deviceLostOverlay")).toHaveCount(0);
     const revBefore = await page.evaluate(async (id) => (await window.__sbClient.from("game_state").select("rev").eq("game_id", id).single()).data.rev, game.id);
     await answerTile(page, 2).evaluate((button) => button.click());
     const revAfter = await page.evaluate(async (id) => (await window.__sbClient.from("game_state").select("rev").eq("game_id", id).single()).data.rev, game.id);
@@ -3353,12 +3353,12 @@ test("control2: zerwanie połączenia wszystkich trzech urządzeń naraz i ponow
     // Decyzja 2026-10-29: poza pojedynkiem tylko Wyświetlacz wstrzymuje grę;
     // brak Prowadzącego/Przycisku to ostrzeżenie nad podpowiedzią.
     displayPage = await reconnectViaModal(browser, page, "display", contexts, errors);
-    await expect(page.locator("#deviceLostOverlay")).toBeHidden();
+    await expect(page.locator(".c2-hint-warn--blocking")).toHaveCount(0);
     await expect(answerTile(page, 2)).toBeEnabled({ timeout: 10000 });
     await expect(page.locator(".c2-hint-warn")).toContainText("Bez połączenia");
     await expect(page.locator(".c2-hint-warn")).toContainText("Prowadzący");
     await reconnectViaModal(browser, page, "host", contexts, errors);
-    await expect(page.locator("#deviceLostOverlay")).toBeHidden();
+    await expect(page.locator(".c2-hint-warn--blocking")).toHaveCount(0);
     await expect(page.locator(".c2-hint-warn")).not.toContainText("Prowadzący");
     await expect(page.locator(".c2-hint-warn")).toContainText("Przycisk");
     buzzerPage = await reconnectViaModal(browser, page, "buzzer", contexts, errors);

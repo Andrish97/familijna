@@ -250,6 +250,10 @@ export function createUI({ root, emit }) {
           h("div", { class: `conn-status ${online ? "conn-status--connected" : "conn-status--disconnected"}`, text: online ? t("control.deviceStatusOk") : t("control.deviceStatusDisconnected") }),
         ]),
       ];
+      // Urządzenie właśnie otwarto w innym miejscu (decyzja 2026-12-05).
+      if (online && (ctx.devicesMoved || []).includes(kind)) {
+        children.push(h("div", { class: "c2-hint-warn", role: "status", text: t("control.deviceMovedHere") }));
+      }
       children.push(h("div", { class: `device-row-2${state.settings.testMode ? " test-mode-reserved" : ""}` }, [
         h("div", { class: "device-row-line" }, codeLine),
         h("div", { class: "device-row-line" }, row2),
@@ -2020,10 +2024,12 @@ export function createUI({ root, emit }) {
     if (hint && ctx.displayHidden && !/^(devices_|setup_)/.test(s)) {
       hint.insertBefore(h("div", { class: "c2-hint-warn", role: "status", text: t("control.hints.displayHidden") }), hint.firstChild);
     }
-    // Brakujące urządzenie, które nie wstrzymuje gry (uśpiony Prowadzący,
-    // Przycisk poza pojedynkiem — decyzja 2026-10-29): ostrzeżenie zamiast okna.
+    // Brakujące urządzenie (decyzja 2026-10-29) i urządzenie, na które gra
+    // czeka (decyzja 2026-12-05: zamiast okna „Utracono połączenie”) —
+    // informacja nad podpowiedzią; ta druga mruga przy kliknięciu
+    // w nieaktywny przycisk (app.js).
     if (hint && ctx.devicesAbsent && !/^(devices_|setup_)/.test(s)) {
-      hint.insertBefore(h("div", { class: "c2-hint-warn", role: "status", text: ctx.devicesAbsent }), hint.firstChild);
+      hint.insertBefore(h("div", { class: `c2-hint-warn${ctx.devicesBlocked ? " c2-hint-warn--blocking" : ""}`, role: "status", text: ctx.devicesAbsent }), hint.firstChild);
     }
     const scrollArea = root.querySelector(".c2-scroll-area");
     if (scrollArea) scrollArea.scrollTop = scrollBefore;

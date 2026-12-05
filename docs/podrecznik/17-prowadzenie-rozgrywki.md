@@ -135,9 +135,12 @@ Układ pytania i odpowiedzi oraz sposób odsłaniania pozostają takie same.
 pokaże, którego brakuje i dlaczego: **uśpione** (zablokowany ekran telefonu, inna aplikacja
 na wierzchu albo zminimalizowane lub zasłonięte okno przeglądarki — pokaż stronę urządzenia ponownie) albo **bez połączenia** (sprawdź internet;
 w razie potrzeby podłącz urządzenie ponownie przyciskami na górnym pasku). Grę wstrzymuje brak
-Wyświetlacza, a w pojedynku także brak Przycisku (gdy nie używasz przycisków fizycznych). Brak
+Wyświetlacza, a w pojedynku także brak Przycisku (gdy nie używasz przycisków fizycznych) — dopóki
+nie wróci, nad podpowiedzią stoi „Gra czeka na: …”, a przyciski gry są nieaktywne. Brak
 Prowadzącego albo Przycisku w pozostałych momentach nie zatrzymuje gry — panel pokazuje wtedy
-ostrzeżenie nad podpowiedzią. Wcześniej zatwierdzone czynności pozostają zapisane, a uruchomiony
+ostrzeżenie nad podpowiedzią. Gdy urządzenie otworzysz w innym miejscu (inna przeglądarka albo
+inny sprzęt), przejmuje ono rolę, a panel na chwilę o tym informuje — poprzednie okno już nie
+steruje grą. Wcześniej zatwierdzone czynności pozostają zapisane, a uruchomiony
 zegar dalej odlicza czas. Najczęstsze przyczyny i rozwiązania → 19.5.
 
 ![Rozłączony Wyświetlacz — gra wstrzymana](zrzut:play-control-device-lost)

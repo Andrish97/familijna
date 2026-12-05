@@ -137,8 +137,11 @@ which one is missing and why: **asleep** (the phone screen is locked, another ap
 browser window is minimised or covered — bring the device page back) or **no connection** (check the internet; if needed,
 connect the device again with the buttons in the top bar). The game is paused when the Display is
 missing, and during the face-off also when the Buzzer is missing (if you do not use physical
-buttons). A missing Host, or a missing Buzzer at other moments, does not stop the game — the panel
-shows a warning above the hint instead. Actions confirmed earlier stay saved, and a running timer
+buttons) — until it is back, "Game waiting for: …" stays above the hint and the game buttons are
+inactive. A missing Host, or a missing Buzzer at other moments, does not stop the game — the panel
+shows a warning above the hint instead. When you open a device elsewhere (another browser or
+another device), it takes over the role and the panel briefly says so — the previous window no
+longer runs the game. Actions confirmed earlier stay saved, and a running timer
 keeps counting down. Common causes and fixes → 19.5.
 
 ![Disconnected Display — the game is paused](zrzut:play-control-device-lost)

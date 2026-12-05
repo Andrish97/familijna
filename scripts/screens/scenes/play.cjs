@@ -228,6 +228,12 @@ module.exports = [
       db.rpc.control_devices_snapshot = { ok: true, devices: { display: dev(), host: dev(), buzzer: dev() } };
     },
     steps: [click("#controlTestToggle", 300), waitModal(".uni-modal")] },
+  // Decyzja 2026-12-05: Wyświetlacz otwarty w innym miejscu (nowy kontekst
+  // przeglądarki przy połączonym urządzeniu) — jasna informacja w wierszu.
+  { id: "play-control-devices-moved", category: CAT, title: "Control — urządzenia: Wyświetlacz otwarto w innym miejscu (poprzednie okno nie steruje grą)", path: CONTROL_URL, sources: CONTROL, gameState: "devices", ready: '.device-row[data-device="display"] .c2-hint-warn', devices: DESKTOP, settle: 600,
+    db: (db) => {
+      db.rpc.control_devices_snapshot = "fn:(args, db) => { db.__snapN = (db.__snapN || 0) + 1; const dev = (ctx) => ({ primary_online: true, waiting_count: 0, visibility: 'visible', focused: true, audio_unlocked: true, meta: { browser_context_id: ctx }, last_seen_at: new Date().toISOString() }); return { ok: true, devices: { display: dev(db.__snapN > 2 ? 'tvbrowser0002' : 'laptop000001'), host: dev('tablet000001'), buzzer: dev('phone0000001') } }; }";
+    } },
   { id: "play-control-devices-sound-display", category: CAT, title: "Control — urządzenia: dźwięk z Wyświetlacza, bez tabletu Prowadzącego", path: CONTROL_URL, sources: CONTROL, gameState: "devices", ready: ".device-row", devices: DESKTOP, settle: 1200,
     db: state((row, d) => { d.settings.soundSource = "display"; d.settings.noHostTablet = true; }) },
   { id: "play-control-qr-modal", category: CAT, title: "Control — okno kodu QR Prowadzącego (kropka na górnym pasku)", path: CONTROL_URL, sources: CONTROL, gameState: "round", ready: ".c2-tile", devices: DESKTOP, settle: 800,
@@ -310,12 +316,12 @@ module.exports = [
     db: state((row, d, lang) => { S.finaleP2Done(row, d, lang); row.step = "f_end"; d.settings.endScreenMode = "money"; d.locks.gameEnded = true; d.rounds.totals = { A: 312 + d.final.runtime.sum, B: 187 }; }) },
 
   // ======================= Control: okna =======================
-  { id: "play-control-device-lost", category: CAT, title: "Control — okno „Utracono połączenie” (Wyświetlacz rozłączony w trakcie gry, gra wstrzymana)", path: CONTROL_URL, sources: CONTROL, gameState: "round", ready: ".c2-tile", devices: DESKTOP, settle: 600,
+  { id: "play-control-device-lost", category: CAT, title: "Control — gra czeka na rozłączony Wyświetlacz (informacja w panelu)", path: CONTROL_URL, sources: CONTROL, gameState: "round", ready: ".c2-tile", devices: DESKTOP, settle: 600,
     db: (db) => {
       // Pierwsze odczyty: wszystko połączone; potem znika Wyświetlacz (bez przejścia w tło).
       db.rpc.control_devices_snapshot = "fn:(args, db) => { db.__snapN = (db.__snapN || 0) + 1; const lost = db.__snapN > 3; const dev = (on) => ({ primary_online: on, waiting_count: 0, visibility: 'visible', focused: on, audio_unlocked: on, meta: {}, last_seen_at: new Date(Date.now() - (on ? 0 : 20e3)).toISOString() }); return { ok: true, devices: { display: dev(!lost), host: dev(true), buzzer: dev(true) } }; }";
     },
-    steps: [waitModal("#deviceLostOverlay")] },
+    steps: [async (view) => { await view.locator(".c2-hint-warn--blocking").waitFor(); }] },
   // Decyzja 2026-10-29: uśpiony Prowadzący i Przycisk poza pojedynkiem nie
   // wstrzymują gry — ostrzeżenie nad podpowiedzią, bez okna.
   { id: "play-control-device-asleep", category: CAT, title: "Control — uśpiony Prowadzący i Przycisk: ostrzeżenie nad podpowiedzią, gra trwa", path: CONTROL_URL, sources: CONTROL, gameState: "round", ready: ".c2-hint-warn", devices: DESKTOP, settle: 600,

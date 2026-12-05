@@ -1576,10 +1576,9 @@ async function scenarioDeviceReconnect(pages, { contexts, browser }) {
     waitForDotStatus(control, "buzzer", "bad"),
   ]);
   await expect(answerTile(control, 3)).toBeDisabled();
-  await expect(control.locator("#deviceLostOverlay")).toBeVisible();
-  await expect(control.locator("#deviceLostOverlay .mSub")).toContainText("Wyświetlacz");
+  // Decyzja 2026-12-05: zamiast okna „Utracono połączenie” informacja w panelu.
+  await expect(control.locator(".c2-hint-warn--blocking")).toContainText("Wyświetlacz");
   await control.waitForTimeout(2200);
-  await control.locator("#deviceLostOverlay .uni-foot .btn.gold").click();
   const blockedBank = await readBank();
   await answerTile(control, 3).evaluate((button) => { button.click(); button.click(); });
   expect(await readBank()).toBe(blockedBank);
@@ -1641,7 +1640,7 @@ async function scenarioRecentFixes(pages, { contexts, browser, game }) {
   await expect(control.locator(".stepTitle")).toHaveText("Urządzenia", { timeout: 20_000 });
   for (const kind of ["display", "host", "buzzer"]) await waitForDotStatus(control, kind, "ok");
   await expect(display.locator("#audioUnlockScreen")).toBeHidden();
-  await expect(control.locator("#deviceLostOverlay")).toBeHidden();
+  await expect(control.locator(".c2-hint-warn--blocking")).toHaveCount(0);
   await control.waitForTimeout(1200); // lista mieści się na ekranie, a podpowiedź zostaje przypięta
   await control.locator("#dotHostRow").click();
   await expect(control.locator("#qrModalOverlay")).toBeVisible();
@@ -1719,16 +1718,14 @@ async function scenarioRecentFixes(pages, { contexts, browser, game }) {
   await armAndConfirmPaced(answerTile(control, 1));
   await Promise.all([contexts.display.close(), contexts.host.close(), contexts.buzzer.close()]);
   await Promise.all(["display", "host", "buzzer"].map((kind) => waitForDotStatus(control, kind, "bad")));
-  await expect(control.locator("#deviceLostOverlay")).toBeVisible({ timeout: 15_000 });
-  await expect(control.locator("#deviceLostOverlay .mSub")).toContainText("Wyświetlacz");
+  await expect(control.locator(".c2-hint-warn--blocking")).toContainText("Wyświetlacz", { timeout: 15_000 });
   await control.waitForTimeout(1500);
-  await control.locator("#deviceLostOverlay .uni-foot .btn.gold").click();
   for (const kind of ["display", "host", "buzzer"]) {
     const reconnected = await reconnectDeviceViaModal(browser, control, kind);
     contexts[kind] = reconnected.context;
     pages[kind] = reconnected.page;
     if (kind === "display") display = reconnected.page;
-    await expect(control.locator("#deviceLostOverlay")).toBeHidden();
+    await expect(control.locator(".c2-hint-warn--blocking")).toHaveCount(0);
   }
   await expect(control.locator("#dotDisplay")).toHaveClass(/ok/);
   await expect(control.locator("#dotHost")).toHaveClass(/ok/);
