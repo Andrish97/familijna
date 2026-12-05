@@ -476,9 +476,8 @@ async function main() {
   // Urządzenie otwarte w innym miejscu (inna przeglądarka lub sprzęt): chwila
   // przejęcia per rodzaj i ostatni kontekst przeglądarki (decyzja 2026-12-05).
   const deviceMovedAt = { display: 0, host: 0, buzzer: 0 };
-  const lastDeviceContext = { display: null, host: null, buzzer: null };
+  const lastDeviceLease = { display: null, host: null, buzzer: null };
   const DEVICE_MOVED_NOTICE_MS = 20_000;
-  const DEVICE_CONTEXT_FRESH_MS = 6_000;
   const browserContextId = getGameBrowserContextId(gameId);
   let lastDisplayAudioDiagnosticId = null;
   let hasInitialPresenceSnapshot = false;
@@ -998,30 +997,24 @@ async function main() {
     return ["display", "host", "buzzer"].filter((kind) => presenceFlags[kind] === true
       && Date.now() - deviceMovedAt[kind] < DEVICE_MOVED_NOTICE_MS);
   }
-  // Nowy kontekst przeglądarki przy połączonym urządzeniu = otwarto je
-  // w innym miejscu, a poprzednie okno pokazuje „otwarto w innym miejscu”
-  // (eksport 5.12: Wyświetlacz otwierany 5× na zmianę, gra się nie zaczęła).
-  // Ponowne otwarcie w tej samej przeglądarce (ten sam kontekst) — bez
-  // komunikatu; ramki trybu testowego mają kontekst Control — pomijane.
+  // Przejęcie z innego miejsca: urządzenie połączone w poprzedniej i obecnej
+  // migawce, nowa epoka slotu i inny kontekst przeglądarki połączenia
+  // głównego (migracja 558). Wtedy poprzednie okno pokazuje „otwarto w innym
+  // miejscu” (eksport 5.12: Wyświetlacz otwierany 5× na zmianę, gra się nie
+  // zaczęła). Ponowne otwarcie w tej samej przeglądarce, podłączenie po
+  // zerwaniu i ramki trybu testowego — bez komunikatu.
   function noteDevicesMoved(flags, diagnostics) {
     const framesLinger = store.state.settings.testMode || Date.now() < testFramesClosedAt + TEST_FRAMES_LINGER_MS;
     for (const kind of ["display", "host", "buzzer"]) {
-      if (framesLinger) { lastDeviceContext[kind] = null; continue; }
-      // Tylko przejęcie od działającego urządzenia: po zerwaniu (brak
-      // w statusie) nowe podłączenie z innego sprzętu to nie „inne miejsce”.
-      if (flags[kind] !== true) { lastDeviceContext[kind] = null; continue; }
-      // Kontekst tylko ze świeżego sygnału życia: tuż po podłączeniu status
-      // ma jeszcze metadane poprzedniego sprzętu (zapisuje je dopiero pierwszy
-      // heartbeat nowego), co wyglądało na „inne miejsce” (e2e #2643).
       const diag = diagnostics?.[kind];
-      if (!(Number(diag?.ageMs) < DEVICE_CONTEXT_FRESH_MS)) continue;
-      const context = diag?.browserContextId || null;
-      if (!context) continue;
-      if (lastDeviceContext[kind] && context !== lastDeviceContext[kind]) {
+      const now = flags[kind] === true && !framesLinger && diag?.epoch != null && diag?.connectionContext
+        ? { epoch: diag.epoch, context: diag.connectionContext } : null;
+      const before = lastDeviceLease[kind];
+      if (now && before && now.epoch !== before.epoch && now.context !== before.context) {
         deviceMovedAt[kind] = Date.now();
         setTimeout(() => renderCurrent(), DEVICE_MOVED_NOTICE_MS + 100);
       }
-      lastDeviceContext[kind] = context;
+      lastDeviceLease[kind] = now;
     }
   }
   function absentDevicesNotice() {

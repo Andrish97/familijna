@@ -103,6 +103,10 @@ export function createPresence({ gameId, onChange, onTransientError }) {
         netSlow: meta.net_slow === "device_network" || meta.net_slow === "server" ? meta.net_slow : null,
         // Ramka trybu testowego w tej karcie Control (nie osobne urządzenie).
         testFrame: meta.test_frame === true,
+        // Połączenie główne (migracja 558): kontekst przeglądarki z rejestracji
+        // i epoka slotu — nowa epoka z innym kontekstem = przejęcie z innego miejsca.
+        connectionContext: typeof device.browser_context_id === "string" ? device.browser_context_id : null,
+        epoch: Number.isSafeInteger(Number(device.epoch)) && device.epoch != null ? Number(device.epoch) : null,
       }];
     }));
     const fp = JSON.stringify({
@@ -113,6 +117,7 @@ export function createPresence({ gameId, onChange, onTransientError }) {
       realtimeLive: KINDS.map(kind => deviceDiagnostics[kind].realtimeLive),
       netSlow: KINDS.map(kind => deviceDiagnostics[kind].netSlow),
       testFrame: KINDS.map(kind => deviceDiagnostics[kind].testFrame),
+      lease: KINDS.map(kind => [deviceDiagnostics[kind].epoch, deviceDiagnostics[kind].connectionContext]),
     });
     if (fp === lastReported) return;
     lastReported = fp;
