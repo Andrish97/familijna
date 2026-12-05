@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Wy4iYWHBRWMD35aahOy479dXQJPrhd5IyLsn9bdcSDAXd84abKPXGjAabdoLk66
+\restrict 2oxNmWSogc9xDVGxkeW0dLduGjKPSjS6n9wLaNpgXuI9lUk9CXm7iEFHhZnYuvZ
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.6
@@ -8556,7 +8556,7 @@ BEGIN
       'received_rev', c.received_rev,
       'rendered_rev', c.rendered_rev,
       'audio_unlocked', coalesce(c.audio_unlocked,false),
-      'meta', coalesce(dp.meta,'{}'::jsonb)
+      'browser_context_id', c.browser_context_id, 'epoch', s.epoch, 'meta', coalesce(dp.meta,'{}'::jsonb)
     )), '{}'::jsonb)
   INTO v_devices
   FROM public.control_device_slots s
@@ -31454,5 +31454,5 @@ ALTER TABLE "public"."user_market_library" ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Wy4iYWHBRWMD35aahOy479dXQJPrhd5IyLsn9bdcSDAXd84abKPXGjAabdoLk66
+\unrestrict 2oxNmWSogc9xDVGxkeW0dLduGjKPSjS6n9wLaNpgXuI9lUk9CXm7iEFHhZnYuvZ
 
