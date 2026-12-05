@@ -1112,6 +1112,8 @@ test("control2: nowe otwarcie urządzenia przejmuje od razu, wyparta karta nie w
       await expect(leaseState(first)).toHaveAttribute("data-lease-state", "replaced", { timeout: 8000 });
       await expect(first.locator("#deviceLeaseTakeover")).toBeVisible();
       expect(Date.now() - startedAt, "przejęcie bez czekania na wygaśnięcie starej karty").toBeLessThan(15000);
+      // Decyzja 2026-12-05: Control mówi, że urządzenie otwarto w innym miejscu.
+      await expect(page.locator(`.device-row[data-device="${type}"] .c2-hint-warn`)).toContainText("Otwarto w innym miejscu", { timeout: 15000 });
 
       if (type === "display") {
         // Zamknięcie nowej karty: stara nie przejmuje sama nawet po
@@ -3362,6 +3364,9 @@ test("control2: zerwanie połączenia wszystkich trzech urządzeń naraz i ponow
     await expect(page.locator(".c2-hint-warn")).not.toContainText("Prowadzący");
     await expect(page.locator(".c2-hint-warn")).toContainText("Przycisk");
     buzzerPage = await reconnectViaModal(browser, page, "buzzer", contexts, errors);
+    // [e2e-diag] treść żółtej informacji po ponownym podłączeniu (#2642, #2643).
+    await page.waitForTimeout(3000);
+    console.log("[e2e-diag:hint-warn]", JSON.stringify(await page.locator(".c2-hint-warn").allTextContents()));
     await expect(page.locator(".c2-hint-warn")).toHaveCount(0, { timeout: 10000 });
     await expect(answerTile(page, 2)).toBeEnabled({ timeout: 10000 });
 
