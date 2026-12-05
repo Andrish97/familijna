@@ -652,11 +652,15 @@ async function main() {
   }
   // Wyświetlacz otwarty w tej samej przeglądarce i schowany (inna karta lub
   // okno na wierzchu). Tryb testowy pokazuje go w ramce tej strony — pomijamy.
-  function displayHiddenSameBrowser() {
+  // Schowany Wyświetlacz (karta w tle, zminimalizowane lub zasłonięte okno,
+  // wygaszony ekran) w dowolnej przeglądarce — przeglądarka go dławi albo
+  // zamraża (eksport 5.12: Wyświetlacz w Operze obok Control w Brave, plansze
+  // potwierdzane po 80 s, gra zablokowana 72 s). Wcześniej tylko ta sama
+  // przeglądarka co Control.
+  function displayHidden() {
     const display = lastDeviceDiagnostics?.display;
     return !store.state.settings.testMode && presenceFlags.display === true
-      && display?.visibility === "hidden"
-      && compareBrowserContexts(browserContextId, display?.browserContextId) === "same_profile";
+      && display?.visibility === "hidden";
   }
   function waitingForDisplay() {
     return !/^(devices_|setup_)/.test(store.state.step) && displayCompletion.pending;
@@ -1291,7 +1295,7 @@ async function main() {
   scheduleTimer3Watch();
 
   function renderCtx() {
-    return { urls, presenceFlags, displayAudioUnlocked, connectCodes, shareBadges, testModeChanging, typingPending:typingCommit, displayHiddenSameBrowser: displayHiddenSameBrowser(), busy: testModePanel?.blocked() || controlOffline || presenceReadBlocksGame() || waitingForDisplayAudioUnlock() || queuedGameAction || (soundBusy() && store.state.step !== "setup_finish") || (committing && !typingCommit) || waitingForDisplay() || Date.now() < lockedUntil || blockingDevices(store.state, presenceFlags).length > 0, devicesBlocked: presenceReadBlocksGame() || blockingDevices(store.state, presenceFlags).length > 0, devicesAbsent: absentDevicesNotice() };
+    return { urls, presenceFlags, displayAudioUnlocked, connectCodes, shareBadges, testModeChanging, typingPending:typingCommit, displayHidden: displayHidden(), busy: testModePanel?.blocked() || controlOffline || presenceReadBlocksGame() || waitingForDisplayAudioUnlock() || queuedGameAction || (soundBusy() && store.state.step !== "setup_finish") || (committing && !typingCommit) || waitingForDisplay() || Date.now() < lockedUntil || blockingDevices(store.state, presenceFlags).length > 0, devicesBlocked: presenceReadBlocksGame() || blockingDevices(store.state, presenceFlags).length > 0, devicesAbsent: absentDevicesNotice() };
   }
 
   // Przerysowanie podczas wciśnięcia zastępowało element pod palcem/kursorem:

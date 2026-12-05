@@ -334,6 +334,12 @@ module.exports = [
     db: (db) => {
       db.rpc.control_devices_snapshot = "fn:() => { const dev = (meta) => ({ primary_online: true, waiting_count: 0, visibility: 'visible', focused: true, audio_unlocked: true, meta, last_seen_at: new Date().toISOString() }); return { ok: true, devices: { display: dev({}), host: dev({ net_slow: 'device_network' }), buzzer: dev({}) } }; }";
     } },
+  // Decyzja 2026-12-05: schowany Wyświetlacz w dowolnej przeglądarce
+  // (eksport 5.12: Wyświetlacz w innej przeglądarce, gra zablokowana 72 s).
+  { id: "play-control-display-hidden", category: CAT, title: "Control — Wyświetlacz schowany (zminimalizowane okno w innej przeglądarce): ostrzeżenie", path: CONTROL_URL, sources: CONTROL, gameState: "round", ready: ".c2-hint-warn", devices: DESKTOP, settle: 600,
+    db: (db) => {
+      db.rpc.control_devices_snapshot = "fn:() => { const dev = (extra) => ({ primary_online: true, waiting_count: 0, visibility: 'visible', focused: true, audio_unlocked: true, meta: { browser_context_id: 'otherbrowser01' }, last_seen_at: new Date().toISOString(), ...extra }); return { ok: true, devices: { display: dev({ visibility: 'hidden', focused: false }), host: dev({}), buzzer: dev({}) } }; }";
+    } },
   { id: "play-control-leave-confirm", category: CAT, title: "Control — okno „Gra w toku” przy wyjściu do Moich gier", path: CONTROL_URL, sources: CONTROL, gameState: "round", ready: ".c2-tile", devices: DESKTOP, settle: 600,
     steps: [async (view) => { await view.waitForTimeout(600); await view.locator("#btnBack").click(); }, waitModal(".uni-modal")] },
   { id: "play-control-restart-confirm", category: CAT, title: "Control — okno „Zacznij od nowa” na ekranie końca gry", path: CONTROL_URL, sources: CONTROL, gameState: "finale", ready: ".c2-intro", devices: DESKTOP, settle: 600,

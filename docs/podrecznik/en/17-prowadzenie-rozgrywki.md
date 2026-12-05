@@ -133,8 +133,8 @@ The question and answer layout and the uncovering gestures stay the same.
 ![Cover moved aside — the question and answers with points](zrzut:play-host-duel-open@tablet-landscape)
 
 **A device disconnects.** When a device stops responding, after a few seconds the panel shows
-which one is missing and why: **asleep** (the phone screen is locked or another app is in front —
-unlock it and return to the device page) or **no connection** (check the internet; if needed,
+which one is missing and why: **asleep** (the phone screen is locked, another app is in front, or the
+browser window is minimised or covered — bring the device page back) or **no connection** (check the internet; if needed,
 connect the device again with the buttons in the top bar). The game is paused when the Display is
 missing, and during the face-off also when the Buzzer is missing (if you do not use physical
 buttons). A missing Host, or a missing Buzzer at other moments, does not stop the game — the panel

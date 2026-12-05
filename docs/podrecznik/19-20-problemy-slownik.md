@@ -111,6 +111,11 @@ Każdy punkt: **objaw** → możliwa przyczyna → co zrobić.
   ekranu i nie przełączaj aplikacji. Gdy używasz przycisków fizycznych albo grasz bez tabletu
   prowadzącego — zaznacz odpowiednią opcję w panelu (→ 17.1). Po powrocie do strony urządzenie
   łączy się samo w kilka sekund.
+- **„Wyświetlacz jest schowany” nad podpowiedzią w panelu** → okno Wyświetlacza jest
+  zminimalizowane, zasłonięte innym oknem, w innej karcie albo ekran zgasł — przeglądarka wtedy
+  spowalnia albo zamraża stronę i plansza oraz dźwięk się spóźniają, a po chwili gra czeka na
+  Wyświetlacz → pokaż okno Wyświetlacza (najlepiej na osobnym ekranie, na pełnym ekranie) i nie
+  zamykaj go; połączy się samo.
 - **„Ekran może się wygasić”** na telefonie lub tablecie → przeglądarka nie pozwoliła utrzymać
   włączonego ekranu (iPhone i iPad — do pierwszego dotknięcia strony) → naciśnij [Nie wygaszaj
   ekranu]; komunikat wraca po powrocie z innej aplikacji. Na przycisku do pojedynku nie pojawia się w trakcie pojedynku.

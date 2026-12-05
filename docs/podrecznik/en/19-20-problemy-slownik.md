@@ -112,6 +112,11 @@ Each item: **symptom** → possible cause → what to do.
   time and do not switch apps. If you use physical buttons or play without a host
   tablet, tick the matching option in the panel (→ 17.1). When you return to the page, the device
   reconnects on its own within a few seconds.
+- **"The Display is hidden" above the hint in the panel** → the Display window is minimised, covered
+  by another window, in another tab, or the screen went dark — the browser then slows down or freezes
+  the page, the board and sound lag, and after a while the game waits for the Display → bring the
+  Display window back (ideally full screen on a separate screen) and do not close it; it reconnects
+  on its own.
 - **"The screen may turn off"** on a phone or tablet → the browser did not allow keeping the screen
   on (iPhone and iPad — until the page is first tapped) → press [Keep screen on]; the message returns after you come back from another
   app. On the duel buzzer it never appears during a duel. If the screen still turns

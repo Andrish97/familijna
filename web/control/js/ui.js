@@ -2017,8 +2017,8 @@ export function createUI({ root, emit }) {
     // Wyświetlacz w tle tej samej przeglądarki: przeglądarka spowalnia ukryte
     // karty, więc plansza i dźwięk się spóźniają (eksport 24.10, 111 przełączeń
     // okien w jednej grze). Ostrzeżenie nad treścią podpowiedzi.
-    if (hint && ctx.displayHiddenSameBrowser && !/^(devices_|setup_)/.test(s)) {
-      hint.insertBefore(h("div", { class: "c2-hint-warn", role: "status", text: t("control.hints.displayHiddenSameBrowser") }), hint.firstChild);
+    if (hint && ctx.displayHidden && !/^(devices_|setup_)/.test(s)) {
+      hint.insertBefore(h("div", { class: "c2-hint-warn", role: "status", text: t("control.hints.displayHidden") }), hint.firstChild);
     }
     // Brakujące urządzenie, które nie wstrzymuje gry (uśpiony Prowadzący,
     // Przycisk poza pojedynkiem — decyzja 2026-10-29): ostrzeżenie zamiast okna.

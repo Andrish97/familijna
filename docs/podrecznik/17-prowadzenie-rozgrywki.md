@@ -132,8 +132,8 @@ Układ pytania i odpowiedzi oraz sposób odsłaniania pozostają takie same.
 ![Zasłona odsunięta — pytanie i odpowiedzi z punktami](zrzut:play-host-duel-open@tablet-landscape)
 
 **Rozłączenie urządzenia.** Gdy urządzenie przestanie odpowiadać, po kilku sekundach panel
-pokaże, którego brakuje i dlaczego: **uśpione** (zablokowany ekran telefonu albo inna aplikacja
-na wierzchu — odblokuj je i wróć do strony urządzenia) albo **bez połączenia** (sprawdź internet;
+pokaże, którego brakuje i dlaczego: **uśpione** (zablokowany ekran telefonu, inna aplikacja
+na wierzchu albo zminimalizowane lub zasłonięte okno przeglądarki — pokaż stronę urządzenia ponownie) albo **bez połączenia** (sprawdź internet;
 w razie potrzeby podłącz urządzenie ponownie przyciskami na górnym pasku). Grę wstrzymuje brak
 Wyświetlacza, a w pojedynku także brak Przycisku (gdy nie używasz przycisków fizycznych). Brak
 Prowadzącego albo Przycisku w pozostałych momentach nie zatrzymuje gry — panel pokazuje wtedy
