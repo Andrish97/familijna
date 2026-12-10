@@ -36,7 +36,7 @@ test("Auto idzie za systemem, także po zmianie ustawień systemu", () => {
   assert.equal(boot().root.dataset.theme, "dark");
   const light = boot({ systemLight: true });
   assert.equal(light.root.dataset.theme, "light");
-  assert.equal(light.meta.content, "#f2f3f6", "pasek przeglądarki w kolorze tła");
+  assert.equal(light.meta.content, "#f3f0e8", "pasek przeglądarki w kolorze tła");
   light.media.matches = false;
   light.mediaListeners.forEach((fn) => fn());
   assert.equal(light.root.dataset.theme, "dark");
@@ -112,5 +112,5 @@ test("strona bez meta theme-color dostaje ją z kolorem motywu (pasek systemu An
   });
   vm.runInContext(BOOT, context);
   assert.equal(added.length, 1);
-  assert.deepEqual(added[0].attrs, { name: "theme-color", content: "#f2f3f6" });
+  assert.deepEqual(added[0].attrs, { name: "theme-color", content: "#f3f0e8" });
 });

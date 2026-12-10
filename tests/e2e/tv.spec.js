@@ -90,7 +90,7 @@ test("TV: wygląd idzie za ustawieniem telewizora, pilot zmienia go przyciskiem 
   const html = page.locator("html");
   await expect(page.locator("#tvCode")).toBeFocused();
   await expect(html).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(242, 243, 246)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(243, 240, 232)");
   await page.keyboard.press("ArrowUp");
   await expect(page.locator(".lang-btn")).toBeFocused();
   await page.keyboard.press("ArrowLeft");

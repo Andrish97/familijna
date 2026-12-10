@@ -19,7 +19,7 @@ test("Auto idzie za systemem; wybór z przycisku motywu zostaje po przeładowani
   const html = page.locator("html");
   await expect(html).not.toHaveClass(/page-loading/);
   await expect(html).toHaveAttribute("data-theme", "light");
-  expect(await bg(page)).toBe("rgb(242, 243, 246)");
+  expect(await bg(page)).toBe("rgb(243, 240, 232)");
 
   await page.locator(".theme-btn").click();
   const menu = page.locator(".theme-menu");
@@ -40,7 +40,7 @@ test("Auto idzie za systemem; wybór z przycisku motywu zostaje po przeładowani
 test("404 (flat.css) jest jasny, wąż (ekran gry) zostaje ciemny", async ({ page }) => {
   await page.goto(`${ORIGIN}/nie-ma-takiej-strony-${Date.now()}`, { waitUntil: "domcontentloaded" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  expect(await bg(page)).toBe("rgb(242, 243, 246)");
+  expect(await bg(page)).toBe("rgb(243, 240, 232)");
 
   // Bez ?qr= z kodu QR Worker podaje 404 (jasną) zamiast węża.
   await page.goto(`${ORIGIN}/snake/?qr=00000000-0000-4000-8000-000000000103&lang=pl`, { waitUntil: "domcontentloaded" });

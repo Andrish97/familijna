@@ -99,7 +99,7 @@
   // Ustawiany przed pierwszą klatką. Ekrany gry (<html data-theme-lock>) są ciemne.
   const THEME_KEY = "uiTheme";
   const THEME_CHOICES = ["auto", "light", "dark"];
-  const THEME_BG = { light: "#f2f3f6", dark: "#050914" };
+  const THEME_BG = { light: "#f3f0e8", dark: "#050914" };
   function setupTheme(root) {
     const locked = !!root.hasAttribute?.("data-theme-lock");
     const media = window.matchMedia?.("(prefers-color-scheme: light)");
