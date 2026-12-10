@@ -202,12 +202,12 @@
   --g-35: rgb(var(--rgb-gold) / .40);
   --g-60: rgb(var(--rgb-gold) / .75);
 
-  --bg: #f3f0e8;
+  --bg: #f2f3f6;
   --bg-auth: linear-gradient(var(--bg), transparent 140px), radial-gradient(circle at 20% 10%, var(--g-10), transparent 55%), radial-gradient(circle at 80% 90%, rgb(var(--rgb-blue) / .10), transparent 55%), var(--bg);
   --surface-1: #ffffff;
   --surface-modal: #ffffff;
-  --surface-2: #e9e5db;
-  --surface-inset: #f6f4ee;
+  --surface-2: #e6e8ed;
+  --surface-inset: #f6f7f9;
   --surface-toast: rgb(var(--rgb-toast) / .98);
 
   --text: #161b28;
@@ -220,7 +220,7 @@
   --warn-text: #8a5400;
 
   --disabled-text: #a3a7b1;
-  --disabled-line: #dcd8cf;
+  --disabled-line: #d9dce3;
   --disabled-danger-text: #c9a0a0;
   --disabled-danger-line: #ecd4d4;
   --disabled-green-text: #9bbfa6;
