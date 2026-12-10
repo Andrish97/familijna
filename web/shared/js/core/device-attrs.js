@@ -185,9 +185,53 @@ function applyVisualViewport() {
   root.style.setProperty("--vv-h", `${Math.max(0, Math.round(vv?.height || window.innerHeight) - vkCover)}px`);
 }
 
+// Safari (bez VirtualKeyboard API) po dotknięciu pola zasłanianego przez
+// klawiaturę przesuwa cały widok w górę, a okno .keyboard-shrink wraca na
+// miejsce dopiero po zdarzeniu z końca animacji — okno „wystrzeliwuje” i wraca.
+// Przy dotknięciu pola (przed focusem i klawiaturą) okno od razu kończy się
+// nad przewidywaną klawiaturą (wysokość z poprzedniego otwarcia albo szacunek),
+// więc przeglądarka nie ma czego przesuwać.
+const KEYBOARD_GUESS = { portrait: 0.42, landscape: 0.55 };
+const EXPECT_MS = 1200;
+const lastKeyboard = {};
+let expectedHeight = 0;
+let expectedUntil = 0;
+
+function expectedKeyboard() {
+  const orientation = window.innerWidth > window.innerHeight ? "landscape" : "portrait";
+  return lastKeyboard[orientation] || Math.round(window.innerHeight * KEYBOARD_GUESS[orientation]);
+}
+
+/** applyVisualViewport, ale okno skrócone z wyprzedzeniem (beforeKeyboard) nie
+ *  wraca do pełnej wysokości, zanim klawiatura wyjedzie — inaczej pole znów
+ *  byłoby pod nią. */
+function syncViewport() {
+  if (expectedUntil > Date.now() && Math.round(window.visualViewport?.height || window.innerHeight) > expectedHeight) return;
+  expectedUntil = 0;
+  applyVisualViewport();
+}
+
+function beforeKeyboard(event) {
+  if (vk || keyboardH > 0 || document.documentElement.dataset.input !== "touch") return;
+  const field = event.target?.closest?.("textarea, input, [contenteditable]");
+  if (!field || field === document.activeElement || !field.closest(".keyboard-shrink")) return;
+  if (field.matches("input") && /^(button|checkbox|radio|range|color|file|submit|reset|image|hidden)$/i.test(field.type)) return;
+  const vv = window.visualViewport;
+  expectedHeight = Math.max(0, Math.round(vv?.height || window.innerHeight) - expectedKeyboard());
+  expectedUntil = Date.now() + EXPECT_MS;
+  const root = document.documentElement;
+  root.style.setProperty("--vv-top", `${Math.round(vv?.offsetTop || 0)}px`);
+  root.style.setProperty("--vv-h", `${expectedHeight}px`);
+  // Dotknięcie bez otwarcia klawiatury (przewinięcie, anulowanie): pełna wysokość.
+  setTimeout(() => {
+    if (keyboardH > 0 || expectedUntil === 0) return;
+    syncViewport();
+  }, EXPECT_MS);
+}
+
 let keyboardH = 0;
 function applyKeyboard() {
-  applyVisualViewport();
+  syncViewport();
   const root = document.documentElement;
   const covered = keyboardHeight(); // zawsze: zapamiętuje pełną wysokość okna
   // keyboardLikely (z page-boot.js) trzyma stan po micro-blurze (np. kliknięcie Wyślij)
@@ -195,6 +239,12 @@ function applyKeyboard() {
   const kb = root.dataset.input === "touch" && isFocused ? covered : 0;
   if (kb === keyboardH) return;
   keyboardH = kb;
+  if (kb > 0) {
+    lastKeyboard[window.innerWidth > window.innerHeight ? "landscape" : "portrait"] = kb;
+    // Klawiatura jest: koniec przewidywania, okno według prawdziwej wysokości.
+    expectedUntil = 0;
+    applyVisualViewport();
+  }
   root.toggleAttribute("data-keyboard", kb > 0);
   root.style.setProperty("--keyboard-h", `${kb}px`);
   if (kb > 0) scheduleReveal();
@@ -229,7 +279,8 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
     vk.addEventListener?.("geometrychange", applyKeyboard);
   }
   window.visualViewport?.addEventListener("resize", applyKeyboard, { passive: true });
-  window.visualViewport?.addEventListener("scroll", applyVisualViewport, { passive: true });
+  window.visualViewport?.addEventListener("scroll", syncViewport, { passive: true });
   document.addEventListener("focusin", onFocusIn);
+  document.addEventListener("touchstart", beforeKeyboard, { passive: true, capture: true });
   document.addEventListener("focusout", () => requestAnimationFrame(applyKeyboard));
 }
