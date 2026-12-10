@@ -78,6 +78,8 @@ async function startServer() {
 function stopServer() { server.close(); }
 
 async function launch() {
+  // SCREENS_BROWSER=webkit -- silnik Safari (iPhone); domyślnie Chromium.
+  if (process.env.SCREENS_BROWSER === "webkit") return loadPlaywright().webkit.launch();
   const { chromium } = loadPlaywright();
   return chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 }

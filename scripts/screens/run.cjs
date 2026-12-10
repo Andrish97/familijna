@@ -4,6 +4,7 @@
 //   node scripts/screens/run.cjs --changed          # sceny stron zmienionych względem origin/main (+ nie zacommitowane)
 //   node scripts/screens/run.cjs --scenes=games,logos
 //   node scripts/screens/run.cjs --all --lang=all
+//   SCREENS_BROWSER=webkit -- silnik Safari (iPhone); WebKit z „npx playwright@<wersja> install webkit” (+ install-deps)
 //   --scenes=a,b@phone  -- „scena@urządzenie”: tylko to urządzenie (lista z publish-manual.cjs --list)
 //   opcje: --devices=desktop,phone,tablet,phone-landscape,tablet-landscape,tablet-landscape-short,desktop-short,desktop-1400,tablet-short-1400  --lang=pl,en,uk|all  --base=<ref>  --out=<katalog>  --list  --dry (tylko wypisz sceny)  --force-devices (urządzenia z --devices także dla scen z własną listą)  --verbose (konsola strony)  --homepage (tylko kadry strony głównej)  --theme=light (jasny motyw; domyślnie ciemny)
 //
