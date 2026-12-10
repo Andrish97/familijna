@@ -188,8 +188,19 @@
   // (clientHeight = blok początkowy). Zainstalowana aplikacja na Androidzie
   // liczyła 100dvh z całego ekranu (z paskiem stanu i gestów) — dół strony
   // i stopka wypadały pod ekran (zgłoszenie 2026-12-04, edytor gry).
+  // Aplikacja z ekranu początkowego iOS (navigator.standalone) z paskiem stanu
+  // black-translucent: strona zajmuje cały ekran, ale WebKit podaje wysokość
+  // bez paska stanu — pod stopką zostawał pusty pas tej wysokości (zgłoszenie
+  // 2026-12-10). Tam wysokość = ekran (screen w iOS się nie obraca). Meta
+  // stoi w <head> przed tym skryptem.
+  const iosFullScreen = navigator.standalone === true
+    && document.querySelector?.('meta[name="apple-mobile-web-app-status-bar-style"]')?.content === "black-translucent";
   const setAppHeight = () => {
-    const h = root.clientHeight;
+    let h = root.clientHeight;
+    if (iosFullScreen && window.screen) {
+      const landscape = window.innerWidth > window.innerHeight;
+      h = Math.max(h, landscape ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height));
+    }
     if (h > 0) root.style.setProperty("--app-h", `${h}px`);
   };
   setAppHeight();
