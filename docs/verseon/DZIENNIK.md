@@ -1,0 +1,15 @@
+# Dziennik wyników
+
+[Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
+
+## 2026-12-15 · VO-001 · archiwum
+
+Dwa archiwa Git zapisano w prywatnym repozytorium. Sprawdzono zgodność zdalnych identyfikatorów 73 plików z lokalnymi, sumy SHA-256 oraz odtworzenie obu historii z lokalnych pakietów. Zakres kontroli obejmuje Git. Nie potwierdzono uruchomienia całej usługi na czystej instalacji. Dowód i instrukcja znajdują się w prywatnej karcie VO-001.
+
+## 2026-12-15 · VO-002 · odbiór poczty
+
+Przejrzano obsługę poczty przychodzącej i rozdzielono ją od wysyłek z formularza, uwierzytelniania i kolejki. Przygotowano procedurę zamknięcia. Brak potwierdzenia zmian u dostawcy. Nie traktować gotowego polecenia jako dowodu wdrożenia.
+
+## 2026-12-15 · VO-003–006 · ustalenia startowe
+
+Utworzono [rejestr decyzji](decyzje/README.md) oraz [kryteria etapu 0](etapy/00-przejscie.md) na podstawie specyfikacji 1.6 i rozstrzygnięć właściciela. Wyróżniono zadanie profilu wsparcia po zmianach nazw. Nie wybrano technologii desktopowej.

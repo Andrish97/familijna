@@ -1,0 +1,12 @@
+# Rejestr decyzji VerseOn
+
+ADR to krótki zapis jednej decyzji, jej uzasadnienia i skutków. Status dotyczy decyzji. Realizację sprawdzaj w [dzienniku](../DZIENNIK.md) i [stanie prac](../STAN.md).
+
+| ID i temat | Status | Data zapisu | Odpowiedzialny | Zadanie |
+|---|---|---|---|---|
+| [ADR-001 · Tożsamość](001-tozsamosc.md) | Przyjęta | 2026-12-15 | Właściciel | VO-003, VO-005 |
+| [ADR-002 · Archiwum](002-archiwum.md) | Przyjęta | 2026-12-15 | Właściciel | VO-001, VO-002 |
+| [ADR-003 · Środowiska](003-srodowiska.md) | Przyjęta | 2026-12-15 | Właściciel | VO-004 |
+| [ADR-004 · Poczta](004-poczta.md) | Przyjęta | 2026-12-15 | Właściciel | VO-004 |
+
+Nowy wpis zaczyna się od [szablonu](../szablony/decyzja.md). Jak zastąpić decyzję i zachować historię opisuje [proces](../PROCES.md).

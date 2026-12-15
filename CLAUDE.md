@@ -4,6 +4,16 @@ Rozmawiamy po polsku. Kod: vanilla JS (moduły ES; źródła bez `?v=` — wersj
 z treści plików dokłada build przy wdrożeniu), Supabase, Cloudflare Worker.
 Strony w `web/`.
 
+## VerseOn
+
+Przy pracy nad VerseOn zacznij od [indeksu](docs/verseon/README.md)
+i [przekazania](docs/verseon/STAN.md). Na życzenie właściciela plany
+i decyzje produktowe VerseOn prowadzimy w tym folderze. To wyjątek od
+poniższych zasad dokumentacji Familijnej. Dane operacyjne, pełną
+specyfikację i dowody z produkcji trzymaj w prywatnym repo serwerowym.
+Przed zakończeniem zadania wykonaj kontrolę z indeksu i zaktualizuj stan.
+Zgody wdrożeniowe dawnej aplikacji nie obejmują produkcji VerseOn.
+
 ## Zanim zaczniesz
 
 - **Dokumentacja wdrożeń — prywatne repo `Andrish97/familijna-server`,
