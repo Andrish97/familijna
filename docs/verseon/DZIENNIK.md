@@ -4,7 +4,7 @@
 
 ## 2026-12-16 · VO-019 · wdrażanie aplikacji web
 
-test.verseon.app pokazuje teraz aplikację z `apps/web`, wdrażaną z main przez prywatny workflow. Sprawdzono wdrożenie, powrót do poprzedniej wersji i ponowne wdrożenie. Produkcja przyjmie tylko commit działający na stagingu i czeka na zgodę właściciela. Opis: [silniki pracy](silniki.md).
+test.verseon.app pokazuje teraz aplikację z `apps/web`, wdrażaną z main przez prywatny workflow. Sprawdzono wdrożenie, powrót do poprzedniej wersji i ponowne wdrożenie. Za zgodą właściciela verseon.app i www dostały ten sam commit co staging, a produkcja dostała pierwszą migrację (przed nią zrobiła się kopia). Opis: [silniki pracy](silniki.md).
 
 ## 2026-12-16 · VO-018 · migracje bazy
 

@@ -25,8 +25,6 @@ CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestr
 
 **Po stronie właściciela:**
 
-- zgoda na pierwsze wdrożenie verseon.app (dziś bez strony);
-- zgoda na pierwszą migrację produkcji (`0001_baseline`, sam komentarz schematu);
 - klucze podpisu aktualizacji dla obu kanałów;
 - środowisko `production-release` z wymaganym zatwierdzeniem.
 
