@@ -9,3 +9,4 @@ export * from './device';
 export * from './position';
 export {consoleWarning} from './console-warning';
 export {Brand} from './brand';
+export {ThemeProvider, ThemeSwitcher, useTheme, resolveTheme, storedThemePref, THEME_STORAGE_KEY, THEME_PREFS, type ThemePref, type Theme} from './theme';

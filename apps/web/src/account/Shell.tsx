@@ -1,0 +1,35 @@
+/* global document */
+// Powłoka stron kont (logowanie, potwierdzenie, reset, ustawienia): tło .auth-body, przyciski w rogach, karta.
+import {useEffect, type ReactNode} from 'react';
+import {LangSwitcher, ThemeSwitcher, useI18n} from '@verseon/shared-ui';
+import type {MessageKey} from '@verseon/i18n';
+
+export function AuthShell({children, wide = false, testId}: {children: ReactNode; wide?: boolean; testId?: string}) {
+  const {t} = useI18n();
+  useEffect(() => {
+    document.body.classList.add('auth-body');
+    return () => document.body.classList.remove('auth-body');
+  }, []);
+  return (
+    <>
+      <div className="auth-corner auth-corner--left"><a className="btn sm" href="/">{t('auth.backHome')}</a></div>
+      <div className="auth-corner auth-corner--right"><ThemeSwitcher className="lang-pick" /><LangSwitcher className="lang-pick" /></div>
+      <main className={'auth-shell' + (wide ? ' auth-shell--wide' : '')} data-testid={testId}>{children}</main>
+      <footer className="footer auth-footer"><span>© 2026 VerseOn</span></footer>
+    </>
+  );
+}
+
+const KNOWN = ['invalid_credentials', 'email_not_confirmed', 'rate_limited', 'captcha_required', 'captcha_failed', 'captcha_unavailable',
+  'user_already_exists', 'username_taken', 'username_invalid', 'weak_password', 'signup_disabled', 'unknown_user', 'invalid_email',
+  'network', 'invalid_session', 'rate_limited_email', 'invalid_body'];
+/** Komunikat dla kodu błędu z API; nieznany kod daje komunikat ogólny. */
+export function errorKey(code: string | undefined): MessageKey {
+  return (KNOWN.includes(code || '') ? `auth.err.${code}` : 'auth.err.generic') as MessageKey;
+}
+
+export function Status({kind, children, testId}: {kind: 'ok' | 'warn' | 'error' | 'info'; children: ReactNode; testId?: string}) {
+  if (!children) return null;
+  const cls = kind === 'ok' ? 'callout callout--ok' : kind === 'info' ? 'callout' : 'callout callout--warn';
+  return <p className={cls} role={kind === 'error' ? 'alert' : 'status'} data-testid={testId}>{children}</p>;
+}

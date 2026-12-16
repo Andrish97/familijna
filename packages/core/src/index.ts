@@ -11,7 +11,13 @@ export interface ChannelConfig {
   /** Adres API środowiska. Testy nigdy nie wskazują produkcji. */
   apiUrl: string;
   siteUrl: string;
+  /** Klucz witryny Cloudflare Turnstile (jawny). Jeden widżet dla verseon.app i test.verseon.app. */
+  turnstileSiteKey: string;
 }
+
+/** Testowy klucz Cloudflare (zawsze przechodzi, token testowy). Do czasu założenia widżetu. */
+export const TURNSTILE_TEST_SITEKEY = '1x00000000000000000000AA';
+const TURNSTILE_SITEKEY = TURNSTILE_TEST_SITEKEY;
 
 const CONFIG: Record<Channel, ChannelConfig> = {
   production: {
@@ -20,6 +26,7 @@ const CONFIG: Record<Channel, ChannelConfig> = {
     productName: 'VerseOn',
     apiUrl: 'https://api.verseon.app',
     siteUrl: 'https://verseon.app',
+    turnstileSiteKey: TURNSTILE_SITEKEY,
   },
   staging: {
     channel: 'staging',
@@ -27,6 +34,7 @@ const CONFIG: Record<Channel, ChannelConfig> = {
     productName: 'VerseOn Test',
     apiUrl: 'https://api-test.verseon.app',
     siteUrl: 'https://test.verseon.app',
+    turnstileSiteKey: TURNSTILE_SITEKEY,
   },
 };
 

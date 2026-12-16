@@ -1,6 +1,9 @@
 import {useEffect, useState} from 'react';
 import type {AppInfo, DisplayInfo} from '@verseon/core';
-import {Brand, DialogProvider, I18nProvider, LangSwitcher, ToastProvider, TooltipLayer, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
+import {Brand, DialogProvider, I18nProvider, LangSwitcher, ThemeProvider, ThemeSwitcher, ToastProvider, TooltipLayer, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
+import {AccountPage} from './account/AccountPage';
+import {ConfirmPage, ResetPage} from './account/LinkPages';
+import {LoginPage} from './account/LoginPage';
 import {desktop} from './env';
 import {Gallery} from './Gallery';
 
@@ -17,14 +20,26 @@ const useRoute = () => {
 export function App() {
   return (
     <I18nProvider>
-      <DialogProvider>
-        <ToastProvider>
-          <Shell />
-          <TooltipLayer />
-        </ToastProvider>
-      </DialogProvider>
+      <ThemeProvider>
+        <DialogProvider>
+          <ToastProvider>
+            <Page />
+            <TooltipLayer />
+          </ToastProvider>
+        </DialogProvider>
+      </ThemeProvider>
     </I18nProvider>
   );
+}
+
+/** Strony kont mają własne adresy (linki z maili): /login/, /login/confirm/, /login/reset/, /account/. */
+function Page() {
+  const path = window.location.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+  if (path === '/login/') return <LoginPage />;
+  if (path === '/login/confirm/') return <ConfirmPage />;
+  if (path === '/login/reset/') return <ResetPage />;
+  if (path === '/account/') return <AccountPage />;
+  return <Shell />;
 }
 
 function Shell() {
@@ -62,6 +77,8 @@ function Shell() {
         <span className="badge" data-testid="channel">{channel}</span>
         <span className="topbar-spacer" />
         <a className="btn sm" href={route === '#/ui' ? '#/' : '#/ui'} data-testid="gallery-link">{t(route === '#/ui' ? 'gallery.back' : 'gallery.open')}</a>
+        <a className="btn sm" href="/account/" data-testid="account-link">{t('account.title')}</a>
+        <ThemeSwitcher className="lang-pick" />
         <LangSwitcher className="lang-pick" />
       </header>
       {route === '#/ui' ? <Gallery /> : <main className="wrap app-main">

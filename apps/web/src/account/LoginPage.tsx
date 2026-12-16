@@ -1,0 +1,109 @@
+/* global window */
+// Logowanie (nazwa albo adres), rejestracja i przypomnienie hasła. CAPTCHA przy każdej akcji.
+import {useEffect, useRef, useState, type FormEvent} from 'react';
+import {Button, Field, useI18n} from '@verseon/shared-ui';
+import * as api from './api';
+import {Captcha, type CaptchaHandle} from './Captcha';
+import {AuthShell, errorKey, Status} from './Shell';
+
+type Mode = 'login' | 'signup' | 'reset';
+const next = () => {
+  const n = new URL(window.location.href).searchParams.get('next') || '';
+  return n.startsWith('/') && !n.startsWith('//') ? n : '/account/';
+};
+
+export function LoginPage() {
+  const {t, lang} = useI18n();
+  const [mode, setMode] = useState<Mode>(() => (new URL(window.location.href).searchParams.get('mode') as Mode) || 'login');
+  const [login, setLogin] = useState('');
+  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [password2, setPassword2] = useState('');
+  const [token, setToken] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const captcha = useRef<CaptchaHandle>(null);
+
+  useEffect(() => { void api.session().then(s => { if (s) window.location.replace(next()); }); }, []);
+  const switchTo = (m: Mode) => { setMode(m); setError(''); setInfo(''); };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(''); setInfo('');
+    if (mode === 'signup' && password !== password2) { setError(t('auth.err.password_mismatch')); return; }
+    if (!token) { setError(t('auth.err.captcha_required')); return; }
+    setBusy(true);
+    try {
+      if (mode === 'login') {
+        const r = await api.login(login.trim(), password, token);
+        if (r.ok) { window.location.replace(next()); return; }
+        setError(t(errorKey(r.data.error)));
+      } else if (mode === 'signup') {
+        const r = await api.signup({email: email.trim(), password, username: username.trim(), lang}, token);
+        if (r.ok && r.data.confirmed) { window.location.replace(next()); return; }
+        if (r.ok) { setInfo(t('auth.signup.sent', {email: email.trim()})); setPassword(''); setPassword2(''); }
+        else setError(t(errorKey(r.data.error)));
+      } else {
+        const r = await api.resetPassword(login.trim(), lang, token);
+        if (r.ok && r.data.sent) setInfo(t('auth.reset.sent'));
+        else if (r.ok) setInfo(t('auth.reset.cooldown'));
+        else setError(t(errorKey(r.data.error)));
+      }
+    } finally {
+      setBusy(false);
+      captcha.current?.reset();
+    }
+  };
+
+  return (
+    <AuthShell testId="login-page">
+      <form className="card card--entry auth-card" onSubmit={submit} noValidate data-mode={mode}>
+        <div className="brand">VerseOn</div>
+        <h1 className="auth-title">{t(`auth.${mode}.title`)}</h1>
+        <p className="auth-intro">{t(`auth.${mode}.intro`)}</p>
+        <div className="form">
+          {mode !== 'signup' && (
+            <Field label={t(mode === 'login' ? 'auth.field.login' : 'auth.field.loginOrEmail')}>
+              {({id}) => <input id={id} className="inp" value={login} onChange={e => setLogin(e.target.value)} autoComplete="username" required data-testid="login-name" />}
+            </Field>
+          )}
+          {mode === 'signup' && (
+            <>
+              <Field label={t('auth.field.email')}>
+                {({id}) => <input id={id} className="inp" type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required data-testid="signup-email" />}
+              </Field>
+              <Field label={t('auth.field.username')} hint={t('auth.field.usernameHint')}>
+                {({id, describedBy}) => <input id={id} className="inp" value={username} onChange={e => setUsername(e.target.value)} autoComplete="username"
+                  aria-describedby={describedBy} pattern="[a-zA-Z0-9_.\-]{3,20}" required data-testid="signup-username" />}
+              </Field>
+            </>
+          )}
+          {mode !== 'reset' && (
+            <Field label={t('auth.field.password')} hint={mode === 'signup' ? t('auth.field.passwordHint') : undefined}>
+              {({id, describedBy}) => <input id={id} className="inp" type="password" value={password} onChange={e => setPassword(e.target.value)}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-describedby={describedBy} required data-testid="password" />}
+            </Field>
+          )}
+          {mode === 'signup' && (
+            <Field label={t('auth.field.password2')}>
+              {({id}) => <input id={id} className="inp" type="password" value={password2} onChange={e => setPassword2(e.target.value)} autoComplete="new-password" required data-testid="password2" />}
+            </Field>
+          )}
+          <Captcha ref={captcha} action={mode} onToken={setToken} testId="captcha" />
+          <Status kind="error" testId="auth-error">{error}</Status>
+          <Status kind="ok" testId="auth-info">{info}</Status>
+          <div className="auth-actions">
+            <Button type="submit" kind="gold" icon={mode === 'reset' ? 'envelope' : 'arrow-right'} busy={busy} data-testid="submit">
+              {t(`auth.${mode}.submit`)}
+            </Button>
+            {mode === 'login' ? <Button icon="plus" onClick={() => switchTo('signup')} data-testid="to-signup">{t('auth.toSignup')}</Button>
+              : <Button icon="arrow-left" onClick={() => switchTo('login')} data-testid="to-login">{t('auth.toLogin')}</Button>}
+          </div>
+          {mode === 'login' && <button type="button" className="btn-plain auth-link" onClick={() => switchTo('reset')} data-testid="to-reset">{t('auth.toReset')}</button>}
+        </div>
+      </form>
+    </AuthShell>
+  );
+}

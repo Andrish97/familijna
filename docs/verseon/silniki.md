@@ -66,6 +66,8 @@ Funkcje panelu i serwera wykonuje tylko `service_role`. Przeglądarka dostaje ja
 
 Migracja `0003_kontakt_przez_funkcje.sql` przenosi formularz kontaktu do funkcji serwera: przeglądarka nie wywołuje już `save_form_message`.
 
+**Strony kont i motyw.** `apps/web/src/account`: logowanie nazwą albo adresem, rejestracja, przypomnienie hasła, strony linków z maili i zalążek ustawień konta (nazwa, język, adres z anulowaniem zmiany, hasło po podaniu obecnego, wylogowanie, usunięcie po podaniu hasła). Na stagingu przeglądarka wysyła ciasteczko Access do api-test (CORS z poświadczeniami tylko dla test.verseon.app). Motyw: `ThemeProvider` i `ThemeSwitcher` z `shared-ui` (automatyczny, ciemny, jasny), klucz `verseon.theme`, pierwszą klatkę ustawia `public/theme-boot.js`. Widżet CAPTCHA dostaje język i motyw interfejsu. Test: `tests/e2e/account.spec.ts` z atrapą API i Turnstile.
+
 **CAPTCHA.** Logowanie hasłem, rejestracja, reset, ponowne wysłanie potwierdzenia i formularz kontaktu wymagają tokenu Cloudflare Turnstile (`captcha_token`). Funkcja sprawdza go po stronie serwera razem z nazwą hosta strony. Bezpośrednie logowanie hasłem, rejestracja i reset w GoTrue są zamknięte na bramce, a z GoTrue zostają odświeżenie sesji, weryfikacja linku, wylogowanie i konto zalogowanego. Na stagingu automaty podają testowy token Cloudflare `XXXX.DUMMY.TOKEN.XXXX`.
 
 Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkcja wysyłki dostaje je przy wdrożeniu. Linki w mailach prowadzą na strony `/login/confirm/` i `/login/reset/` z `token_hash` i `lang`. Strona sama weryfikuje token przez `verifyOtp`. Funkcje serwera i ich próba są w prywatnym repozytorium.
@@ -88,7 +90,7 @@ Aplikację web wdraża prywatny workflow „VerseOn · aplikacja web” z wybran
 2. **produkcja**: verseon.app, tylko ten sam commit, który działa na stagingu, i tylko po zgodzie właściciela;
 3. **powrót**: poprzednia wersja jednym uruchomieniem.
 
-Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Aplikacja nie powinna zakładać innej ścieżki bazowej niż `./`.
+Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Paczka używa ścieżek od korzenia (`base: '/'`): strony kont mają własne adresy (`/login/`, `/login/confirm/`, `/login/reset/`, `/account/`), które Worker obsługuje awaryjnie przez `index.html`, a Electron serwuje paczkę pod `app://verseon/`. CSP dopuszcza Turnstile (`challenges.cloudflare.com`) i API obu środowisk.
 
 ## Testy na stagingu
 

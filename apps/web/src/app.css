@@ -20,3 +20,32 @@
   .gallery .tab-label { padding: 0 6px; }
   .gallery .tab-label > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 }
+@layer page {
+  /* Strony kont: karta na środku, przyciski w rogach, sekcje ustawień jedna pod drugą. */
+  .auth-corner { position: fixed; top: calc(10px + env(safe-area-inset-top)); display: flex; gap: 8px; z-index: var(--z-float, 20); }
+  .auth-corner--left { left: calc(10px + env(safe-area-inset-left)); }
+  .auth-corner--right { right: calc(10px + env(safe-area-inset-right)); }
+  .auth-shell { padding-top: 64px; }
+  .auth-shell--wide { width: min(720px, 94vw); display: grid; gap: var(--gap, 12px); }
+  .auth-card { display: grid; gap: 10px; width: 100%; }
+  .auth-title { margin: 0; font-size: 18px; }
+  .auth-intro { margin: 0 0 4px; color: var(--text-dim, inherit); font-size: 14px; }
+  .auth-shell .form > .field { margin: 0; }
+  .auth-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .auth-actions > .btn { width: 100%; justify-content: center; }
+  .auth-link { justify-self: start; }
+  .auth-shell .callout { margin: 0; }
+  .auth-footer { justify-content: center; padding: 12px; font-size: 12px; opacity: .7; }
+  .account-head { display: grid; gap: 4px; padding: 0 4px; }
+  .account-head .hint { margin: 0; }
+  .account-section { display: grid; gap: 10px; }
+  .account-section-title { margin: 0; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .account-section--danger { border-color: rgb(var(--rgb-red) / .45); }
+  .account-section--danger .account-section-title { color: var(--danger); }
+  .account-row { grid-template-columns: 1fr auto; align-items: end; }
+  .account-row > .btn { margin-bottom: 2px; }
+  .account-value { margin: 0; }
+  .account-pending { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0; }
+  .account-section .hint { margin: 0; }
+  @media (max-width: 560px) { .account-row { grid-template-columns: 1fr; } .auth-corner .lang-pick { max-width: 44vw; } }
+}
