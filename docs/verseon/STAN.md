@@ -14,12 +14,13 @@
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
 
+CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestracją bez maila (VO-015) są zielone.
+
 **Następny krok:**
 
-1. Potwierdzić zielone CI na trzech systemach.
-2. Uruchomić prywatne instalatory testowe i próbę stagingu z rejestracją bez maila (VO-015).
-3. Sprawdzić nocną kopię.
-4. Zrobić VO-008, gdy będzie klucz odszyfrowania.
+1. Sprawdzić nocną kopię i utrzymanie.
+2. Zrobić VO-008, gdy będzie klucz odszyfrowania.
+3. Zacząć etap A: pomiary okien wyjść A5 i inwentaryzację edytora A3.
 
 **Po stronie właściciela:**
 

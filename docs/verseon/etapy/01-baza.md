@@ -34,7 +34,7 @@ Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), b
 | VO-008 | Czeka na sekret z kluczem odszyfrowania |
 | VO-009 | Zakończone: [mapa](01-inwentaryzacja.md) i prywatna mapa komponentów serwera |
 | VO-010 | Przestrzeń robocza, `shared-styles`, `fonts`, `i18n`, `core`, `apps/web`. Lint, typy i build lokalnie i w CI. `shared-ui` powstanie z pierwszymi komponentami React |
-| VO-011 | Vitest, Playwright e2e i automat zrzutów z trybem zmian. Lokalnie zielone |
-| VO-012–013 | Szkielet Electron i smoke z buildu oraz spakowanej aplikacji, lokalnie na Linuksie. Windows i macOS w CI |
-| VO-014 | Workflow wydania stabilnego (szkic po akceptacji), prywatne instalatory testowe, podpis Ed25519 sprawdzony na kluczu jednorazowym. Klucze kanałów generuje właściciel. Kanał aktualizacji przy pierwszym wydaniu |
-| VO-015 | Staging: rejestracja bez potwierdzenia maila, próba rejestracji w automacie stagingu. Produkcja bez zmian |
+| VO-011 | Vitest, Playwright e2e i automat zrzutów z trybem zmian. Zielone lokalnie i w CI |
+| VO-012–013 | Szkielet Electron i smoke z buildu oraz spakowanej aplikacji. Zielone na Ubuntu, Windows i macOS |
+| VO-014 | Workflow wydania stabilnego (szkic po akceptacji), prywatne instalatory testowe (zielone na trzech systemach), podpis Ed25519 sprawdzony na kluczu jednorazowym. Klucze kanałów generuje właściciel. Kanał aktualizacji przy pierwszym wydaniu |
+| VO-015 | Staging: rejestracja bez potwierdzenia maila, potwierdzona próbą w automacie stagingu. Produkcja bez zmian |

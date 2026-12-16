@@ -13,7 +13,7 @@ Lokalnie przeszły:
 - 4 testy smoke Electrona na buildzie i na spakowanej aplikacji Linux pod xvfb;
 - podpis i weryfikacja Ed25519 na kluczu jednorazowym, także odrzucenie zmienionego pliku.
 
-Windows i macOS sprawdza CI. Staging dostał rejestrację bez potwierdzenia maila z próbą w automacie, a produkcja pozostaje zamknięta. Opis: [silniki pracy](silniki.md).
+Pełne [CI](https://github.com/Andrish97/verseon/actions/runs/49861649246) jest zielone: web oraz desktop na Ubuntu, Windows i macOS, z buildu i ze spakowanej aplikacji. Prywatny przebieg złożył instalatory testowe na trzech systemach ze smoke 4/4. Próba stagingu potwierdziła rejestrację bez potwierdzenia maila, a produkcja pozostaje zamknięta. Serwer ma codzienne utrzymanie z kontrolami. Dowody w prywatnym dzienniku. Opis: [silniki pracy](silniki.md).
 
 ## 2026-12-16 · VO-005 · strona zakończenia na dawnych domenach
 
