@@ -2,7 +2,7 @@
 // Strony z linków w mailach: /login/confirm/ (rejestracja, zmiana adresu) i /login/reset/ (nowe hasło).
 // Weryfikacja token_hash tak jak verifyOtp: POST /auth/v1/verify. Link działa raz.
 import {useEffect, useRef, useState, type FormEvent} from 'react';
-import {Button, Field, useI18n} from '@verseon/shared-ui';
+import {Brand, Button, Field, useI18n} from '@verseon/shared-ui';
 import * as api from './api';
 import {AuthShell, errorKey, Status} from './Shell';
 
@@ -39,7 +39,7 @@ export function ConfirmPage() {
   return (
     <AuthShell testId="confirm-page">
       <div className="card card--entry auth-card">
-        <div className="brand">VerseOn</div>
+        <Brand className="auth-brand" />
         <h1 className="auth-title">{t(type === 'email_change' ? 'auth.confirm.emailTitle' : 'auth.confirm.title')}</h1>
         {state === 'busy' && <Status kind="info">{t('auth.confirm.busy')}</Status>}
         {state === 'ok' && <Status kind="ok" testId="confirm-ok">{type === 'email_change' ? t('auth.confirm.emailOk', {email: to}) : t('auth.confirm.ok')}</Status>}
@@ -75,7 +75,7 @@ export function ResetPage() {
   return (
     <AuthShell testId="reset-page">
       <form className="card card--entry auth-card" onSubmit={submit} noValidate>
-        <div className="brand">VerseOn</div>
+        <Brand className="auth-brand" />
         <h1 className="auth-title">{t('auth.newPassword.title')}</h1>
         {state === 'busy' && <Status kind="info">{t('auth.confirm.busy')}</Status>}
         {state === 'invalid' && (

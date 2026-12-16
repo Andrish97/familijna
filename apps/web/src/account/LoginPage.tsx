@@ -1,7 +1,7 @@
 /* global window */
 // Logowanie (nazwa albo adres), rejestracja i przypomnienie hasła. CAPTCHA przy każdej akcji.
 import {useEffect, useRef, useState, type FormEvent} from 'react';
-import {Button, Field, useI18n} from '@verseon/shared-ui';
+import {Brand, Button, Field, useI18n} from '@verseon/shared-ui';
 import * as api from './api';
 import {Captcha, type CaptchaHandle} from './Captcha';
 import {AuthShell, errorKey, Status} from './Shell';
@@ -60,7 +60,7 @@ export function LoginPage() {
   return (
     <AuthShell testId="login-page">
       <form className="card card--entry auth-card" onSubmit={submit} noValidate data-mode={mode}>
-        <div className="brand">VerseOn</div>
+        <Brand className="auth-brand" />
         <h1 className="auth-title">{t(`auth.${mode}.title`)}</h1>
         <p className="auth-intro">{t(`auth.${mode}.intro`)}</p>
         <div className="form">

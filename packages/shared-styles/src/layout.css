@@ -535,13 +535,8 @@
   }
   .auth-shell { width: min(520px, 92vw); padding: 18px; }
   /* Treść karty: marka, formularz (pola na całą szerokość), podpowiedź. */
-  .auth-shell .brand {
-    font-weight: 1000;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    font-size: 18px;
-    color: var(--accent);
-  }
+  /* Znak słowny w zapisie z nazwy (VerseOn), bez wersalików. */
+  .auth-shell .brand { justify-self: start; font-size: 22px; }
   .auth-shell .form { display: grid; gap: 10px; }
   .auth-shell .form .inp { width: 100%; }
   .auth-shell .hint { display: block; margin-top: 12px; }

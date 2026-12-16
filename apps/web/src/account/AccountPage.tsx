@@ -2,7 +2,7 @@
 // Ustawienia konta (zalążek): nazwa użytkownika, język, adres e-mail (zmiana i anulowanie), hasło,
 // wylogowanie i usunięcie konta. Hasło i usunięcie wymagają ponownego podania hasła (świeża sesja).
 import {useCallback, useEffect, useState, type FormEvent, type ReactNode} from 'react';
-import {Button, Field, Modal, Select, useI18n, useToast} from '@verseon/shared-ui';
+import {Brand, Button, Field, Modal, Select, useI18n, useToast} from '@verseon/shared-ui';
 import {LANG_LABELS, LANGS, normalizeLang} from '@verseon/i18n';
 import * as api from './api';
 import {AuthShell, errorKey, Status} from './Shell';
@@ -110,7 +110,7 @@ export function AccountPage() {
   return (
     <AuthShell wide testId="account-page">
       <header className="account-head">
-        <div className="brand">VerseOn</div>
+        <Brand className="auth-brand" />
         <h1 className="auth-title">{t('account.title')}</h1>
         <p className="hint" data-testid="account-who">{t('account.signedInAs', {name: profile?.username || user.email})}</p>
       </header>
