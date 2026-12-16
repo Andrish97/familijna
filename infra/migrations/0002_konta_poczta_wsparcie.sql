@@ -1,4 +1,4 @@
--- Konta, poczta konta i wsparcie (VO-022). Odpowiednik rozwiązań familijnej:
+-- Konta, poczta konta i wsparcie (VO-022). Zakres:
 -- profile i nazwy użytkowników, logowanie nazwą, stan adresu i ponowne wysłanie,
 -- anulowanie zmiany adresu, blokady (cooldowny) użytkownika i adresu, usuwanie konta,
 -- dostawcy poczty z kolejnością i dziennym limitem, lekkie logi wysyłki,
@@ -193,7 +193,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   END
 $$;
 
--- ===== Blokady maili na adres (familijna: mail_cooldown_policies / mail_cooldowns) =====
+-- ===== Blokady maili na adres =====
 CREATE TABLE public.mail_cooldown_policies (
   action_key text PRIMARY KEY,
   cooldown_seconds integer NOT NULL CHECK (cooldown_seconds BETWEEN 0 AND 604800),
@@ -274,7 +274,7 @@ RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$
   RETURNING true
 $$;
 
--- ===== Stan adresu przy rejestracji (familijna: email_intents) =====
+-- ===== Stan adresu przy rejestracji =====
 CREATE TABLE public.email_intents (
   email text PRIMARY KEY CHECK (email = lower(email)),
   intent text NOT NULL CHECK (intent IN ('signup', 'email_change')),
@@ -458,7 +458,7 @@ BEGIN
     WHERE p.is_active AND (p.used_day < current_date OR p.used_today < p.daily_limit)), '[]'::jsonb));
 END $$;
 
--- Jedna próba u dostawcy zużywa jeden mail z dziennego limitu (jak w familijnej).
+-- Jedna próba u dostawcy zużywa jeden mail z dziennego limitu.
 CREATE FUNCTION public.mail_take(p_provider text) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
@@ -479,7 +479,7 @@ BEGIN
   IF p_status = 'failed' THEN PERFORM public.mail_cooldown_email_release(p_email, p_action_key, 60); END IF;
 END $$;
 
--- ===== Limity API logowania (familijna: liczniki KV, okno stałe) =====
+-- ===== Limity API logowania (okno stałe) =====
 CREATE TABLE public.auth_rate_limits (
   key text PRIMARY KEY,
   count integer NOT NULL,
@@ -594,7 +594,7 @@ BEGIN
   RETURN QUERY SELECT v_id, v_ticket;
 END $$;
 
--- Formularz kontaktu: jedno zgłoszenie z adresu na 24 h (jak w familijnej).
+-- Formularz kontaktu: jedno zgłoszenie z adresu na 24 h.
 -- Zalogowany: adres z konta, nie z formularza.
 CREATE FUNCTION public.save_form_message(p_email text, p_subject text, p_body text, p_lang text DEFAULT 'pl')
 RETURNS TABLE(ok boolean, err text, message_id uuid, ticket_number text)

@@ -1,4 +1,4 @@
-/* global fetch, AbortSignal, setTimeout, URLSearchParams */
+/* global fetch, AbortSignal, setTimeout */
 // Testy na prawdziwym stagingu (api-test.verseon.app za Cloudflare Access).
 // Token Access przebiegu tworzy prywatny workflow „VerseOn · API stagingu” (CI_ACCESS_ID/SECRET).
 // Konta: wyłącznie ci+<przebieg>-<znacznik>@test.verseon.app. Serwer usuwa je przy starcie
@@ -65,24 +65,24 @@ export async function waitMail(to, {after = 0, timeout = 30000} = {}) {
   throw new Error('Brak maila do ' + to);
 }
 
-/** Link weryfikacyjny Auth z treści maila. */
-export function verifyLink(mail) {
+/** Funkcje kont stagingu (API logowania, usuwanie konta). */
+export const fn = (path, body, token) => call('/functions/v1' + path, {method: 'POST', body: body ?? {}, token});
+
+/** Link z maila konta: strona stagingu /login/confirm/ albo /login/reset/ z token_hash. */
+export function siteLink(mail, path) {
   const src = (mail.html || mail.text).replace(/&amp;/g, '&');
-  const m = src.match(/https:\/\/[^\s"'<>]+\/auth\/v1\/verify\?[^\s"'<>]+/);
-  assert(m, 'Brak linku weryfikacji w mailu: ' + mail.subject);
+  const m = src.match(/https:\/\/[^\s"'<>]+\/login\/[a-z]+\/\?[^\s"'<>]+/);
+  assert(m, 'Brak linku konta w mailu: ' + mail.subject);
   const url = new URL(m[0]);
-  assert.equal(url.origin, API, 'Link prowadzi poza API stagingu');
+  assert.equal(url.origin, SITE, 'Link prowadzi poza stronę stagingu');
+  assert.equal(url.pathname, path);
+  assert(url.searchParams.get('token_hash'), 'brak token_hash');
   return url;
 }
 
-/** Otwiera link weryfikacji; zwraca parametry z fragmentu przekierowania (access_token, type…). */
-export async function openVerify(url) {
-  const r = await call(url.pathname + url.search);
-  assert([302, 303].includes(r.status), 'weryfikacja: ' + r.status);
-  const target = new URL(r.location);
-  assert.equal(target.origin, SITE, 'Przekierowanie poza stronę stagingu: ' + target.origin);
-  return Object.fromEntries(new URLSearchParams(target.hash.slice(1)));
-}
+/** Zatwierdza link tak jak strona: POST /auth/v1/verify z token_hash. */
+export const verify = url => call('/auth/v1/verify', {method: 'POST',
+  body: {type: url.searchParams.get('type'), token_hash: url.searchParams.get('token_hash')}});
 
 export async function deleteMails(ids) {
   if (ids.length) await call('/_inbox/api/v1/messages', {method: 'DELETE', body: {IDs: ids}});

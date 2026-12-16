@@ -52,7 +52,7 @@ Klucze tworzy `node apps/desktop/scripts/update-keygen.mjs <katalog poza repo>`,
 
 ## Konta i poczta konta
 
-Migracja `0002_konta_poczta_wsparcie.sql` przenosi rozwiązania kont z familijnej:
+Migracja `0002_konta_poczta_wsparcie.sql` zakłada konta i pocztę konta:
 - profil zakładany razem z kontem, nazwa użytkownika (3–20 znaków, zastrzeżone przedrostki);
 - logowanie i reset nazwą albo adresem;
 - stan adresu i ponowne wysłanie potwierdzenia;

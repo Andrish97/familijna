@@ -1,56 +1,73 @@
-// Konta i maile konta na prawdziwym stagingu: rejestracja, reset hasła, zmiana adresu.
+// Konta i maile konta na prawdziwym stagingu: rejestracja, logowanie nazwą, reset hasła,
+// zmiana adresu, usunięcie konta. Maile wysyła funkcja kont (hak GoTrue) do skrzynki stagingu.
 // Uruchamia prywatny workflow „VerseOn · API stagingu”; lokalnie bez tokenu Access testy są pomijane.
 import assert from 'node:assert/strict';
 import {after, describe, test} from 'node:test';
-import {ciEmail, configured, deleteMails, login, openVerify, password, signUp, verifyLink, waitMail, call} from './lib.mjs';
+import {call, ciEmail, configured, deleteMails, fn, login, password, RUN, siteLink, verify, waitMail} from './lib.mjs';
 
 const mails = [];
 after(() => deleteMails(mails));
 
 describe('konta na stagingu', {skip: configured ? false : 'brak tokenu Access (CI_ACCESS_ID/SECRET)'}, () => {
-  test('rejestracja bez potwierdzenia i logowanie', async () => {
-    const email = ciEmail('a1'), pass = password();
-    const s = await signUp(email, pass);
-    assert.equal(s.user?.email, email);
-    const r = await login(email, pass);
-    assert.equal(r.status, 200);
-    assert(r.json.access_token);
-    const bad = await login(email, pass + 'x');
-    assert.equal(bad.status, 400);
+  const email = ciEmail('a1'), pass = password(), username = 'ci_' + RUN.slice(-10).replace(/[^a-z0-9]/g, '');
+  let token, current = pass;
+
+  test('rejestracja z nazwą bez potwierdzenia i logowanie nazwą', async () => {
+    const r = await fn('/auth/signup', {email, password: pass, username, lang: 'pl'});
+    assert.equal(r.status, 200, 'rejestracja: ' + JSON.stringify(r.json));
+    const ok = await fn('/auth/login', {login: username.toUpperCase(), password: pass});
+    assert.equal(ok.status, 200, 'logowanie nazwą: ' + JSON.stringify(ok.json));
+    assert(ok.json.session?.access_token);
+    const bad = await fn('/auth/login', {login: username, password: pass + 'x'});
+    assert.equal(bad.json?.error, 'invalid_credentials');
+    assert.equal((await login(email, pass)).status, 200, 'logowanie adresem');
   });
 
-  test('reset hasła mailem', async () => {
-    const email = ciEmail('r1'), pass = password(), next = password();
-    await signUp(email, pass);
-    const since = Date.now();
-    const rec = await call('/auth/v1/recover', {method: 'POST', body: {email}});
-    assert.equal(rec.status, 200, 'recover: ' + rec.status);
+  test('reset hasła: link /login/reset/, jednorazowy, powiadomienie o zmianie', async () => {
+    const since = Date.now(), next = password();
+    const r = await fn('/auth/reset', {login: email, lang: 'pl'});
+    assert.equal(r.json?.sent, true, 'reset: ' + JSON.stringify(r.json));
     const mail = await waitMail(email, {after: since});
     mails.push(mail.id);
-    const params = await openVerify(verifyLink(mail));
-    assert.equal(params.type, 'recovery');
-    assert(params.access_token, 'brak sesji po linku');
-    const upd = await call('/auth/v1/user', {method: 'PUT', token: params.access_token, body: {password: next}});
+    const url = siteLink(mail, '/login/reset/');
+    assert.equal(url.searchParams.get('type'), 'recovery');
+    const v = await verify(url);
+    assert.equal(v.status, 200, 'weryfikacja: ' + v.status);
+    const t1 = Date.now();
+    const upd = await call('/auth/v1/user', {method: 'PUT', token: v.json.access_token, body: {password: next}});
     assert.equal(upd.status, 200, 'zmiana hasła: ' + upd.status);
+    const notice = await waitMail(email, {after: t1});
+    mails.push(notice.id);
     assert.equal((await login(email, pass)).status, 400, 'stare hasło nadal działa');
-    assert.equal((await login(email, next)).status, 200, 'nowe hasło nie działa');
-    const reuse = await openVerify(verifyLink(mail)).catch(e => e);
-    assert(reuse instanceof Error || !reuse.access_token, 'link resetu działa drugi raz');
+    const ok = await login(email, next);
+    assert.equal(ok.status, 200, 'nowe hasło nie działa');
+    assert.notEqual((await verify(url)).status, 200, 'link resetu działa drugi raz');
+    token = ok.json.access_token;
+    current = next;
   });
 
-  test('zmiana adresu potwierdzana mailem', async () => {
-    const email = ciEmail('e1'), next = ciEmail('e2'), pass = password();
-    const s = await signUp(email, pass);
-    const since = Date.now();
-    const upd = await call('/auth/v1/user', {method: 'PUT', token: s.access_token, body: {email: next}});
+  test('zmiana adresu: link tylko na nowy, powiadomienie na stary', async () => {
+    const next = ciEmail('a2'), since = Date.now();
+    const upd = await call('/auth/v1/user', {method: 'PUT', token, body: {email: next}});
     assert.equal(upd.status, 200, 'zmiana adresu: ' + upd.status);
-    // Bezpieczna zmiana: link na nowy adres, a jeśli włączona — także na stary.
     const toNew = await waitMail(next, {after: since});
     mails.push(toNew.id);
-    await openVerify(verifyLink(toNew));
-    const toOld = await waitMail(email, {after: since, timeout: 8000}).catch(() => null);
-    if (toOld) { mails.push(toOld.id); await openVerify(verifyLink(toOld)); }
-    assert.equal((await login(next, pass)).status, 200, 'logowanie nowym adresem');
-    assert.equal((await login(email, pass)).status, 400, 'stary adres nadal loguje');
+    const url = siteLink(toNew, '/login/confirm/');
+    assert.equal(url.searchParams.get('type'), 'email_change');
+    const toOld = await waitMail(email, {after: since});
+    mails.push(toOld.id);
+    assert.doesNotMatch(toOld.html, /token_hash/, 'stary adres dostał link zatwierdzenia');
+    const v = await verify(url);
+    assert.equal(v.status, 200, 'weryfikacja: ' + v.status);
+    assert.equal((await login(next, current)).status, 200, 'logowanie nowym adresem');
+    assert.equal((await login(email, current)).status, 400, 'stary adres nadal loguje');
+  });
+
+  test('usunięcie konta po potwierdzeniu hasłem', async () => {
+    const re = await fn('/auth/reauth', {password: current}, token);
+    assert.equal(re.status, 200, 'potwierdzenie: ' + JSON.stringify(re.json));
+    const del = await fn('/delete-account', {}, re.json.session.access_token);
+    assert.deepEqual(del.json, {ok: true});
+    assert.equal((await fn('/auth/login', {login: username, password: current})).json?.error, 'invalid_credentials');
   });
 });
