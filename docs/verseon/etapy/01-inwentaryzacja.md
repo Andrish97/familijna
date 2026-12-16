@@ -31,6 +31,31 @@ Same style tych elementów są już w `packages/shared-styles`, ale ich działan
 | `translation/translation.js` | Przełącznik języka, zapamiętany wybór, sekcje słownika, tłumaczenie atrybutów | do zrobienia (dziś tylko podstawowy mechanizm) |
 | Skrzynka testowa i konta e2e (`e2e-lease.js`, `e2e-api.js`, odbiór poczty, `mailbox.js`) | Konta i maile testowe zakładane i sprzątane automatycznie, reguły poczty w Cloudflare | do zrobienia, w uproszczonej formie (tylko maile konta) |
 
+## Pozostałe w archiwum (pełny przegląd 2026-12-16)
+
+| Element | Do czego w VerseOn | Kiedy |
+|---|---|---|
+| `web/login` (logowanie, potwierdzenie, reset hasła), `web/account` (konto, usunięcie) | Ekrany konta | z kontami (J), po shared-ui |
+| `web/maintenance`, `maintenance.yml`, `maintenance-bypass.js` | Przerwa techniczna z przełącznikiem w KV (przestrzeń KV już istnieje) | z panelem admina |
+| `web/privacy`, `web/404.html` | Polityka prywatności, strona błędu | przed premierą |
+| `web/manual` + `scripts/manual/*` | Silnik podręcznika: rozdziały, wyszukiwanie, zrzuty pl/en/uk | po zrzutach desktopu |
+| `scripts/css-dead.cjs`, `css-audit.mjs` | Wykrywanie martwych klas CSS w CI | z shared-ui |
+| `scripts/i18n-unused.mjs`, `i18n-prune.mjs` | Nieużywane i brakujące klucze tłumaczeń w CI | z tłumaczeniami |
+| `scripts/app-icons.cjs` | Ikony aplikacji z jednego SVG (desktop, web, admin) | z identyfikacją wizualną |
+| `scripts/screens/compare.cjs`, `audit-layout.cjs`, `check-keyboard.cjs`, `perf.cjs` | Porównanie zrzutów, audyt układu i klawiatury, pomiar wydajności | z automatem stagingu |
+| `lighthouse.yml`, `lighthouse-run.cjs` | Pomiar wydajności i dostępności strony | przed premierą |
+| `vendor-updates.yml`, `vendor-update.mjs` | Cotygodniowe aktualizacje zależności z testami | wkrótce (w formie npm) |
+| `db-read.yml`, `scripts/db-read/*` | Odczyt bazy dla agenta: tylko SELECT, tylko liczby i daty | z panelem admina |
+| `sql-gate.sh`, `tests/sql/abuse-probes.sql` | Bramka SQL: sondy nadużyć i krzyżowej autoryzacji przed migracją produkcji | z pierwszymi tabelami użytkowników |
+| `cloudflare-token-check.yml` | Kontrola ważności tokenu Cloudflare | wkrótce |
+| `security-headers.js`, `rate-limit.js`, `turnstile.js` (Worker) | Nagłówki, limity, ochrona rejestracji przed botami | z kontami |
+| `mail-document.js`, `html-to-text.js`, szablony maili | Wygląd maili konta pl/en/uk | z pocztą |
+| `security-warning.js` | Ostrzeżenie w konsoli przed wklejaniem kodu (self-XSS) | z shared-ui |
+| `wake-prompt.js`, `keep-awake.*` | Blokada wygaszania ekranu na telefonach i tabletach (pilot, odbiorniki) | I |
+| `image-viewer.js`, `file-picker.js`, `color-picker.js`, `empty-state.js`, `scroll-fade.js`, `swipe.js`, `pinch-zoom.js` | Elementy interfejsu | shared-ui (empty-state, scroll-fade), reszta z edytorem |
+
+Pominięte dodatkowo: wsparcie „postaw kawę”, dziennik sesji gry, oceny aplikacji, push, PWA i service worker, lead-finder, generator gier, czat AI, MCP, dźwięki gry.
+
 ## Wzorce na później
 
 | Element w archiwum | Do czego | Etap |
