@@ -58,6 +58,25 @@ Każda zmiana schematu to nowy plik `infra/migrations/NNNN_nazwa.sql`: numeracja
 
 Staging dostaje migracje z main przy każdym starcie. Produkcja dostaje je tylko przez osobną operację po akceptacji właściciela. Procedura jest w prywatnym repozytorium serwera.
 
+## Wdrażanie aplikacji web
+
+Aplikację web wdraża prywatny workflow „VerseOn · aplikacja web” z wybranego ref tego repozytorium:
+
+1. **staging**: build `apps/web` i wdrożenie na test.verseon.app (za Access), potem automatyczna próba wersji, nagłówków i ścieżek;
+2. **produkcja**: verseon.app, tylko ten sam commit, który działa na stagingu, i tylko po zgodzie właściciela;
+3. **powrót**: poprzednia wersja jednym uruchomieniem.
+
+Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Aplikacja nie powinna zakładać innej ścieżki bazowej niż `./`.
+
+## Przepływ zmiany
+
+1. Gałąź robocza, `npm run check`, testy migracji, gdy zmienia się schemat.
+2. CI zielone, scalenie do main.
+3. Staging: migracje przy najbliższym starcie, wdrożenie web, testy na API stagingu.
+4. Zgoda właściciela, potem produkcja: migracja, wdrożenie web, wydanie desktopu z tagu.
+
+Instrukcja operacji serwera i Cloudflare leży w prywatnym repozytorium serwera.
+
 ## CI
 
 `VerseOn · CI` działa przy każdym pushu na main i gałęzie `claude/**` oraz przy pull requestach:
