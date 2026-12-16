@@ -50,6 +50,22 @@ Wydanie stabilne sprawdza, czy tag odpowiada wersji `apps/desktop/package.json` 
 
 Klucze tworzy `node apps/desktop/scripts/update-keygen.mjs <katalog poza repo>`, osobno dla każdego kanału. Klucz prywatny trafia wyłącznie do sekretu CI. Klucz publiczny trafia do `apps/desktop/src/update/keys.ts`. Klucze obu kanałów są tam od 2026-12-16, a test sprawdza, że to dwa różne klucze Ed25519. Kanał aktualizacji (adres i automatyczne pobieranie) powstanie przy pierwszym wydaniu.
 
+## Konta i poczta konta
+
+Migracja `0002_konta_poczta_wsparcie.sql` przenosi rozwiązania kont z familijnej:
+- profil zakładany razem z kontem, nazwa użytkownika (3–20 znaków, zastrzeżone przedrostki);
+- logowanie i reset nazwą albo adresem;
+- stan adresu i ponowne wysłanie potwierdzenia;
+- anulowanie zmiany adresu;
+- blokady użytkownika (`cooldown_*`) i adresu (`mail_cooldown_*`, 1 h na reset, potwierdzenie i zmianę adresu);
+- usunięcie konta (`delete_user_everything`);
+- dostawcy poczty z kolejnością i dziennym limitem oraz lekkie logi z 30-dniową retencją;
+- zgłoszenia i skrzynka panelu.
+
+Funkcje panelu i serwera wykonuje tylko `service_role`. Przeglądarka dostaje jawnie wymienione funkcje konta.
+
+Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkcja wysyłki dostaje je przy wdrożeniu. Linki w mailach prowadzą na strony `/login/confirm/` i `/login/reset/` z `token_hash` i `lang`. Strona sama weryfikuje token przez `verifyOtp`. Funkcje serwera i ich próba są w prywatnym repozytorium.
+
 ## Migracje bazy
 
 Każda zmiana schematu to nowy plik `infra/migrations/NNNN_nazwa.sql`: numeracja ciągła, bez `BEGIN`/`COMMIT`. Silnik otacza każdy plik transakcją z blokadą doradczą i `lock_timeout` i zapisuje go w `verseon.schema_migrations` z sumą SHA-256. Zastosowanego pliku nie wolno zmieniać, bo silnik zatrzyma pracę. Poprawka to kolejna migracja. Migracja destrukcyjna wymaga planu naprawy i zgody właściciela.
