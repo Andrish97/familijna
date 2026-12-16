@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Brand, Button, Checkbox, Drawer, EmptyState, Field, Menu, Modal, SearchField, Select, Tabs, ToggleGroup, WindowGuard, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
+import {Brand, Button, Checkbox, Drawer, EmptyState, Field, Menu, Modal, SearchField, Select, TabsCard, ToggleGroup, WindowGuard, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
 
 /** Galeria komponentów (#/ui): podgląd na żywo, sceny zrzutów i testy e2e działania. */
 export function Gallery() {
@@ -23,10 +23,10 @@ export function Gallery() {
   return (
     <main className="wrap app-main gallery" data-testid="gallery">
       <h1 className="app-title">{t('gallery.title')}</h1>
-      <Tabs label={t('gallery.title')} value={tab} onChange={setTab} testId="gallery-tabs"
-        items={[{id: 'buttons', label: t('gallery.buttons')}, {id: 'fields', label: t('gallery.fields')}, {id: 'choices', label: t('gallery.choices')}, {id: 'windows', label: t('gallery.windows')}]} />
+      <TabsCard label={t('gallery.title')} value={tab} onChange={setTab} testId="gallery-tabs" className="gallery-card"
+        items={[{id: 'buttons', label: t('gallery.buttons')}, {id: 'fields', label: t('gallery.fields')}, {id: 'choices', label: t('gallery.choices')}, {id: 'windows', label: t('gallery.windows')}]}>
 
-      <section className="card" hidden={tab !== 'buttons'} data-testid="gallery-buttons">
+      <section className="gallery-panel" hidden={tab !== 'buttons'} data-testid="gallery-buttons">
         <div className="btn-group">
           <Button icon="save" kind="gold">{t('gallery.save')}</Button>
           <Button icon="pencil">{t('gallery.edit')}</Button>
@@ -43,7 +43,7 @@ export function Gallery() {
         </p>
       </section>
 
-      <section className="card" hidden={tab !== 'fields'} data-testid="gallery-fields">
+      <section className="gallery-panel" hidden={tab !== 'fields'} data-testid="gallery-fields">
         <Field label={t('gallery.name')} hint={t('gallery.name.hint')} error={name ? undefined : t('gallery.name.error')}>
           {({id, describedBy, invalid}) => <input id={id} className="inp" value={name} aria-describedby={describedBy} aria-invalid={invalid} onChange={e => setName(e.target.value)} />}
         </Field>
@@ -51,15 +51,15 @@ export function Gallery() {
         {items.length ? <ul className="display-list" data-testid="gallery-results">{items.map(i => <li key={i.value}>{i.label}</li>)}</ul> : <EmptyState />}
       </section>
 
-      <section className="card" hidden={tab !== 'choices'} data-testid="gallery-choices">
+      <section className="gallery-panel" hidden={tab !== 'choices'} data-testid="gallery-choices">
         <Select label={t('gallery.choices')} value={kind} onChange={setKind} options={options} testId="gallery-select" />
         <ToggleGroup label={t('gallery.choices')} value={view} onChange={setView} testId="gallery-toggle"
           options={[{value: 'list', label: t('gallery.option1'), icon: 'folder'}, {value: 'grid', label: t('gallery.option2'), icon: 'categories'}]} />
         <Checkbox checked={check} onChange={setCheck} label={t('gallery.checkbox')} hint={t('gallery.checkboxHint')} />
       </section>
 
-      <section className="card" hidden={tab !== 'windows'} data-testid="gallery-windows">
-        <div className="btn-group">
+      <section className="gallery-panel" hidden={tab !== 'windows'} data-testid="gallery-windows">
+        <div className="gallery-row">
           <Button onClick={() => setModal('plain')} data-testid="open-modal">{t('gallery.openModal')}</Button>
           <Button onClick={() => setModal('sheet')} data-testid="open-sheet">{t('gallery.openSheet')}</Button>
           <Button onClick={async () => setResult(String(await dialogs.confirm({danger: true})))} data-testid="open-confirm">{t('gallery.confirm')}</Button>
@@ -69,6 +69,7 @@ export function Gallery() {
           <Button onClick={() => setGuard(true)} data-testid="open-guard">{t('gallery.guard')}</Button>
         </div>
       </section>
+      </TabsCard>
       <p className="hint" data-testid="gallery-result">{result}</p>
 
       <Modal open={modal === 'plain'} title={t('gallery.openModal')} text={t('ui.confirm.text')} onClose={v => { setModal(null); setResult(String(v)); }} testId="gallery-modal"

@@ -105,11 +105,11 @@
   --shadow-toast: 0 16px 36px var(--k-40);
 
   /* ── promienie (decyzja §11.3: jak najmniej wartości) ─────────── */
-  --r-xs: 4px;                   /* drobne elementy do ~24 px: pole wyboru, paski, uchwyty, wyróżnienie w tekście */
-  --r-sm: 8px;                   /* małe: chipy, oznaczenia, małe przyciski */
-  --r-md: 14px;                  /* przyciski, pola, wiersze, kafle */
-  --r-lg: 20px;                  /* karty, okna, wypustki */
-  --r-sheet: 28px;               /* górne rogi arkusza na telefonie */
+  --r-xs: 3px;                   /* drobne elementy do ~24 px: pole wyboru, paski, uchwyty, wyróżnienie w tekście */
+  --r-sm: 6px;                   /* małe: chipy, oznaczenia, małe przyciski */
+  --r-md: 10px;                  /* przyciski, pola, wiersze, kafle */
+  --r-lg: 14px;                  /* karty, okna, wypustki */
+  --r-sheet: 20px;               /* górne rogi arkusza na telefonie */
   /* Miejsce na poświatę fokusu/zaznaczenia (pierścień do 3 px) przy krawędzi
      przewijanego kontenera: wcięcie skompensowane ujemnym marginesem. */
   --ring-room: 4px;

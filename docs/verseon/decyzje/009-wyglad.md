@@ -11,7 +11,9 @@ Właściciel ocenił zrzuty galerii komponentów i szkice ikony. Wybrał wariant
 ## Decyzja i skutki
 - **Znak:** „VerseOn” z wielkim V i O, bez wersalików. „Verse” grubsze, „On” cieńsze. Komponent `Brand` w `@verseon/shared-ui`.
 - **Ikona:** otwarta książka z ekranem na rozkładówce (ekran jak ikona `display`), złoto na granacie, bez poświaty. Źródło: `packages/shared-styles/brand/app-icon.svg`. PNG dla web i desktopu robi `node packages/shared-styles/brand/app-icons.mjs`.
-- **Gęstość:** `packages/shared-styles/src/density.css` zmniejsza kontrolki, promienie i marginesy dla myszy i gładzika. Na dotyku zostają większe pola z bazy.
+- **Gęstość:** `packages/shared-styles/src/density.css` zmniejsza kontrolki, promienie i marginesy dla myszy i gładzika: jedna wysokość kontrolek `--ctl-h` (28 px), jeden odstęp między blokami `--gap` (10 px, tyle samo co wcięcie karty i strony), w polu formularza 4 px. Promienie mniejsze wszędzie. Na dotyku zostają większe pola z bazy.
+- **Wypustki:** `TabsCard` składa `.tabs-card > .tabs-strip + .card` jak w archiwum: aktywna wypustka łączy się z kartą wklęsłymi kącikami, a przy skrajnej pozycji karta ma prosty róg.
+- **Arkusz od dołu:** tytuł i przyciski w górnym pasku (w jednym wierszu, gdy się mieszczą), tło nagłówka w kolorze okna, treść przewija się pod paskiem.
 - **Oznaczenia:** `.badge` i `.tag` wyśrodkowane w pionie przez `text-box`, niezależnie od kroju systemowego.
 - **Okno desktopu:** najmniejszy rozmiar 980 × 580, tak samo jak próg kontroli okna (`WindowGuard`).
 

@@ -116,6 +116,19 @@ export function Tabs({items, value, onChange, param, label, testId}: {items: Tab
   );
 }
 
+/**
+ * Karta z wypustkami (.tabs-card > .tabs-strip + .card): aktywna wypustka łączy
+ * się z kartą wklęsłymi narożnikami. Dzieci to treść aktywnej zakładki.
+ */
+export function TabsCard({children, className, ...tabs}: Parameters<typeof Tabs>[0] & {children: ReactNode; className?: string}) {
+  return (
+    <div className="tabs-card">
+      <Tabs {...tabs} />
+      <div className={'card' + (className ? ' ' + className : '')} role="tabpanel" aria-label={tabs.items.find(i => i.id === tabs.value)?.label}>{children}</div>
+    </div>
+  );
+}
+
 /** Zakładka z adresu: tylko z listy dozwolonych, inaczej domyślna. */
 export function tabFromUrl(param: string, allowed: string[], fallback: string, search = window.location.search): string {
   const v = new URLSearchParams(search).get(param);

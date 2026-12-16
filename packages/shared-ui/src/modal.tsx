@@ -1,4 +1,4 @@
-import {createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode} from 'react';
+import {createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './icon';
 import {useI18n} from './i18n';
@@ -33,6 +33,8 @@ export function Modal({open, title, text, children, actions = [], onClose, closa
   const overlay = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const pressed = useRef(false);
+  const top = useRef<HTMLDivElement>(null);
+  const [topFit, setTopFit] = useState('is-inline');
   const sheetMode = !!sheet && typeof document !== 'undefined' && document.documentElement.hasAttribute('data-sheet');
 
   useEffect(() => {
@@ -88,6 +90,45 @@ export function Modal({open, title, text, children, actions = [], onClose, closa
     finally { setBusy(false); }
   };
 
+  // Górny pasek arkusza: kolejne próby jak fitTopBar z archiwum, aż tytuł się
+  // nie łamie, a przyciski mieszczą w jednym wierszu.
+  useLayoutEffect(() => {
+    const el = top.current;
+    if (!sheetMode || !el) return;
+    const fit = () => {
+      const title = el.querySelector<HTMLElement>('.mTitle');
+      const row = el.querySelector<HTMLElement>('.sheet-modal-actions > .uni-foot');
+      const rowFits = () => {
+        if (!row) return true;
+        const items = [...row.children].filter((c): c is HTMLElement => (c as HTMLElement).offsetWidth > 0);
+        const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+        return items.reduce((sum, c) => sum + c.getBoundingClientRect().width, 0) + gap * Math.max(0, items.length - 1) <= row.clientWidth + 1;
+      };
+      el.className = 'sheet-modal-top is-oneline';
+      const titleH = title?.offsetHeight ?? 0;
+      for (const step of SHEET_TOP_STEPS) {
+        el.className = 'sheet-modal-top ' + step;
+        const inline = step.startsWith('is-inline');
+        const ok = inline ? (!title || (title.offsetHeight <= titleH + 1 && title.scrollWidth <= title.clientWidth + 1)) && rowFits() : rowFits();
+        if (ok) { setTopFit(step); return; }
+      }
+      setTopFit('is-oneline is-compact');
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [shown, sheetMode, title, text, actions.length, error]);
+
+  const foot = actions.length > 0 ? (
+    <div className="importRow uni-foot modal-actions fit-row">
+      <div className="importMsg" data-kind={error ? 'error' : undefined} hidden={!error} role={error ? 'alert' : undefined}>{error}</div>
+      {actions.map(a => (
+        <button key={a.value} type="button" className={'btn sm' + (a.kind ? ' ' + a.kind : '')} disabled={a.disabled || busy}
+          data-value={a.value} onClick={() => void act(a)}>{a.icon && <Icon name={a.icon} />}<span>{a.label}</span></button>
+      ))}
+    </div>
+  ) : null;
+
   if (!shown) return null;
   const cls = ['overlay', 'uni-overlay', sheet ? 'modal--sheet' : '', sheetMode ? 'sheet-active' : '', sheet === 'fit' ? 'sheet-fit' : '',
     closing ? (sheetMode ? 'sheet-closing' : 'is-closing') : ''].filter(Boolean).join(' ');
@@ -96,25 +137,36 @@ export function Modal({open, title, text, children, actions = [], onClose, closa
       onPointerDown={e => { pressed.current = e.target === e.currentTarget; }}
       onClick={e => { if (e.target === e.currentTarget && pressed.current) dismiss(); pressed.current = false; }}>
       <div className={'modal uni-modal' + (className ? ' ' + className : '')} role="dialog" aria-modal="true" aria-labelledby={id + 't'} aria-describedby={text ? id + 's' : undefined}>
-        {sheetMode && <div className="sheet-handle" aria-hidden="true" />}
-        <div className="uni-head">
-          <div className="mTitle" id={id + 't'}>{title}</div>
-          {closable && <button type="button" className="btn sm" aria-label={t('ui.close')} onClick={dismiss} disabled={busy}><Icon name="close" /></button>}
-        </div>
-        {text && <div className="mSub" id={id + 's'}>{text}</div>}
-        {children && <div className="uni-body">{children}</div>}
-        {actions.length > 0 && (
-          <div className="importRow uni-foot modal-actions fit-row">
-            <div className="importMsg" data-kind={error ? 'error' : undefined} hidden={!error} role={error ? 'alert' : undefined}>{error}</div>
-            {actions.map(a => (
-              <button key={a.value} type="button" className={'btn sm' + (a.kind ? ' ' + a.kind : '')} disabled={a.disabled || busy}
-                data-value={a.value} onClick={() => void act(a)}>{a.icon && <Icon name={a.icon} />}<span>{a.label}</span></button>
-            ))}
-          </div>
+        {sheetMode && <div className="sheet-handle" aria-hidden="true" onClick={dismiss} />}
+        {sheetMode ? (
+          <>
+            {/* Arkusz jak w archiwum: tytuł i przyciski w górnym pasku (w jednym
+                wierszu, gdy się mieszczą), treść przewija się pod nim. */}
+            <div ref={top} className={'sheet-modal-top ' + topFit}>
+              <div className="sheet-modal-head">
+                <div className="mTitle" id={id + 't'}>{title}</div>
+                {text && <div className="mSub" id={id + 's'}>{text}</div>}
+              </div>
+              {foot && <div className="sheet-modal-actions">{foot}</div>}
+            </div>
+            <div className="sheet-modal-body">{children && <div className="uni-body">{children}</div>}</div>
+          </>
+        ) : (
+          <>
+            <div className="uni-head">
+              <div className="mTitle" id={id + 't'}>{title}</div>
+              {closable && <button type="button" className="btn sm" aria-label={t('ui.close')} onClick={dismiss} disabled={busy}><Icon name="close" /></button>}
+            </div>
+            {text && <div className="mSub" id={id + 's'}>{text}</div>}
+            {children && <div className="uni-body">{children}</div>}
+            {foot}
+          </>
         )}
       </div>
     </div>, document.body);
 }
+
+const SHEET_TOP_STEPS = ['is-inline', 'is-inline is-compact', 'is-oneline', 'is-oneline is-compact'];
 
 interface DialogRequest {kind: 'confirm' | 'alert'; title?: string; text?: string; ok?: string; cancel?: string; danger?: boolean; resolve: (v: boolean) => void}
 interface Dialogs {confirm: (o?: Partial<Omit<DialogRequest, 'kind' | 'resolve'>>) => Promise<boolean>; alert: (o?: Partial<Omit<DialogRequest, 'kind' | 'resolve'>>) => Promise<void>}

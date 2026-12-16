@@ -4,14 +4,16 @@
    dało się trafić palcem. Ładowany po layout.css w warstwie components. */
 @media (pointer: fine) {
   :root {
-    --r-xs: 3px;
     --r-sm: 5px;
-    --r-md: 7px;
-    --r-lg: 10px;
+    --r-md: 6px;
+    --r-lg: 9px;
     --page-gutter: 10px;
     --topbar-ctl-h: 28px;
     --tab-height: 28px;
     --tab-label-font-size: 11px;
+    /* Jedna wysokość kontrolek i jeden odstęp między blokami. */
+    --ctl-h: 28px;
+    --gap: 10px;
   }
   body { font-size: 13px; }
   /* topbar: 6 + 28 + 6 px i linia */
@@ -30,6 +32,18 @@
     .btn.sm.icon { min-width: 24px; min-height: 24px; font-size: 13px; }
     .inp { padding: 6px 8px; font-size: 13px; font-weight: 600; }
     .ui-select { min-width: 120px; }
+    .btn, .inp, .ui-select-btn { min-height: var(--ctl-h); }
+    .searchBox--field { height: var(--ctl-h); padding: 0 4px 0 8px; gap: 6px; }
+    .searchBox--field > svg, .searchBox--field > .ico { width: 14px; height: 14px; }
+    .searchText { font-size: 13px; }
+    .toggle-slider { padding: 6px 10px; font-size: 12px; font-weight: 800; }
+    .toggle-group--sm .toggle-slider { padding: 4px 8px; font-size: 11px; }
+
+    /* Odstępy: pole = etykieta, kontrolka, podpowiedź co 4 px; bloki co --gap. */
+    .field { gap: 4px; }
+    .field > :is(.hint, .field-error) { margin: 0; }
+    .field-label { font-size: 11px; }
+    :not(.bar) + .tabs-card { margin-top: 0; }
 
     .menu-item { min-height: 26px; padding: 4px 8px; font-size: 12px; font-weight: 700; letter-spacing: 0; }
     .modal { padding: 12px; }

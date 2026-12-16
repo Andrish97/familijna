@@ -1,7 +1,7 @@
 @layer page {
   .topbar-spacer { flex: 1; }
-  .app-main { display: grid; gap: 10px; align-content: start; }
-  .app-title { margin: 0; font-size: 16px; color: var(--accent); }
+  .app-main { display: grid; gap: var(--gap, 12px); align-content: start; }
+  .app-title { margin: 0; font-size: 15px; color: var(--accent); }
   .display-list { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
   .display-list .badge { margin-left: 8px; }
   .app-version { margin: 0; }
@@ -11,8 +11,12 @@
   /* Galeria na wąskim ekranie: przyciski się zawijają, zakładki przewijają w poziomie. */
   .gallery { min-width: 0; }
   .gallery .btn-group { flex-wrap: wrap; }
-  .gallery-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .gallery .tabs-strip { overflow-x: auto; scrollbar-width: none; }
-  .gallery .tabs-strip > .tab-slot { flex: 1 0 auto; }
-  .gallery .tab-label { padding: 0 10px; }
+  .gallery-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gallery-marks { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .gallery-card { display: grid; align-content: start; min-height: 220px; }
+  .gallery-panel { display: grid; gap: var(--gap, 12px); justify-items: start; }
+  .gallery-panel > :is(.field, .searchBox, .display-list) { width: min(100%, 360px); margin: 0; }
+  .gallery-panel[hidden] { display: none; }
+  .gallery .tab-label { padding: 0 6px; }
+  .gallery .tab-label > span { display: block; overflow: hidden; text-overflow: ellipsis; }
 }

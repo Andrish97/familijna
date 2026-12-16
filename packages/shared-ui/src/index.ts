@@ -2,7 +2,7 @@ export {Icon, iconNames} from './icon';
 export {I18nProvider, LangSwitcher, useI18n, initialLang, LANG_STORAGE_KEY} from './i18n';
 export {Select, type SelectOption} from './select';
 export {Modal, DialogProvider, useDialogs, type ModalAction} from './modal';
-export {Button, Field, SearchField, Checkbox, ToggleGroup, Tabs, tabFromUrl, EmptyState, type ToggleOption, type TabItem} from './controls';
+export {Button, Field, SearchField, Checkbox, ToggleGroup, Tabs, TabsCard, tabFromUrl, EmptyState, type ToggleOption, type TabItem} from './controls';
 export {Menu, TooltipLayer, ToastProvider, useToast, TOAST_MS, Drawer, BlockingScreen, WindowGuard, type MenuItem, type BlockingAction} from './overlays';
 export {useDeviceProfile, useDeviceAttributes, useGuardState} from './device-react';
 export * from './device';

@@ -46,7 +46,14 @@ export function Select({value, options, onChange, label, placeholder = '—', di
       window.removeEventListener('resize', position);
     };
   }, [open, close, position]);
-  useEffect(() => { if (open && active >= 0) menu.current?.querySelectorAll<HTMLElement>('.menu-item')[active]?.scrollIntoView({block: 'nearest'}); }, [open, active]);
+  // Przewija tylko samo menu: scrollIntoView ruszał też stronę, a przewinięcie strony zamyka listę.
+  useEffect(() => {
+    const box = menu.current;
+    const item = open && active >= 0 ? box?.querySelectorAll<HTMLElement>('.menu-item')[active] : undefined;
+    if (!box || !item) return;
+    if (item.offsetTop < box.scrollTop) box.scrollTop = item.offsetTop;
+    else if (item.offsetTop + item.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = item.offsetTop + item.offsetHeight - box.clientHeight;
+  }, [open, active]);
 
   const enabled = options.map((o, i) => (o.disabled ? -1 : i)).filter(i => i >= 0);
   const openAt = (index: number) => { if (disabled) return; setActive(index); setOpen(true); };
