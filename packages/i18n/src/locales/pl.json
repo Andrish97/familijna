@@ -175,8 +175,6 @@
   "account.username.invalid": "Nazwa: 3–20 znaków, litery, cyfry, kropka, myślnik, podkreślenie.",
   "account.username.reserved": "Ta nazwa jest zastrzeżona.",
   "account.username.cooldown": "Nazwę można zmieniać raz na godzinę. Następna zmiana o {time}.",
-  "account.language.title": "Język",
-  "account.language.hint": "W tym języku wysyłamy też maile konta.",
   "account.email.title": "Adres e-mail",
   "account.email.current": "Obecny adres",
   "account.email.new": "Nowy adres",
@@ -199,5 +197,7 @@
   "account.delete.text": "Usuwa konto i powiązane dane. Tej operacji nie da się cofnąć.",
   "account.delete.open": "Usuń konto",
   "account.delete.confirm": "Podaj hasło, żeby potwierdzić usunięcie konta.",
-  "account.delete.submit": "Usuń na zawsze"
+  "account.delete.submit": "Usuń na zawsze",
+  "account.look.title": "Wygląd i język",
+  "account.look.hint": "Domyślnie jak w przeglądarce i systemie. W wybranym języku wysyłamy też maile konta."
 }

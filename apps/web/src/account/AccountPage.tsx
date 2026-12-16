@@ -2,7 +2,7 @@
 // Ustawienia konta (zalążek): nazwa użytkownika, język, adres e-mail (zmiana i anulowanie), hasło,
 // wylogowanie i usunięcie konta. Hasło i usunięcie wymagają ponownego podania hasła (świeża sesja).
 import {useCallback, useEffect, useState, type FormEvent, type ReactNode} from 'react';
-import {Brand, Button, Field, Modal, Select, useI18n, useToast} from '@verseon/shared-ui';
+import {Brand, Button, Field, Modal, Select, ThemeSwitcher, useI18n, useToast} from '@verseon/shared-ui';
 import {LANG_LABELS, LANGS, normalizeLang} from '@verseon/i18n';
 import * as api from './api';
 import {AuthShell, errorKey, Status} from './Shell';
@@ -16,6 +16,7 @@ function Section({title, children, testId, danger = false}: {title: string; chil
   );
 }
 
+const LANG_ICONS: Record<string, string> = {pl: 'flag-pl', en: 'lang-en', uk: 'flag-ua'};
 const USERNAME_ERRORS: Record<string, string> = {invalid: 'account.username.invalid', reserved: 'account.username.reserved', taken: 'auth.err.username_taken', cooldown: 'account.username.cooldown'};
 
 export function AccountPage() {
@@ -108,7 +109,7 @@ export function AccountPage() {
   };
 
   return (
-    <AuthShell wide testId="account-page">
+    <AuthShell wide lang={false} testId="account-page">
       <header className="account-head">
         <Brand className="auth-brand" />
         <h1 className="auth-title">{t('account.title')}</h1>
@@ -125,10 +126,19 @@ export function AccountPage() {
         {nameMsg && <Status kind={nameMsg.kind} testId="username-msg">{nameMsg.text}</Status>}
       </Section>
 
-      <Section title={t('account.language.title')} testId="account-language">
-        <Select label={t('lang.label')} value={lang} onChange={v => void saveLang(v)} testId="account-lang"
-          options={LANGS.map(code => ({value: code, label: LANG_LABELS[code]}))} />
-        <p className="hint">{t('account.language.hint')}</p>
+      <Section title={t('account.look.title')} testId="account-language">
+        <div className="account-grid">
+          <div className="field">
+            <span className="field-label">{t('lang.label')}</span>
+            <Select label={t('lang.label')} value={lang} onChange={v => void saveLang(v)} testId="account-lang"
+              options={LANGS.map(code => ({value: code, label: LANG_LABELS[code], icon: LANG_ICONS[code]}))} />
+          </div>
+          <div className="field">
+            <span className="field-label">{t('theme.label')}</span>
+            <ThemeSwitcher />
+          </div>
+        </div>
+        <p className="hint">{t('account.look.hint')}</p>
       </Section>
 
       <Section title={t('account.email.title')} testId="account-email">

@@ -15,9 +15,9 @@ export interface ChannelConfig {
   turnstileSiteKey: string;
 }
 
-/** Testowy klucz Cloudflare (zawsze przechodzi, token testowy). Do czasu założenia widżetu. */
+/** Testowy klucz Cloudflare (zawsze przechodzi, token testowy). Dla testów i atrap. */
 export const TURNSTILE_TEST_SITEKEY = '1x00000000000000000000AA';
-const TURNSTILE_SITEKEY = TURNSTILE_TEST_SITEKEY;
+const TURNSTILE_SITEKEY = '0x4AAAAAAGzYId_u8WG-7lf1';
 
 const CONFIG: Record<Channel, ChannelConfig> = {
   production: {

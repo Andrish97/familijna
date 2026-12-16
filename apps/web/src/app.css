@@ -35,7 +35,8 @@
   .auth-actions > .btn { width: 100%; justify-content: center; }
   .auth-link { justify-self: start; }
   .auth-shell .callout { margin: 0; }
-  .auth-footer { justify-content: center; padding: 12px; font-size: 12px; opacity: .7; }
+  .account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .account-grid > .field { margin: 0; }
   .account-head { display: grid; gap: 4px; padding: 0 4px; }
   .account-head .hint { margin: 0; }
   .account-section { display: grid; gap: 10px; }

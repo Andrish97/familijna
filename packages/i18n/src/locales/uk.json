@@ -175,8 +175,6 @@
   "account.username.invalid": "Ім’я: 3–20 символів, літери, цифри, крапка, дефіс, підкреслення.",
   "account.username.reserved": "Це ім’я зарезервоване.",
   "account.username.cooldown": "Ім’я можна змінювати раз на годину. Наступна зміна о {time}.",
-  "account.language.title": "Мова",
-  "account.language.hint": "Цією мовою надсилаються й листи облікового запису.",
   "account.email.title": "Адреса e-mail",
   "account.email.current": "Поточна адреса",
   "account.email.new": "Нова адреса",
@@ -199,5 +197,7 @@
   "account.delete.text": "Видаляє обліковий запис і пов’язані дані. Цю дію не можна скасувати.",
   "account.delete.open": "Видалити обліковий запис",
   "account.delete.confirm": "Введіть пароль, щоб підтвердити видалення облікового запису.",
-  "account.delete.submit": "Видалити назавжди"
+  "account.delete.submit": "Видалити назавжди",
+  "account.look.title": "Вигляд і мова",
+  "account.look.hint": "Типово як у браузері та системі. Листи облікового запису теж надсилаються обраною мовою."
 }

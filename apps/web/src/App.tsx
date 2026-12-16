@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import type {AppInfo, DisplayInfo} from '@verseon/core';
-import {Brand, DialogProvider, I18nProvider, LangSwitcher, ThemeProvider, ThemeSwitcher, ToastProvider, TooltipLayer, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
+import {Brand, DialogProvider, I18nProvider, LangSwitcher, ThemeProvider, ToastProvider, TooltipLayer, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
 import {AccountPage} from './account/AccountPage';
 import {ConfirmPage, ResetPage} from './account/LinkPages';
 import {LoginPage} from './account/LoginPage';
@@ -78,7 +78,6 @@ function Shell() {
         <span className="topbar-spacer" />
         <a className="btn sm" href={route === '#/ui' ? '#/' : '#/ui'} data-testid="gallery-link">{t(route === '#/ui' ? 'gallery.back' : 'gallery.open')}</a>
         <a className="btn sm" href="/account/" data-testid="account-link">{t('account.title')}</a>
-        <ThemeSwitcher className="lang-pick" />
         <LangSwitcher className="lang-pick" />
       </header>
       {route === '#/ui' ? <Gallery /> : <main className="wrap app-main">

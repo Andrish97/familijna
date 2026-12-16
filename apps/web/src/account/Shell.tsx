@@ -4,7 +4,8 @@ import {useEffect, type ReactNode} from 'react';
 import {LangSwitcher, ThemeSwitcher, useI18n} from '@verseon/shared-ui';
 import type {MessageKey} from '@verseon/i18n';
 
-export function AuthShell({children, wide = false, testId}: {children: ReactNode; wide?: boolean; testId?: string}) {
+/** Bez stopki. Język i motyw w rogu tylko przed zalogowaniem; w ustawieniach konta język i motyw są w sekcji „Wygląd”. */
+export function AuthShell({children, wide = false, testId, lang = true}: {children: ReactNode; wide?: boolean; testId?: string; lang?: boolean}) {
   const {t} = useI18n();
   useEffect(() => {
     document.body.classList.add('auth-body');
@@ -13,9 +14,8 @@ export function AuthShell({children, wide = false, testId}: {children: ReactNode
   return (
     <>
       <div className="auth-corner auth-corner--left"><a className="btn sm" href="/">{t('auth.backHome')}</a></div>
-      <div className="auth-corner auth-corner--right"><ThemeSwitcher className="lang-pick" /><LangSwitcher className="lang-pick" /></div>
+      {lang && <div className="auth-corner auth-corner--right"><ThemeSwitcher className="lang-pick" /><LangSwitcher className="lang-pick" /></div>}
       <main className={'auth-shell' + (wide ? ' auth-shell--wide' : '')} data-testid={testId}>{children}</main>
-      <footer className="footer auth-footer"><span>© 2026 VerseOn</span></footer>
     </>
   );
 }

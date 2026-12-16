@@ -175,8 +175,6 @@
   "account.username.invalid": "Username: 3–20 characters, letters, digits, dot, hyphen, underscore.",
   "account.username.reserved": "This username is reserved.",
   "account.username.cooldown": "You can change your username once an hour. Next change at {time}.",
-  "account.language.title": "Language",
-  "account.language.hint": "Account emails are sent in this language too.",
   "account.email.title": "Email address",
   "account.email.current": "Current address",
   "account.email.new": "New address",
@@ -199,5 +197,7 @@
   "account.delete.text": "Deletes your account and related data. This cannot be undone.",
   "account.delete.open": "Delete account",
   "account.delete.confirm": "Enter your password to confirm deleting the account.",
-  "account.delete.submit": "Delete forever"
+  "account.delete.submit": "Delete forever",
+  "account.look.title": "Appearance and language",
+  "account.look.hint": "By default this follows your browser and system. Account emails are sent in the chosen language too."
 }
