@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-001–004 · wznowienie
+
+Potwierdzono ponowne pobranie archiwum obu historii. Przygotowano oddzielne puste indeksy strony i panelu. W jednorazowym środowisku testowym potwierdzono rejestrację, logowanie i reset na syntetycznych kontach z lokalnym odbiornikiem poczty. Nie potwierdzono pełnego zamknięcia poprzednich usług ani gotowości stałych środowisk. Dowody i procedury w prywatnym rejestrze VO-004.
+
 ## 2026-12-15 · VO-001 · archiwum
 
 Dwa archiwa Git zapisano w prywatnym repozytorium. Sprawdzono zgodność zdalnych identyfikatorów 73 plików z lokalnymi, sumy SHA-256 oraz odtworzenie obu historii z lokalnych pakietów. Zakres kontroli obejmuje Git. Nie potwierdzono uruchomienia całej usługi na czystej instalacji. Dowód i instrukcja znajdują się w prywatnej karcie VO-001.

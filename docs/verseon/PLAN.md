@@ -4,7 +4,7 @@ Wersja odniesienia 1.6, §§ 26–28. Kolejność zmieniona po decyzji właścic
 
 | Etap | Zakres | Minimalna próba odbiorowa |
 |---|---|---|
-| [0](etapy/00-przejscie.md) | Tożsamość i przejście | Odtworzenie archiwum, zamknięcie dawnych wejść i brak nieuzasadnionych starych nazw w aktywnej konfiguracji |
+| [0](etapy/00-przejscie.md) | Tożsamość, przejście i podstawa kont według [ADR-005](decyzje/005-wydanie.md) | Odtworzenie archiwum, zamknięcie dawnych wejść i brak nieuzasadnionych starych nazw w aktywnej konfiguracji. Próba izolacji, Auth, poczty i wycofania przed promocją |
 | A | Audyty i prototypy, §26 | Raport z porównania silników desktopowych na tych samych plikach i sprzęcie. Przetestowane okna, monitory, prezentacje, LAN, OBS, P2P i TURN. Ograniczenia zapisane przed wyborem |
 | B | Dokończenie infrastruktury, §§24–25 | Próba izolacji z [ADR-003](decyzje/003-srodowiska.md), zatrzymanie testów i odtworzenie poprzedniego wydania |
 | C | Fundament, §§16–17 i 20–23 | Czysta instalacja desktopowa bez internetu i konta otwiera projekt po restarcie. Web działa niezależnie |

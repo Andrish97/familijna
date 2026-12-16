@@ -1,8 +1,12 @@
-# Przekazanie · 2026-12-15
+# Przekazanie · 2026-12-16
 
 **Etap 0 w toku.** Obowiązuje [ADR-001](decyzje/001-tozsamosc.md). Najpierw porządkujemy tożsamość produktu, także nazwy techniczne. Rozwój funkcji jest wstrzymany do zamknięcia [etapu 0](etapy/00-przejscie.md).
 
-## Najbliższe zadanie VO-001
+## VO-002–004 · wznowienie
+
+Na gałęzi `verseon/vo-004-infra` powstały puste indeksy zgodnie z [ADR-005](decyzje/005-wydanie.md). Nie zostały opublikowane. Najpierw otwórz prywatne przekazanie serwera i dokończ kontrolę dostępu oraz wyłączenia starych usług. Potem sprawdź izolację prywatnych testów i powrót. Bez akceptacji nie promuj wydania.
+
+## Równolegle VO-001
 
 Otwórz prywatną kartę VO-001 i ustal zakres brakujących uprawnień bazy. Przed wyłączeniem źródła zabezpiecz potrzebne metadane. Na pustej instalacji sprawdź syntetyczne konto i przykładową rozgrywkę. Wpisz oddzielne wyniki dla odtworzenia Git i uruchomienia usługi. [ADR-002](decyzje/002-archiwum.md) określa zakres danych.
 
