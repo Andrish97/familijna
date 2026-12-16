@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-022 · konta, poczta konta i wsparcie w bazie
+
+Migracja 0002 zakłada profile z nazwą użytkownika, logowanie nazwą, blokady maili (1 h na reset, potwierdzenie i zmianę adresu), stan adresu, anulowanie zmiany adresu, usuwanie konta, dostawców poczty z limitami, lekkie logi oraz zgłoszenia i skrzynkę. Teksty maili konta są w `@verseon/i18n` (pl, en, uk). Wysyłkę wykonuje funkcja kont na serwerze, wywoływana przez hak GoTrue. Na stagingu migracja jest nałożona, a próba `tests/staging` przechodzi: rejestracja, logowanie nazwą, reset, zmiana adresu, usunięcie konta. Produkcja nie wysyła maili konta do czasu zgody właściciela. Szczegóły w prywatnym dzienniku.
+
 ## 2026-12-16 · VO-021 · konta i maile testów na stagingu, nazwa zespołu Access
 
 Testy z `tests/staging` zakładają konta `ci+…@test.verseon.app` na prawdziwym stagingu i sprawdzają rejestrację, reset hasła i zmianę adresu z odczytem lokalnej skrzynki stagingu przez Access. Serwer usuwa te konta przy zatrzymaniu stagingu. Przebieg jest zielony, po nim usunięto 3 konta. Workflow uruchamia testy co noc. Zespół Access nazywa się teraz `verseon.cloudflareaccess.com`. Audyt nazw w Cloudflare nie znalazł dawnej marki poza zatwierdzonymi domenami zakończenia (VO-005). Szczegóły w prywatnym dzienniku.

@@ -92,7 +92,7 @@ Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Aplikacja ni
 
 - **Konta:** wyłącznie `ci+<przebieg>-<znacznik>@test.verseon.app`, zakładane przez testy. Serwer usuwa je przy zatrzymaniu stagingu, a przy starcie usuwa konta starsze niż godzina. Inne konta stagingu zostają.
 - **Poczta:** Auth stagingu wysyła do lokalnej skrzynki na serwerze, więc nic nie wychodzi na zewnątrz i nie są potrzebne reguły poczty w Cloudflare. Testy czytają skrzynkę przez `api-test.verseon.app/_inbox/api/v1/…`: tylko odczyt i usuwanie, za Access. Po teście usuwają swoje wiadomości.
-- **Zakres:** rejestracja i logowanie, reset hasła mailem (link działa raz), zmiana adresu potwierdzana mailem. Potwierdzenie rejestracji mailem sprawdza izolowana próba Auth (staging ma rejestrację bez potwierdzenia, VO-015). Maile produkcyjne sprawdzimy po podłączeniu poczty (ADR-004).
+- **Zakres:** rejestracja z nazwą i logowanie nazwą przez funkcje kont, reset hasła linkiem `/login/reset/` (działa raz, po zmianie przychodzi powiadomienie), zmiana adresu (link tylko na nowy adres, stary dostaje powiadomienie), usunięcie konta po ponownym potwierdzeniu hasłem. Maile wysyła funkcja kont przez hak GoTrue do skrzynki stagingu. Potwierdzenie rejestracji mailem sprawdza próba funkcji w CI prywatnego repozytorium (staging ma rejestrację bez potwierdzenia, VO-015). Maile produkcyjne wychodzą dopiero po zgodzie właściciela.
 
 ## Przepływ zmiany
 
