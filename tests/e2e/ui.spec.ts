@@ -137,7 +137,7 @@ test('kontrola rozmiaru okna blokuje i wraca', async ({page}) => {
 });
 
 test('podpowiedź z title', async ({page}) => {
-  await page.getByRole('button', {name: 'Kopiuj'}).hover();
+  await page.getByTestId('gallery-buttons').locator('.btn-group').getByRole('button', {name: 'Kopiuj'}).hover();
   await expect(page.locator('.app-tooltip')).toHaveText('Kopiuj');
 });
 
@@ -148,4 +148,18 @@ test('szuflada w wąskim oknie: Escape zamyka', async ({page}) => {
   await expect(page.locator('.drawer')).toHaveClass(/is-open/);
   await page.keyboard.press('Escape');
   await expect(page.locator('.drawer')).toHaveCount(0);
+});
+
+test('ikony z animacją: części i stany z rodzica', async ({page}) => {
+  const row = page.getByTestId('gallery-anim');
+  await expect(row.locator('svg[data-icon-animation]')).toHaveCount(5);
+  const menu = row.locator('button').first();
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  const save = page.getByTestId('anim-save');
+  await save.click();
+  await expect(save).toHaveAttribute('aria-busy', 'true');
+  await expect(save).toHaveAttribute('data-icon-state', 'saved');
+  await expect(save.locator('[data-icon-part="check"]')).toHaveCSS('opacity', '1');
+  await expect(row.locator('svg[data-icon-animation="steam"]')).toHaveAttribute('data-icon-running', '');
 });

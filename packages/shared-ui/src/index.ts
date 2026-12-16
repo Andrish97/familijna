@@ -1,4 +1,4 @@
-export {Icon, iconNames} from './icon';
+export {Icon, iconNames, isAnimatedIcon} from './icon';
 export {I18nProvider, LangSwitcher, useI18n, initialLang, LANG_STORAGE_KEY} from './i18n';
 export {Select, type SelectOption} from './select';
 export {Modal, DialogProvider, useDialogs, type ModalAction} from './modal';

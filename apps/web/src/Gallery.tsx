@@ -16,6 +16,12 @@ export function Gallery() {
   const [drawer, setDrawer] = useState(false);
   const [guard, setGuard] = useState(false);
   const [result, setResult] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [shown, setShown] = useState(false);
+  const [saving, setSaving] = useState<'' | 'busy' | 'saved'>('');
+  const [copying, setCopying] = useState(false);
+  const save = () => { setSaving('busy'); setTimeout(() => setSaving('saved'), 700); setTimeout(() => setSaving(''), 2200); };
+  const copy = () => { setCopying(true); setTimeout(() => setCopying(false), 500); };
   const options = [{value: 'songs', label: t('gallery.option1')}, {value: 'verses', label: t('gallery.option2')}, {value: 'notices', label: t('gallery.option3'), dirty: true}];
   const items = options.filter(o => o.label.toLowerCase().includes(query.toLowerCase()));
 
@@ -36,6 +42,13 @@ export function Gallery() {
           <Button disabled>{t('gallery.save')}</Button>
           <Menu label={t('ui.menu')} testId="gallery-menu" onSelect={id => setResult(id)}
             items={[{id: 'edit', label: t('gallery.edit'), icon: 'pencil'}, {id: 'copy', label: t('gallery.copy'), icon: 'copy'}, {id: 'delete', label: t('gallery.delete'), icon: 'trash', danger: true}]} />
+        </div>
+        <div className="gallery-row" data-testid="gallery-anim" aria-label={t('gallery.anim.title')}>
+          <Button icon="hamburger" size="sm" title={t('gallery.anim.menu')} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)} />
+          <Button icon="eye" size="sm" title={t('gallery.anim.password')} aria-pressed={shown} onClick={() => setShown(v => !v)} />
+          <Button icon="save" kind="gold" busy={saving === 'busy'} data-icon-state={saving === 'saved' ? 'saved' : undefined} onClick={save} data-testid="anim-save">{t('gallery.save')}</Button>
+          <Button icon="copy" busy={copying} onClick={copy}>{t('gallery.copy')}</Button>
+          <Button icon="coffee" kind="plain">{t('gallery.anim.coffee')}</Button>
         </div>
         <p className="gallery-marks" data-testid="gallery-marks">
           <Brand /> <span className="badge">3</span> <span className="badge">12</span> <span className="badge badge--muted">128</span>

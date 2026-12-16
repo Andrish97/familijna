@@ -62,5 +62,9 @@
   "gallery.copy": "Kopiuj",
   "gallery.checkbox": "Pokaż numery wersetów",
   "gallery.checkboxHint": "Na ekranie wyjścia i w podglądzie",
-  "gallery.back": "Wróć do aplikacji"
+  "gallery.back": "Wróć do aplikacji",
+  "gallery.anim.menu": "Menu",
+  "gallery.anim.password": "Pokaż hasło",
+  "gallery.anim.coffee": "Postaw kawę",
+  "gallery.anim.title": "Ikony z animacją"
 }

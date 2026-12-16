@@ -62,5 +62,9 @@
   "gallery.copy": "Copy",
   "gallery.checkbox": "Show verse numbers",
   "gallery.checkboxHint": "On the output screen and in preview",
-  "gallery.back": "Back to the app"
+  "gallery.back": "Back to the app",
+  "gallery.anim.menu": "Menu",
+  "gallery.anim.password": "Show password",
+  "gallery.anim.coffee": "Buy me a coffee",
+  "gallery.anim.title": "Animated icons"
 }

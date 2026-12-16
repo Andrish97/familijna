@@ -88,7 +88,7 @@ export function Select({value, options, onChange, label, placeholder = '—', di
         aria-controls={id} aria-label={label} title={current?.label} onClick={() => (open ? close() : openAt(options.indexOf(current!)))} onKeyDown={onKey}
         aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined}>
         <span className="ui-select-label">{current?.icon && <Icon name={current.icon} />}{current ? current.label : placeholder}</span>
-        <span className="ui-select-caret"><Icon name="caret-down" /></span>
+        <span className="ui-select-caret"><Icon name="caret-down" animated /></span>
       </button>
       {open && (
         <div ref={menu} id={id} className="ui-select-menu" role="listbox" aria-label={label} style={placementStyle(place)}>

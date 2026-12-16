@@ -10,7 +10,7 @@ export function Button({icon, kind, size, busy = false, className = '', children
   const cls = [kind === 'plain' ? 'btn-plain' : 'btn', kind && kind !== 'plain' ? kind : '', size ?? '', busy ? 'is-busy' : '', className].filter(Boolean).join(' ');
   return (
     <button type={type} className={cls} disabled={disabled || busy} aria-busy={busy || undefined} {...rest}>
-      {icon && <Icon name={icon} />}{children !== undefined && children !== null && <span>{children}</span>}
+      {icon && <Icon name={icon} animated />}{children !== undefined && children !== null && <span>{children}</span>}
     </button>
   );
 }

@@ -62,5 +62,9 @@
   "gallery.copy": "Копіювати",
   "gallery.checkbox": "Показувати номери віршів",
   "gallery.checkboxHint": "На екрані виводу та в попередньому перегляді",
-  "gallery.back": "Назад до застосунку"
+  "gallery.back": "Назад до застосунку",
+  "gallery.anim.menu": "Меню",
+  "gallery.anim.password": "Показати пароль",
+  "gallery.anim.coffee": "Пригостити кавою",
+  "gallery.anim.title": "Анімовані іконки"
 }
