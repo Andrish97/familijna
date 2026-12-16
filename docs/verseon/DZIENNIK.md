@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-021 · konta i maile testów na stagingu, nazwa zespołu Access
+
+Testy z `tests/staging` zakładają konta `ci+…@test.verseon.app` na prawdziwym stagingu i sprawdzają rejestrację, reset hasła i zmianę adresu z odczytem lokalnej skrzynki stagingu przez Access. Serwer usuwa te konta przy zatrzymaniu stagingu. Przebieg jest zielony, po nim usunięto 3 konta. Workflow uruchamia testy co noc. Zespół Access nazywa się teraz `verseon.cloudflareaccess.com`. Audyt nazw w Cloudflare nie znalazł dawnej marki poza zatwierdzonymi domenami zakończenia (VO-005). Szczegóły w prywatnym dzienniku.
+
 ## 2026-12-16 · VO-020 · wspólne komponenty i wygląd
 
 Powstał pakiet `@verseon/shared-ui`: komponenty React na klasach wspólnych stylów (okna, arkusze, potwierdzenia, listy wyboru, menu, podpowiedzi, komunikaty, szuflada, zakładki, pola, wyszukiwarka, kontrola rozmiaru okna, wybór języka). Galeria jest pod `#/ui`, a 12 testów e2e ją sprawdza. Właściciel wybrał ikonę (książka z ekranem), znak „VerseOn” i mniejszą gęstość interfejsu. Powłoka bez górnego paska czeka na akceptację. Opis: [ADR-009](decyzje/009-wyglad.md).

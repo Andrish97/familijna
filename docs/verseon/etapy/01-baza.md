@@ -43,3 +43,4 @@ Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), b
 | VO-018 | Migracje bazy: silnik z rejestrem, próba w CI, staging przy starcie. Produkcja po akceptacji właściciela |
 | VO-019 | Wdrażanie web: staging z main, produkcja z commita stagingu po akceptacji, powrót sprawdzony |
 | VO-020 | `shared-ui` z galerią `#/ui` i testami e2e. Ikona, znak i gęstość według [ADR-009](../decyzje/009-wyglad.md) |
+| VO-021 | Konta i maile konta na prawdziwym stagingu (testy co noc, sprzątanie kont przez serwer). Zespół Access `verseon`, audyt nazw w Cloudflare czysty |
