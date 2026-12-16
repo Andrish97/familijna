@@ -18,13 +18,14 @@ CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestr
 
 **Następny krok:**
 
-1. Silnik migracji bazy, wdrażanie aplikacji web, testy na API stagingu, kanał aktualizacji desktopu, system zgłoszeń.
+1. Wdrażanie aplikacji web, testy na API stagingu, kanał aktualizacji desktopu, system zgłoszeń.
 2. Sprawdzić nocną kopię i utrzymanie.
 3. Zrobić VO-008, gdy będzie klucz odszyfrowania.
 4. Zacząć etap A: pomiary okien wyjść A5 i inwentaryzację edytora A3.
 
 **Po stronie właściciela:**
 
+- zgoda na pierwszą migrację produkcji (`0001_baseline`, sam komentarz schematu);
 - klucze podpisu aktualizacji dla obu kanałów;
 - środowisko `production-release` z wymaganym zatwierdzeniem.
 

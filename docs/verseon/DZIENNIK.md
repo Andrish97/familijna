@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-018 · migracje bazy
+
+Powstał silnik wersjonowanych migracji (`infra/migrate.py`) z rejestrem sum kontrolnych i próbą w CI na tym samym obrazie Postgres co serwer. Próba obejmuje zastosowanie, ponowienie, wycofanie błędnej migracji i wykrycie zmiany pliku. Staging stosuje migracje z main przy każdym starcie. Pierwsza migracja weszła na staging. Produkcja dostaje migracje osobną operacją po akceptacji właściciela. Opis: [silniki pracy](silniki.md).
+
 ## 2026-12-16 · VO-017 · API stagingu za Access dla testów
 
 api-test.verseon.app prowadzi do bramki stagingu na serwerze, za Access z logowaniem GitHub i kontrolą tokenu na serwerze. Studio (supabase.verseon.app) działa tak samo. Automat testów tworzy na czas przebiegu token serwisowy Access ważny tylko dla api-test i po przebiegu go usuwa. Próba przeszła: bez tokenu odmowa, z tokenem Auth stagingu odpowiada, inne ścieżki zamknięte. Szczegóły w prywatnym dzienniku VO-017.

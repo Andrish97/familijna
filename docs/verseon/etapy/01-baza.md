@@ -40,3 +40,4 @@ Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), b
 | VO-015 | Staging: rejestracja bez potwierdzenia maila, potwierdzona próbą w automacie stagingu. Produkcja bez zmian |
 | VO-016 | Panel administracyjny, Cockpit i Portainer za Access z logowaniem GitHub i kontrolą tokenu na serwerze. Polityka właściciela ustawiona, Studio działa |
 | VO-017 | api-test za Access i bramką serwera. Testy CI z tokenem serwisowym na czas przebiegu. Próba zielona |
+| VO-018 | Migracje bazy: silnik z rejestrem, próba w CI, staging przy starcie. Produkcja po akceptacji właściciela |
