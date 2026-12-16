@@ -38,4 +38,5 @@ Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), b
 | VO-012–013 | Szkielet Electron i smoke z buildu oraz spakowanej aplikacji. Zielone na Ubuntu, Windows i macOS |
 | VO-014 | Workflow wydania stabilnego (szkic po akceptacji), prywatne instalatory testowe (zielone na trzech systemach), podpis Ed25519 sprawdzony na kluczu jednorazowym. Klucze kanałów generuje właściciel. Kanał aktualizacji przy pierwszym wydaniu |
 | VO-015 | Staging: rejestracja bez potwierdzenia maila, potwierdzona próbą w automacie stagingu. Produkcja bez zmian |
-| VO-016 | Panel administracyjny, Cockpit i Portainer za Access z logowaniem GitHub i kontrolą tokenu na serwerze. Czeka na adres właściciela |
+| VO-016 | Panel administracyjny, Cockpit i Portainer za Access z logowaniem GitHub i kontrolą tokenu na serwerze. Polityka właściciela ustawiona, Studio działa |
+| VO-017 | api-test za Access i bramką serwera. Testy CI z tokenem serwisowym na czas przebiegu. Próba zielona |

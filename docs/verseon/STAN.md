@@ -14,17 +14,16 @@
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
 
-CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestracją bez maila (VO-015) są zielone.
+CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestracją bez maila (VO-015) są zielone. Panele i API stagingu są za Access, a testy CI wchodzą tokenem ważnym na czas przebiegu (VO-016, VO-017).
 
 **Następny krok:**
 
+1. Silnik migracji bazy, wdrażanie aplikacji web, testy na API stagingu, kanał aktualizacji desktopu, system zgłoszeń.
 1. Sprawdzić nocną kopię i utrzymanie.
 2. Zrobić VO-008, gdy będzie klucz odszyfrowania.
 3. Zacząć etap A: pomiary okien wyjść A5 i inwentaryzację edytora A3.
 
 **Po stronie właściciela:**
-
-- adres konta GitHub jako sekret, aby otworzyć panele za Access (VO-016);
 
 - klucze podpisu aktualizacji dla obu kanałów;
 - środowisko `production-release` z wymaganym zatwierdzeniem.

@@ -2,9 +2,13 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-017 · API stagingu za Access dla testów
+
+api-test.verseon.app prowadzi do bramki stagingu na serwerze, za Access z logowaniem GitHub i kontrolą tokenu na serwerze. Studio (supabase.verseon.app) działa tak samo. Automat testów tworzy na czas przebiegu token serwisowy Access ważny tylko dla api-test i po przebiegu go usuwa. Próba przeszła: bez tokenu odmowa, z tokenem Auth stagingu odpowiada, inne ścieżki zamknięte. Szczegóły w prywatnym dzienniku VO-017.
+
 ## 2026-12-16 · VO-016 · panele serwera za Access
 
-Na wzór poprzedniego projektu panel administracyjny, Cockpit i Portainer działają pod osobnymi adresami. Wszystkie stoją za Cloudflare Access z logowaniem kontem GitHub właściciela. Serwer dodatkowo sprawdza token Access, więc wejście z pominięciem Cloudflare kończy się odmową. Wszystkie trzy adresy przekierowują do logowania. Do czasu wskazania adresu właściciela Access odmawia wszystkim. Szczegóły w prywatnym dzienniku VO-016.
+Na wzór poprzedniego projektu panel administracyjny, Cockpit i Portainer działają pod osobnymi adresami. Wszystkie stoją za Cloudflare Access z logowaniem kontem GitHub właściciela. Serwer dodatkowo sprawdza token Access, więc wejście z pominięciem Cloudflare kończy się odmową. Wszystkie trzy adresy przekierowują do logowania. Polityka właściciela jest ustawiona. Szczegóły w prywatnym dzienniku VO-016.
 
 ## 2026-12-16 · VO-009–015 · fundament, silniki testów i wydań
 
