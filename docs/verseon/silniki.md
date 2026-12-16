@@ -15,7 +15,7 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `packages/core` | Kanały (adresy API i strony), typy mostu desktopowego |
 | `apps/web` | Interfejs React + Vite, wspólny dla przeglądarki i desktopu. Ścisła polityka CSP |
 | `apps/desktop` | Proces główny i preload Electron, protokół `app://verseon`, weryfikacja podpisu aktualizacji, konfiguracja instalatorów |
-| `tests/` | Playwright: `e2e` (strona i interfejs), `screens` (zrzuty), `desktop` (smoke Electron) |
+| `tests/` | Playwright: `e2e` (strona i interfejs), `screens` (zrzuty), `desktop` (smoke Electron). `staging` (node:test, bez zależności): konta i maile konta na prawdziwym stagingu |
 | `infra/migrations` | Wersjonowane migracje bazy (`NNNN_nazwa.sql`) i silnik `infra/migrate.py` |
 | `verseon/site` | Pusta strona produkcyjna do czasu pierwszego wydania |
 
@@ -69,6 +69,14 @@ Aplikację web wdraża prywatny workflow „VerseOn · aplikacja web” z wybran
 3. **powrót**: poprzednia wersja jednym uruchomieniem.
 
 Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Aplikacja nie powinna zakładać innej ścieżki bazowej niż `./`.
+
+## Testy na stagingu
+
+`tests/staging` uruchamia prywatny workflow „VerseOn · API stagingu” po starcie stagingu, ręcznie i co noc, z main tego repozytorium. Workflow tworzy token Access ważny przez czas przebiegu i po przebiegu go usuwa. Lokalnie, bez tokenu, testy są pomijane.
+
+- **Konta:** wyłącznie `ci+<przebieg>-<znacznik>@test.verseon.app`, zakładane przez testy. Serwer usuwa je przy zatrzymaniu stagingu, a przy starcie usuwa konta starsze niż godzina. Inne konta stagingu zostają.
+- **Poczta:** Auth stagingu wysyła do lokalnej skrzynki na serwerze, więc nic nie wychodzi na zewnątrz i nie są potrzebne reguły poczty w Cloudflare. Testy czytają skrzynkę przez `api-test.verseon.app/_inbox/api/v1/…`: tylko odczyt i usuwanie, za Access. Po teście usuwają swoje wiadomości.
+- **Zakres:** rejestracja i logowanie, reset hasła mailem (link działa raz), zmiana adresu potwierdzana mailem. Potwierdzenie rejestracji mailem sprawdza izolowana próba Auth (staging ma rejestrację bez potwierdzenia, VO-015). Maile produkcyjne sprawdzimy po podłączeniu poczty (ADR-004).
 
 ## Przepływ zmiany
 
