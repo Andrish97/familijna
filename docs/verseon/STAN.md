@@ -4,6 +4,10 @@
 
 **Etap 0 w toku.** Obowiązuje [ADR-006](decyzje/006-domena.md). Najpierw porządkujemy tożsamość produktu, także nazwy techniczne. Rozwój funkcji jest wstrzymany do zamknięcia [etapu 0](etapy/00-przejscie.md).
 
+## VO-007 · teraz
+
+Plan przygotowania środowiska do dalszego programowania jest w [karcie bazy pracy](etapy/01-baza.md). Pierwszy krok to osobny zasobnik kopii. Kod przełączenia czeka na gałęzi `claude/lucid-cori-7ba5gm` w obu repozytoriach. Właściciel tworzy zasobnik i klucz, operator uruchamia sprawdzenie i przełączenie według prywatnego dziennika VO-007. Następnie VO-008 i inwentaryzacja VO-009.
+
 ## VO-002–005 · wznowienie
 
 Repozytoria noszą nazwy `verseon` i `verseon-server`. Zgodnie z [ADR-007](decyzje/007-czysty-start.md) kod poprzedniego produktu pozostaje wzorcem w archiwum. Na main są dwa puste indeksy. Test strony, pakowanie, izolacja środowisk, logowanie i zatrzymanie testów przeszły próby. Brak publicznego wydania.

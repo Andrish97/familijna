@@ -11,6 +11,7 @@ VerseOn służy do przygotowania i prowadzenia prezentacji podczas nabożeństw.
 | Co robimy teraz i czego jeszcze nie potwierdziliśmy? | [Przekazanie](STAN.md) |
 | Który etap od czego zależy i po czym poznamy, że działa? | [Plan i kryteria odbioru](PLAN.md) |
 | Jak przeprowadzić pierwsze przejście? | [Etap 0](etapy/00-przejscie.md) |
+| Jak przygotować środowisko do dalszego programowania? | [Baza pracy](etapy/01-baza.md) |
 | Dlaczego przyjęliśmy takie rozwiązanie? | [Rejestr decyzji](decyzje/README.md) |
 | Jak utrzymać spójność między zadaniami? | [Zasady pracy](PROCES.md) |
 | Co zweryfikowano i kiedy? | [Dziennik](DZIENNIK.md) |

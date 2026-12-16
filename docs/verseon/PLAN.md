@@ -17,6 +17,8 @@ Wersja odniesienia 1.6, §§ 26–28. Kolejność zmieniona po decyzji właścic
 | J | Konta, synchronizacja i prawa, §§16–19 | Rozwiązanie konfliktu dwóch kopii bez utraty oryginału, kontrola dostępu do katalogu i sprawdzenie uprawnień po wylogowaniu |
 | K | Wydanie, §§23–25 i 28 | Prywatna próba całego nabożeństwa, instalacja, aktualizacja, powrót do stabilnej wersji, komplet pomocy i wyników dla wspieranych platform |
 
+Przygotowanie środowiska pracy, testów i wydań opisuje [karta bazy pracy](etapy/01-baza.md). Łączy końcówkę etapu 0 z przygotowaniem etapów A–C.
+
 ## Jak rozstrzygać ryzyka etapu A
 
 - **A1–A2** — zinwentaryzować wspólne komponenty i usługi. Dla każdej pozycji podać zależności, licencję, test oraz decyzję o zachowaniu, adaptacji lub wycofaniu.

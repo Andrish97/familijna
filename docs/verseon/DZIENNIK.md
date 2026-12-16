@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-007 · plan bazy i zasobnik kopii
+
+Spisano [plan przygotowania środowiska](etapy/01-baza.md) z zadaniami VO-007–015. Przygotowano automat przełączenia kopii produkcji do osobnego zasobnika z trybem sprawdzenia, powrotem przy błędzie i trybem cofnięcia. Logikę sprawdzono lokalnie na atrapach magazynu. Na serwerze nie wykonano jeszcze przełączenia, bo zasobnik i klucz tworzy właściciel. Szczegóły w prywatnym dzienniku VO-007.
+
 ## 2026-12-16 · VO-002–005 · czysty start
 
 Przyjęto [ADR-007](decyzje/007-czysty-start.md). Sprawdzono [pustą stronę](https://github.com/Andrish97/verseon/actions/runs/49783582867), pakowanie obu indeksów i rozdzielenie środowisk w próbie prywatnej. Usunięto dawne reguły scalania wersji i service workera. Szczegóły prób i procedury powrotu zapisano w prywatnym dzienniku migracji. [Przekazanie](STAN.md) zawiera dalsze zadania.
