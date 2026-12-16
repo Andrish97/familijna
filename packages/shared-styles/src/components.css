@@ -3098,6 +3098,26 @@
     }
     .drawer.is-open { transform: translateX(0); visibility: visible; }
   }
+  /* Panel wysuwany na każdej szerokości (.is-float): z prawej, na całą wysokość, nad treścią.
+     Komponent Drawer w shared-ui; szuflada układu strony to zwykłe .drawer bez .is-float. */
+  .drawer-scrim.is-float {
+    position: fixed; inset: 0; z-index: calc(var(--z-drawer) - 1); display: block;
+    padding: 0; border: 0; background: var(--scrim);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity var(--dur-base) ease, visibility var(--dur-base);
+  }
+  .drawer-scrim.is-float.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+  .drawer.is-float {
+    position: fixed; z-index: var(--z-drawer); top: 0; right: 0; bottom: 0; left: auto;
+    box-sizing: border-box; width: min(360px, 90vw); overflow: auto;
+    padding: 16px calc(14px + env(safe-area-inset-right, 0px)) calc(16px + var(--safe-bottom)) 14px;
+    border: 1px solid var(--line); border-right: 0; border-radius: var(--r-md) 0 0 var(--r-md);
+    background: var(--surface-1); box-shadow: var(--shadow-card);
+    transform: translateX(105%); visibility: hidden;
+    transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base);
+  }
+  .drawer.is-float.is-open { transform: translateX(0); visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { .drawer.is-float, .drawer-scrim.is-float { transition: none; } }
 }
 
 /* ── Pomiary na żywo (core/geometry.js) ────────────────────────────

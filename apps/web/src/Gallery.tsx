@@ -91,9 +91,9 @@ export function Gallery() {
         actions={[{value: 'cancel', label: t('ui.cancel'), icon: 'close'}, {value: 'ok', label: t('gallery.save'), icon: 'check', kind: 'gold', run: () => (name.trim() ? true : t('gallery.name.error'))}]}>
         <Field label={t('gallery.name')}>{({id}) => <input id={id} className="inp" value={name} onChange={e => setName(e.target.value)} data-autofocus />}</Field>
       </Modal>
-      {drawer && <Drawer open={drawer} onClose={() => setDrawer(false)} label={t('gallery.drawer')}>
+      <Drawer open={drawer} onClose={() => setDrawer(false)} label={t('gallery.drawer')}>
         <div className="choice-list"><Button icon="close" onClick={() => setDrawer(false)}>{t('ui.close')}</Button></div>
-      </Drawer>}
+      </Drawer>
     </main>
   );
 }

@@ -156,12 +156,11 @@ export function Drawer({open, onClose, children, label}: {open: boolean; onClose
     document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('keydown', onKey); (opener.current as HTMLElement | null)?.focus?.(); };
   }, [open, onClose]);
-  return (
+  return createPortal(
     <>
-      <button type="button" className={'drawer-scrim' + (open ? ' is-open' : '')} aria-hidden="true" tabIndex={-1} onClick={onClose} />
-      <aside ref={panel} className={'drawer' + (open ? ' is-open' : '')} aria-label={label} inert={!open || undefined}>{children}</aside>
-    </>
-  );
+      <button type="button" className={'drawer-scrim is-float' + (open ? ' is-open' : '')} aria-hidden="true" tabIndex={-1} onClick={onClose} />
+      <aside ref={panel} className={'drawer is-float' + (open ? ' is-open' : '')} aria-label={label} inert={!open || undefined} data-testid="drawer">{children}</aside>
+    </>, document.body);
 }
 
 export interface BlockingAction {key: string; label: string; icon?: string; accent?: boolean; onClick: () => void}

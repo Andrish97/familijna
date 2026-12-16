@@ -141,14 +141,26 @@ test('podpowiedź z title', async ({page}) => {
   await expect(page.locator('.app-tooltip')).toHaveText('Kopiuj');
 });
 
-test('szuflada w wąskim oknie: Escape zamyka', async ({page}) => {
-  await page.setViewportSize({width: 800, height: 900});
-  await tab(page, 'Okna i komunikaty');
-  await page.getByTestId('open-drawer').click();
-  await expect(page.locator('.drawer')).toHaveClass(/is-open/);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.drawer')).toHaveCount(0);
-});
+for (const width of [800, 1400]) {
+  test(`panel boczny nad treścią (${width} px): Escape i tło zamykają`, async ({page}) => {
+    await page.setViewportSize({width, height: 900});
+    await tab(page, 'Okna i komunikaty');
+    const drawer = page.getByTestId('drawer');
+    await page.getByTestId('open-drawer').click();
+    await expect(drawer).toHaveClass(/is-open/);
+    await expect(drawer).toHaveCSS('position', 'fixed');
+    await expect.poll(async () => {
+      const box = await drawer.boundingBox();
+      return box && [Math.round(box.x + box.width), Math.round(box.height)];
+    }).toEqual([width, 900]);
+    await page.keyboard.press('Escape');
+    await expect(drawer).not.toHaveClass(/is-open/);
+    await expect(drawer).toBeHidden();
+    await page.getByTestId('open-drawer').click();
+    await page.mouse.click(10, 450);
+    await expect(drawer).toBeHidden();
+  });
+}
 
 test('ikony z animacją: części i stany z rodzica', async ({page}) => {
   const row = page.getByTestId('gallery-anim');
