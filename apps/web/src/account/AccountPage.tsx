@@ -6,6 +6,7 @@ import {Brand, Button, Field, Modal, Select, ThemeSwitcher, useI18n, useToast} f
 import {LANG_LABELS, LANGS, normalizeLang} from '@verseon/i18n';
 import * as api from './api';
 import {AuthShell, errorKey, Status} from './Shell';
+import {LeaseBusy, useLease} from './session';
 
 function Section({title, children, testId, danger = false}: {title: string; children: ReactNode; testId?: string; danger?: boolean}) {
   return (
@@ -45,7 +46,17 @@ export function AccountPage() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  if (!user) return <AuthShell testId="account-loading"><p className="hint">{t('auth.confirm.busy')}</p></AuthShell>;
+  const lease = useLease(!!user);
+  if (!user || lease.state === 'checking') return <AuthShell lang={false} testId="account-loading"><p className="hint">{t('auth.confirm.busy')}</p></AuthShell>;
+  if (lease.state === 'busy') {
+    return <AuthShell lang={false} testId="account-busy">
+      <LeaseBusy other={lease.other} onTakeover={async () => {
+        const c = await lease.claim(true);
+        if (c.error === 'reauth_required') { await api.signOut(); window.location.replace('/login/?next=/account/&takeover=1'); }
+        return c;
+      }} />
+    </AuthShell>;
+  }
 
   const saveName = async (e: FormEvent) => {
     e.preventDefault();

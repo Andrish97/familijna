@@ -199,5 +199,14 @@
   "account.delete.confirm": "Enter your password to confirm deleting the account.",
   "account.delete.submit": "Delete forever",
   "account.look.title": "Appearance and language",
-  "account.look.hint": "By default this follows your browser and system. Account emails are sent in the chosen language too."
+  "account.look.hint": "By default this follows your browser and system. Account emails are sent in the chosen language too.",
+  "session.client.web": "browser",
+  "session.client.desktop": "VerseOn app",
+  "session.busy.title": "Your account is open elsewhere",
+  "session.busy.text": "Your account is in use on: {where} (since {since}). You can work in one place at a time.",
+  "session.busy.hint": "After taking over, the other place is signed out and its unsaved changes will not overwrite your data.",
+  "session.busy.takeover": "Take over here",
+  "session.busy.reauth": "Sign in again with your password to take over.",
+  "session.replaced": "Your account was opened elsewhere, so you were signed out here.",
+  "auth.err.session_active_elsewhere": "Your account is open elsewhere."
 }

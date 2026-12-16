@@ -5,6 +5,7 @@ import {Brand, Button, Field, useI18n} from '@verseon/shared-ui';
 import * as api from './api';
 import {Captcha, type CaptchaHandle} from './Captcha';
 import {AuthShell, errorKey, Status} from './Shell';
+import {LeaseBusy} from './session';
 
 type Mode = 'login' | 'signup' | 'reset';
 const next = () => {
@@ -25,6 +26,15 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const captcha = useRef<CaptchaHandle>(null);
+  const [busyElsewhere, setBusyElsewhere] = useState<api.Claim | null>(null);
+  const replaced = new URL(window.location.href).searchParams.has('replaced');
+  /** Po zalogowaniu: zajęcie konta; gdy otwarte gdzie indziej, pytanie o przejęcie (świeże hasło wystarcza). */
+  const enter = async () => {
+    const c = await api.claimSession(false);
+    if (c.ok) { window.location.replace(next()); return; }
+    if (c.error === 'session_active_elsewhere') setBusyElsewhere(c);
+    else setError(t(errorKey(c.error)));
+  };
 
   useEffect(() => { void api.session().then(s => { if (s) window.location.replace(next()); }); }, []);
   const switchTo = (m: Mode) => { setMode(m); setError(''); setInfo(''); };
@@ -38,11 +48,11 @@ export function LoginPage() {
     try {
       if (mode === 'login') {
         const r = await api.login(login.trim(), password, token);
-        if (r.ok) { window.location.replace(next()); return; }
+        if (r.ok) { await enter(); return; }
         setError(t(errorKey(r.data.error)));
       } else if (mode === 'signup') {
         const r = await api.signup({email: email.trim(), password, username: username.trim(), lang}, token);
-        if (r.ok && r.data.confirmed) { window.location.replace(next()); return; }
+        if (r.ok && r.data.confirmed) { await enter(); return; }
         if (r.ok) { setInfo(t('auth.signup.sent', {email: email.trim()})); setPassword(''); setPassword2(''); }
         else setError(t(errorKey(r.data.error)));
       } else {
@@ -57,12 +67,20 @@ export function LoginPage() {
     }
   };
 
+  if (busyElsewhere) {
+    return <AuthShell testId="login-page"><LeaseBusy other={busyElsewhere} onTakeover={async () => {
+      const c = await api.claimSession(true);
+      if (c.ok) window.location.replace(next());
+      return c;
+    }} /></AuthShell>;
+  }
   return (
     <AuthShell testId="login-page">
       <form className="card card--entry auth-card" onSubmit={submit} noValidate data-mode={mode}>
         <Brand className="auth-brand" />
         <h1 className="auth-title">{t(`auth.${mode}.title`)}</h1>
         <p className="auth-intro">{t(`auth.${mode}.intro`)}</p>
+        {replaced && mode === 'login' && <Status kind="warn" testId="replaced">{t('session.replaced')}</Status>}
         <div className="form">
           {mode !== 'signup' && (
             <Field label={t(mode === 'login' ? 'auth.field.login' : 'auth.field.loginOrEmail')}>

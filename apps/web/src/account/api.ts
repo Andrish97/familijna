@@ -70,8 +70,28 @@ export async function session(): Promise<Session | null> {
 
 export async function signOut() {
   const s = storedSession();
+  if (s) await request('/rest/v1/rpc/session_release', {body: {}, token: s.access_token});
   clearSession();
   if (s) await request('/auth/v1/logout', {body: {}, token: s.access_token});
+}
+
+// ── Jedna sesja na konto (migracja 0004) ────────────────────────────
+export type Claim = {ok?: boolean; error?: string; client?: 'web' | 'desktop'; device?: string; since?: string; took_over?: boolean};
+const deviceName = () => {
+  const ua = navigator.userAgent;
+  const os = /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const app = (window as {verseon?: unknown}).verseon ? 'VerseOn' : /Firefox\//.test(ua) ? 'Firefox' : /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return [app, os].filter(Boolean).join(' · ');
+};
+/** Zajęcie konta przez tę sesję. Bez p_takeover druga żywa sesja daje session_active_elsewhere. */
+export async function claimSession(takeover = false): Promise<Claim> {
+  const client = (window as {verseon?: unknown}).verseon ? 'desktop' : 'web';
+  const r = await rpc<Claim>('session_claim', {p_client: client, p_device: deviceName(), p_takeover: takeover});
+  return r.ok ? r.data : {ok: false, error: r.data.error || 'network'};
+}
+export async function heartbeat(): Promise<Claim> {
+  const r = await rpc<Claim>('session_heartbeat');
+  return r.ok ? r.data : {ok: r.status === 0, error: r.data.error};
 }
 
 // ── Funkcje serwera ─────────────────────────────────────────────────
@@ -99,7 +119,8 @@ export async function reauth(password: string) {
   const s = await session();
   if (!s) return {ok: false, status: 401, data: {error: 'invalid_session'}} as Result<{session?: Session}>;
   const r = await fn<{session?: Session}>('/auth/reauth', {password}, s.access_token);
-  if (r.ok) saveSession(r.data.session);
+  // Potwierdzenie hasłem zakłada nową sesję GoTrue: przejmuje dzierżawę po poprzedniej (tej samej osoby).
+  if (r.ok && saveSession(r.data.session)) await claimSession(true);
   return r;
 }
 export async function deleteAccount() {

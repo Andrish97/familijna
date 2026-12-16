@@ -199,5 +199,14 @@
   "account.delete.confirm": "Podaj hasło, żeby potwierdzić usunięcie konta.",
   "account.delete.submit": "Usuń na zawsze",
   "account.look.title": "Wygląd i język",
-  "account.look.hint": "Domyślnie jak w przeglądarce i systemie. W wybranym języku wysyłamy też maile konta."
+  "account.look.hint": "Domyślnie jak w przeglądarce i systemie. W wybranym języku wysyłamy też maile konta.",
+  "session.client.web": "przeglądarka",
+  "session.client.desktop": "aplikacja VerseOn",
+  "session.busy.title": "Konto jest otwarte gdzie indziej",
+  "session.busy.text": "Konto jest używane na: {where} (od {since}). Naraz można pracować tylko w jednym miejscu.",
+  "session.busy.hint": "Po przejęciu tamto miejsce zostanie wylogowane, a niezapisane tam zmiany nie nadpiszą Twoich danych.",
+  "session.busy.takeover": "Przejmij tutaj",
+  "session.busy.reauth": "Zaloguj się ponownie hasłem, żeby przejąć konto.",
+  "session.replaced": "Konto zostało otwarte w innym miejscu, więc tutaj nastąpiło wylogowanie.",
+  "auth.err.session_active_elsewhere": "Konto jest otwarte gdzie indziej."
 }

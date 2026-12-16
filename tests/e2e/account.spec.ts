@@ -11,9 +11,9 @@ window.turnstile = {
 };`;
 
 type Calls = {path: string; body: Record<string, unknown>}[];
-async function backend(page: Page) {
+async function backend(page: Page, {busyElsewhere = false} = {}) {
   const calls: Calls = [];
-  const state = {username: 'jan', email: 'jan@example.com', newEmail: null as string | null};
+  const state = {username: 'jan', email: 'jan@example.com', newEmail: null as string | null, busy: busyElsewhere};
   await page.route('https://challenges.cloudflare.com/**', r => r.fulfill({contentType: 'text/javascript', body: TURNSTILE}));
   await page.route(API + '/**', async (route: Route) => {
     const req = route.request();
@@ -39,6 +39,12 @@ async function backend(page: Page) {
       case 'POST /rest/v1/rpc/account_set_username': state.username = String(body.p_username); return json({ok: true, username: body.p_username});
       case 'POST /rest/v1/rpc/initiate_email_change_intent': return route.fulfill({status: 204});
       case 'POST /rest/v1/rpc/cancel_my_email_change': state.newEmail = null; return json(true);
+      case 'POST /rest/v1/rpc/session_claim':
+        if (state.busy && !body.p_takeover) return json({ok: false, error: 'session_active_elsewhere', client: 'desktop', device: 'VerseOn · Windows', since: '2026-12-16T10:00:00Z'});
+        state.busy = false;
+        return json({ok: true, took_over: !!body.p_takeover});
+      case 'POST /rest/v1/rpc/session_heartbeat': return json({ok: true});
+      case 'POST /rest/v1/rpc/session_release': return json(true);
       default: return json({error: 'not_found'}, 404);
     }
   });
@@ -132,4 +138,17 @@ test('bez sesji ustawienia odsyłają do logowania', async ({page}) => {
   await backend(page);
   await page.goto('/account/');
   await expect(page).toHaveURL(/\/login\/\?next=\/account\/$/);
+});
+
+test('jedna sesja: konto otwarte w aplikacji, przejęcie po zalogowaniu', async ({page}) => {
+  const calls = await backend(page, {busyElsewhere: true});
+  await page.goto('/login/');
+  await page.getByTestId('login-name').fill('jan');
+  await page.getByTestId('password').fill('Dobre-haslo-1');
+  await page.getByTestId('submit').click();
+  await expect(page.getByTestId('lease-busy')).toContainText('aplikacja VerseOn · VerseOn · Windows');
+  await page.getByTestId('lease-takeover').click();
+  await expect(page).toHaveURL(/\/account\/$/);
+  await expect(page.getByTestId('account-page')).toBeVisible();
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/session_claim').map(c => c.body.p_takeover)).toEqual([false, true, false]);
 });
