@@ -14,6 +14,7 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `apps/web` | Interfejs React + Vite, wspólny dla przeglądarki i desktopu. Ścisła polityka CSP |
 | `apps/desktop` | Proces główny i preload Electron, protokół `app://verseon`, weryfikacja podpisu aktualizacji, konfiguracja instalatorów |
 | `tests/` | Playwright: `e2e` (strona i interfejs), `screens` (zrzuty), `desktop` (smoke Electron) |
+| `infra/migrations` | Wersjonowane migracje bazy (`NNNN_nazwa.sql`) i silnik `infra/migrate.py` |
 | `verseon/site` | Pusta strona produkcyjna do czasu pierwszego wydania |
 
 ## Polecenia
@@ -47,11 +48,22 @@ Wydanie stabilne sprawdza, czy tag odpowiada wersji `apps/desktop/package.json` 
 
 Klucze tworzy `node apps/desktop/scripts/update-keygen.mjs <katalog poza repo>`, osobno dla każdego kanału. Klucz prywatny trafia wyłącznie do sekretu CI. Klucz publiczny trafia do `apps/desktop/src/update/keys.ts`. Kanał aktualizacji (adres i automatyczne pobieranie) powstanie przy pierwszym wydaniu.
 
+## Migracje bazy
+
+Każda zmiana schematu to nowy plik `infra/migrations/NNNN_nazwa.sql`: numeracja ciągła, bez `BEGIN`/`COMMIT`. Silnik otacza każdy plik transakcją z blokadą doradczą i `lock_timeout` i zapisuje go w `verseon.schema_migrations` z sumą SHA-256. Zastosowanego pliku nie wolno zmieniać, bo silnik zatrzyma pracę. Poprawka to kolejna migracja. Migracja destrukcyjna wymaga planu naprawy i zgody właściciela.
+
+- `python3 infra/migrate.py check -- psql …` pokazuje oczekujące migracje i niczego nie zmienia.
+- `python3 infra/migrate.py apply -- psql …` stosuje oczekujące migracje po kolei. Błąd wycofuje całą migrację.
+- `python3 -m unittest infra/test_migrate.py` sprawdza zasady plików. Z `VERSEON_TEST_PSQL` sprawdza też silnik na pustej bazie.
+
+Staging dostaje migracje z main przy każdym starcie. Produkcja dostaje je tylko przez osobną operację po akceptacji właściciela. Procedura jest w prywatnym repozytorium serwera.
+
 ## CI
 
 `VerseOn · CI` działa przy każdym pushu na main i gałęzie `claude/**` oraz przy pull requestach:
 
 - **web** — kontrola dokumentacji, lint, typy, testy jednostkowe, build, e2e i zrzuty zmienionych scen jako artefakt;
+- **db** — migracje na czystej bazie tego samego obrazu Postgres co serwer: zastosowanie, ponowienie, wycofanie błędnej migracji, wykrycie zmiany pliku;
 - **desktop** — Ubuntu, Windows i macOS: build, smoke z buildu, `--dir` i smoke spakowanej aplikacji.
 
 Publiczne CI nie publikuje instalatorów.

@@ -50,6 +50,26 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  db:
+    # Migracje na czystej bazie tego samego obrazu co serwer: zastosowanie, ponowienie, wycofanie błędu, wykrycie zmiany.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: supabase/postgres:17.6.1.136
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres -h 127.0.0.1" --health-interval 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Migracje
+        env:
+          PGPASSWORD: ci-only
+          VERSEON_TEST_PSQL: psql -X -qAt -v ON_ERROR_STOP=1 -h 127.0.0.1 -U supabase_admin -d postgres
+        run: python3 -m unittest -v infra/test_migrate.py
   desktop:
     strategy:
       fail-fast: false

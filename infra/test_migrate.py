@@ -1,0 +1,82 @@
+"""Testy silnika migracji. Część z bazą działa, gdy ustawiono VERSEON_TEST_PSQL (polecenie psql do pustej bazy testowej)."""
+import os
+import pathlib
+import shlex
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import migrate  # noqa: E402
+
+REPO = pathlib.Path(__file__).with_name("migrations")
+
+
+def write(d, files):
+    for name, body in files.items():
+        (pathlib.Path(d) / name).write_text(body, encoding="utf-8")
+
+
+class Rules(unittest.TestCase):
+    def test_repo_migrations_valid(self):
+        files = migrate.load(REPO)
+        self.assertGreaterEqual(len(files), 1)
+
+    def check_bad(self, files, fragment):
+        with tempfile.TemporaryDirectory() as d:
+            write(d, files)
+            with self.assertRaises(migrate.MigrationError) as e:
+                migrate.load(d)
+            self.assertIn(fragment, str(e.exception))
+
+    def test_name(self):
+        self.check_bad({"1_x.sql": "select 1;"}, "zła nazwa")
+
+    def test_gap(self):
+        self.check_bad({"0001_a.sql": "select 1;", "0003_b.sql": "select 1;"}, "nieciągła")
+
+    def test_transaction(self):
+        self.check_bad({"0001_a.sql": "begin;\nselect 1;\ncommit;"}, "BEGIN")
+
+    def test_plan(self):
+        files = [(1, "0001_a.sql", "a" * 64, ""), (2, "0002_b.sql", "b" * 64, "")]
+        self.assertEqual([f[1] for f in migrate.plan(files, [(1, "0001_a.sql", "a" * 64)])], ["0002_b.sql"])
+        with self.assertRaisesRegex(migrate.MigrationError, "zmieniony"):
+            migrate.plan(files, [(1, "0001_a.sql", "c" * 64)])
+        with self.assertRaisesRegex(migrate.MigrationError, "brak pliku"):
+            migrate.plan(files[:1], [(1, "0001_a.sql", "a" * 64), (2, "0002_b.sql", "b" * 64)])
+
+
+@unittest.skipUnless(os.environ.get("VERSEON_TEST_PSQL"), "bez bazy testowej")
+class Database(unittest.TestCase):
+    """Kolejno na jednej pustej bazie: zastosowanie, ponowienie, wycofanie błędu, wykrycie zmiany."""
+
+    def test_sequence(self):
+        cmd = shlex.split(os.environ["VERSEON_TEST_PSQL"])
+        run = lambda *a: migrate.main(list(a) + ["--"] + cmd)  # noqa: E731
+        db = migrate.Db(cmd)
+        db.run("DROP SCHEMA IF EXISTS verseon CASCADE;")
+        self.assertEqual(run("check"), 0)
+        self.assertEqual(db.applied(), [])  # check niczego nie tworzy
+        self.assertEqual(run("apply"), 0)
+        n = len(migrate.load(REPO))
+        self.assertEqual(len(db.applied()), n)
+        self.assertEqual(run("apply"), 0)  # ponowienie bez zmian
+        self.assertEqual(len(db.applied()), n)
+        with tempfile.TemporaryDirectory() as d:
+            for p in REPO.glob("*.sql"):
+                (pathlib.Path(d) / p.name).write_bytes(p.read_bytes())
+            good = f"{n + 1:04d}_ok.sql"
+            bad = f"{n + 2:04d}_bad.sql"
+            write(d, {good: "CREATE TABLE verseon.mig_ok (id int);", bad: "CREATE TABLE verseon.mig_bad (id int);\nSELECT 1/0;"})
+            self.assertEqual(run("apply", "--dir", d), 1)
+            self.assertEqual(len(db.applied()), n + 1)  # dobra weszła, zła wycofana w całości
+            self.assertEqual(db.run("SELECT to_regclass('verseon.mig_bad') IS NULL;").strip(), "t")
+            (pathlib.Path(d) / bad).unlink()
+            (pathlib.Path(d) / good).write_text("CREATE TABLE verseon.mig_ok (id bigint);", encoding="utf-8")
+            self.assertEqual(run("check", "--dir", d), 1)  # zmiana zastosowanego pliku
+        db.run("DROP TABLE verseon.mig_ok; DELETE FROM verseon.schema_migrations WHERE version > %d;" % n)
+
+
+if __name__ == "__main__":
+    unittest.main()
