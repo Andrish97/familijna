@@ -1,212 +1,1066 @@
 [
  {
-  "id": "caveat",
-  "family": "Caveat",
-  "file": "files/caveat.woff2",
+  "id": "inter",
+  "family": "Inter",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
   "license": "OFL-1.1",
-  "licenseText": "licenses/caveat.txt"
+  "licenseText": "licenses/inter.txt",
+  "source": "@fontsource/inter@5.3.2"
  },
  {
-  "id": "climatecrisis",
-  "family": "Climate Crisis",
-  "file": "files/climatecrisis.woff2",
+  "id": "open-sans",
+  "family": "Open Sans",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
   "license": "OFL-1.1",
-  "licenseText": "licenses/climatecrisis.txt"
- },
- {
-  "id": "comfortaa",
-  "family": "Comfortaa",
-  "file": "files/comfortaa.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/comfortaa.txt"
- },
- {
-  "id": "delagothicone",
-  "family": "Dela Gothic One",
-  "file": "files/delagothicone.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/delagothicone.txt"
- },
- {
-  "id": "exo2",
-  "family": "Exo 2",
-  "file": "files/exo2.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/exo2.txt"
- },
- {
-  "id": "handjet",
-  "family": "Handjet",
-  "file": "files/handjet.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/handjet.txt"
- },
- {
-  "id": "jetbrainsmono",
-  "family": "JetBrains Mono",
-  "file": "files/jetbrainsmono.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/jetbrainsmono.txt"
- },
- {
-  "id": "jura",
-  "family": "Jura",
-  "file": "files/jura.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/jura.txt"
- },
- {
-  "id": "kurale",
-  "family": "Kurale",
-  "file": "files/kurale.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/kurale.txt"
- },
- {
-  "id": "lobster",
-  "family": "Lobster",
-  "file": "files/lobster.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/lobster.txt"
- },
- {
-  "id": "marckscript",
-  "family": "Marck Script",
-  "file": "files/marckscript.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/marckscript.txt"
- },
- {
-  "id": "merriweather",
-  "family": "Merriweather",
-  "file": "files/merriweather.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/merriweather.txt"
+  "licenseText": "licenses/open-sans.txt",
+  "source": "@fontsource/open-sans@5.3.1"
  },
  {
   "id": "montserrat",
   "family": "Montserrat",
-  "file": "files/montserrat.woff2",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
   "license": "OFL-1.1",
-  "licenseText": "licenses/montserrat.txt"
+  "licenseText": "licenses/montserrat.txt",
+  "source": "@fontsource/montserrat@5.3.1"
  },
  {
-  "id": "nunito",
-  "family": "Nunito",
-  "file": "files/nunito.woff2",
+  "id": "lato",
+  "family": "Lato",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
   "license": "OFL-1.1",
-  "licenseText": "licenses/nunito.txt"
- },
- {
-  "id": "oswald",
-  "family": "Oswald",
-  "file": "files/oswald.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/oswald.txt"
- },
- {
-  "id": "pacifico",
-  "family": "Pacifico",
-  "file": "files/pacifico.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/pacifico.txt"
- },
- {
-  "id": "playfairdisplay",
-  "family": "Playfair Display",
-  "file": "files/playfairdisplay.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/playfairdisplay.txt"
- },
- {
-  "id": "poiretone",
-  "family": "Poiret One",
-  "file": "files/poiretone.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/poiretone.txt"
- },
- {
-  "id": "pressstart2p",
-  "family": "Press Start 2P",
-  "file": "files/pressstart2p.woff2",
-  "license": "OFL-1.1",
-  "licenseText": "licenses/pressstart2p.txt"
+  "licenseText": "licenses/lato.txt",
+  "source": "@fontsource/lato@5.3.1"
  },
  {
   "id": "roboto",
   "family": "Roboto",
-  "file": "files/roboto.woff2",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
   "license": "OFL-1.1",
-  "licenseText": "licenses/roboto.txt"
+  "licenseText": "licenses/roboto.txt",
+  "source": "@fontsource/roboto@5.3.1"
  },
  {
-  "id": "robotoslab",
-  "family": "Roboto Slab",
-  "file": "files/robotoslab.woff2",
-  "license": "Apache-2.0",
-  "licenseText": "licenses/robotoslab.txt"
+  "id": "source-sans-3",
+  "family": "Source Sans 3",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/source-sans-3.txt",
+  "source": "@fontsource/source-sans-3@5.3.2"
+ },
+ {
+  "id": "nunito",
+  "family": "Nunito",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/nunito.txt",
+  "source": "@fontsource/nunito@5.3.1"
+ },
+ {
+  "id": "poppins",
+  "family": "Poppins",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/poppins.txt",
+  "source": "@fontsource/poppins@5.3.1"
+ },
+ {
+  "id": "raleway",
+  "family": "Raleway",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/raleway.txt",
+  "source": "@fontsource/raleway@5.3.1"
+ },
+ {
+  "id": "work-sans",
+  "family": "Work Sans",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/work-sans.txt",
+  "source": "@fontsource/work-sans@5.3.1"
+ },
+ {
+  "id": "ibm-plex-sans",
+  "family": "IBM Plex Sans",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/ibm-plex-sans.txt",
+  "source": "@fontsource/ibm-plex-sans@5.3.1"
+ },
+ {
+  "id": "fira-sans",
+  "family": "Fira Sans",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/fira-sans.txt",
+  "source": "@fontsource/fira-sans@5.3.1"
  },
  {
   "id": "rubik",
   "family": "Rubik",
-  "file": "files/rubik.woff2",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
   "license": "OFL-1.1",
-  "licenseText": "licenses/rubik.txt"
+  "licenseText": "licenses/rubik.txt",
+  "source": "@fontsource/rubik@5.3.1"
  },
  {
-  "id": "rubikbubbles",
-  "family": "Rubik Bubbles",
-  "file": "files/rubikbubbles.woff2",
+  "id": "dm-sans",
+  "family": "DM Sans",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
   "license": "OFL-1.1",
-  "licenseText": "licenses/rubikbubbles.txt"
+  "licenseText": "licenses/dm-sans.txt",
+  "source": "@fontsource/dm-sans@5.3.1"
  },
  {
-  "id": "rubikmonoone",
-  "family": "Rubik Mono One",
-  "file": "files/rubikmonoone.woff2",
+  "id": "barlow",
+  "family": "Barlow",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
   "license": "OFL-1.1",
-  "licenseText": "licenses/rubikmonoone.txt"
+  "licenseText": "licenses/barlow.txt",
+  "source": "@fontsource/barlow@5.3.1"
  },
  {
-  "id": "ruslandisplay",
-  "family": "Ruslan Display",
-  "file": "files/ruslandisplay.woff2",
+  "id": "josefin-sans",
+  "family": "Josefin Sans",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
   "license": "OFL-1.1",
-  "licenseText": "licenses/ruslandisplay.txt"
+  "licenseText": "licenses/josefin-sans.txt",
+  "source": "@fontsource/josefin-sans@5.3.1"
  },
  {
-  "id": "russoone",
-  "family": "Russo One",
-  "file": "files/russoone.woff2",
+  "id": "quicksand",
+  "family": "Quicksand",
+  "category": "sans-serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
   "license": "OFL-1.1",
-  "licenseText": "licenses/russoone.txt"
+  "licenseText": "licenses/quicksand.txt",
+  "source": "@fontsource/quicksand@5.3.1"
  },
  {
-  "id": "tektur",
-  "family": "Tektur",
-  "file": "files/tektur.woff2",
+  "id": "oswald",
+  "family": "Oswald",
+  "category": "condensed",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
   "license": "OFL-1.1",
-  "licenseText": "licenses/tektur.txt"
+  "licenseText": "licenses/oswald.txt",
+  "source": "@fontsource/oswald@5.3.1"
  },
  {
-  "id": "tiny5",
-  "family": "Tiny5",
-  "file": "files/tiny5.woff2",
+  "id": "barlow-condensed",
+  "family": "Barlow Condensed",
+  "category": "condensed",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
   "license": "OFL-1.1",
-  "licenseText": "licenses/tiny5.txt"
+  "licenseText": "licenses/barlow-condensed.txt",
+  "source": "@fontsource/barlow-condensed@5.3.1"
  },
  {
-  "id": "unbounded",
-  "family": "Unbounded",
-  "file": "files/unbounded.woff2",
+  "id": "roboto-condensed",
+  "family": "Roboto Condensed",
+  "category": "condensed",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
   "license": "OFL-1.1",
-  "licenseText": "licenses/unbounded.txt"
+  "licenseText": "licenses/roboto-condensed.txt",
+  "source": "@fontsource/roboto-condensed@5.3.1"
  },
  {
-  "id": "yesevaone",
-  "family": "Yeseva One",
-  "file": "files/yesevaone.woff2",
+  "id": "bebas-neue",
+  "family": "Bebas Neue",
+  "category": "condensed",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
   "license": "OFL-1.1",
-  "licenseText": "licenses/yesevaone.txt"
+  "licenseText": "licenses/bebas-neue.txt",
+  "source": "@fontsource/bebas-neue@5.3.1"
+ },
+ {
+  "id": "anton",
+  "family": "Anton",
+  "category": "condensed",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/anton.txt",
+  "source": "@fontsource/anton@5.3.1"
+ },
+ {
+  "id": "lora",
+  "family": "Lora",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/lora.txt",
+  "source": "@fontsource/lora@5.3.1"
+ },
+ {
+  "id": "merriweather",
+  "family": "Merriweather",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/merriweather.txt",
+  "source": "@fontsource/merriweather@5.3.1"
+ },
+ {
+  "id": "playfair-display",
+  "family": "Playfair Display",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/playfair-display.txt",
+  "source": "@fontsource/playfair-display@5.3.1"
+ },
+ {
+  "id": "source-serif-4",
+  "family": "Source Serif 4",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/source-serif-4.txt",
+  "source": "@fontsource/source-serif-4@5.3.2"
+ },
+ {
+  "id": "eb-garamond",
+  "family": "EB Garamond",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/eb-garamond.txt",
+  "source": "@fontsource/eb-garamond@5.3.1"
+ },
+ {
+  "id": "cormorant-garamond",
+  "family": "Cormorant Garamond",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/cormorant-garamond.txt",
+  "source": "@fontsource/cormorant-garamond@5.3.1"
+ },
+ {
+  "id": "libre-baskerville",
+  "family": "Libre Baskerville",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/libre-baskerville.txt",
+  "source": "@fontsource/libre-baskerville@5.3.1"
+ },
+ {
+  "id": "crimson-pro",
+  "family": "Crimson Pro",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/crimson-pro.txt",
+  "source": "@fontsource/crimson-pro@5.3.1"
+ },
+ {
+  "id": "pt-serif",
+  "family": "PT Serif",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/pt-serif.txt",
+  "source": "@fontsource/pt-serif@5.3.1"
+ },
+ {
+  "id": "spectral",
+  "family": "Spectral",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/spectral.txt",
+  "source": "@fontsource/spectral@5.3.1"
+ },
+ {
+  "id": "literata",
+  "family": "Literata",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/literata.txt",
+  "source": "@fontsource/literata@5.3.1"
+ },
+ {
+  "id": "alegreya",
+  "family": "Alegreya",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/alegreya.txt",
+  "source": "@fontsource/alegreya@5.3.1"
+ },
+ {
+  "id": "bitter",
+  "family": "Bitter",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/bitter.txt",
+  "source": "@fontsource/bitter@5.3.1"
+ },
+ {
+  "id": "roboto-slab",
+  "family": "Roboto Slab",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "Apache-2.0",
+  "licenseText": "licenses/roboto-slab.txt",
+  "source": "@fontsource/roboto-slab@5.3.1"
+ },
+ {
+  "id": "zilla-slab",
+  "family": "Zilla Slab",
+  "category": "serif",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/zilla-slab.txt",
+  "source": "@fontsource/zilla-slab@5.3.1"
+ },
+ {
+  "id": "dm-serif-display",
+  "family": "DM Serif Display",
+  "category": "serif",
+  "weights": [
+   400
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/dm-serif-display.txt",
+  "source": "@fontsource/dm-serif-display@5.3.1"
+ },
+ {
+  "id": "abril-fatface",
+  "family": "Abril Fatface",
+  "category": "serif",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/abril-fatface.txt",
+  "source": "@fontsource/abril-fatface@5.3.1"
+ },
+ {
+  "id": "caveat",
+  "family": "Caveat",
+  "category": "handwriting",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/caveat.txt",
+  "source": "@fontsource/caveat@5.3.1"
+ },
+ {
+  "id": "dancing-script",
+  "family": "Dancing Script",
+  "category": "handwriting",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/dancing-script.txt",
+  "source": "@fontsource/dancing-script@5.3.1"
+ },
+ {
+  "id": "pacifico",
+  "family": "Pacifico",
+  "category": "handwriting",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/pacifico.txt",
+  "source": "@fontsource/pacifico@5.3.1"
+ },
+ {
+  "id": "kalam",
+  "family": "Kalam",
+  "category": "handwriting",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/kalam.txt",
+  "source": "@fontsource/kalam@5.3.1"
+ },
+ {
+  "id": "patrick-hand",
+  "family": "Patrick Hand",
+  "category": "handwriting",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/patrick-hand.txt",
+  "source": "@fontsource/patrick-hand@5.3.1"
+ },
+ {
+  "id": "amatic-sc",
+  "family": "Amatic SC",
+  "category": "handwriting",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/amatic-sc.txt",
+  "source": "@fontsource/amatic-sc@5.3.1"
+ },
+ {
+  "id": "comic-neue",
+  "family": "Comic Neue",
+  "category": "handwriting",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin"
+  ],
+  "polish": false,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/comic-neue.txt",
+  "source": "@fontsource/comic-neue@5.3.1"
+ },
+ {
+  "id": "pangolin",
+  "family": "Pangolin",
+  "category": "handwriting",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/pangolin.txt",
+  "source": "@fontsource/pangolin@5.3.1"
+ },
+ {
+  "id": "great-vibes",
+  "family": "Great Vibes",
+  "category": "handwriting",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/great-vibes.txt",
+  "source": "@fontsource/great-vibes@5.3.1"
+ },
+ {
+  "id": "sacramento",
+  "family": "Sacramento",
+  "category": "handwriting",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/sacramento.txt",
+  "source": "@fontsource/sacramento@5.3.1"
+ },
+ {
+  "id": "courgette",
+  "family": "Courgette",
+  "category": "handwriting",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/courgette.txt",
+  "source": "@fontsource/courgette@5.3.1"
+ },
+ {
+  "id": "lobster",
+  "family": "Lobster",
+  "category": "handwriting",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/lobster.txt",
+  "source": "@fontsource/lobster@5.3.1"
+ },
+ {
+  "id": "bangers",
+  "family": "Bangers",
+  "category": "display",
+  "weights": [
+   400
+  ],
+  "italic": false,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/bangers.txt",
+  "source": "@fontsource/bangers@5.3.1"
+ },
+ {
+  "id": "jetbrains-mono",
+  "family": "JetBrains Mono",
+  "category": "monospace",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/jetbrains-mono.txt",
+  "source": "@fontsource/jetbrains-mono@5.3.1"
+ },
+ {
+  "id": "courier-prime",
+  "family": "Courier Prime",
+  "category": "monospace",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext"
+  ],
+  "polish": true,
+  "ukrainian": false,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/courier-prime.txt",
+  "source": "@fontsource/courier-prime@5.3.1"
+ },
+ {
+  "id": "ibm-plex-mono",
+  "family": "IBM Plex Mono",
+  "category": "monospace",
+  "weights": [
+   400,
+   700
+  ],
+  "italic": true,
+  "subsets": [
+   "latin",
+   "latin-ext",
+   "cyrillic"
+  ],
+  "polish": true,
+  "ukrainian": true,
+  "license": "OFL-1.1",
+  "licenseText": "licenses/ibm-plex-mono.txt",
+  "source": "@fontsource/ibm-plex-mono@5.3.2"
  }
 ]

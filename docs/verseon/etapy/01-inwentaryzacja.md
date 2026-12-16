@@ -10,7 +10,7 @@
 |---|---|---|
 | Style: tokeny, baza, komponenty, układ, narzędzia | `packages/shared-styles/src` | Usunięte odwołania do dawnych dokumentów. Warstwy CSS bez zmian |
 | Ikony SVG: akcje, komunikacja, urządzenia, edycja, edytor, pliki, języki, media, nawigacja, udostępnianie | `packages/shared-styles/icons` + `icons.json` | 105 plików. Pominięte kategorie gier i ankiet |
-| Wolne kroje pisma z licencjami | `packages/fonts` | 30 krojów do treści prezentacji, manifest i test licencji |
+| Wolne kroje pisma z licencjami | `packages/fonts` | Zastąpione zestawem edytora Makietka: 55 krojów z paczek @fontsource, skrypt odtwarzania, test licencji |
 | Tłumaczenia pl, en, uk (mechanizm) | `packages/i18n` | Mechanizm w TypeScript. Klucze dawnych ekranów nie wracają, każdy widok dodaje swoje |
 | Playwright e2e z blokadą sieci | `tests/e2e` | TypeScript, projekty `site` i `web` |
 | Automat zrzutów: mapa scen, tryb zmian, języki, urządzenia, galeria | `tests/screens` | Sceny w `scenes.ts`, `--changed` względem `origin/main` |

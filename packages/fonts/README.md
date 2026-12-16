@@ -1,9 +1,10 @@
 # @verseon/fonts
 
-Trzydzieści wolnych krojów z archiwum poprzedniego projektu do treści prezentacji (pieśni, wersety, ogłoszenia). Interfejs aplikacji używa czcionki systemowej.
+55 wolnych krojów do treści prezentacji (pieśni, wersety, ogłoszenia). To ten sam zestaw co w edytorze Makietka: bezszeryfowe, wąskie, szeryfowe, odręczne, ozdobne i maszynowe. Interfejs aplikacji używa czcionki systemowej.
 
-- `fonts.json` — identyfikator, rodzina, plik, licencja i ścieżka tekstu licencji.
-- `src/fonts.css` — deklaracje `@font-face` do włączenia tam, gdzie renderujemy treść.
-- `licenses/` — teksty licencji. Rozpowszechniając pliki krojów, dołączamy je bez zmian (SIL OFL 1.1; Roboto Slab: Apache 2.0).
+- `fonts.json` — rodzina, kategoria, grubości, kursywa, podzbiory znaków, `polish`/`ukrainian`, licencja i źródło z wersją.
+- `src/fonts.css` — `@font-face` z `unicode-range`: przeglądarka pobiera tylko potrzebne podzbiory.
+- `licenses/` — teksty licencji (SIL OFL 1.1, część Apache 2.0). Rozpowszechniając pliki, dołączamy je bez zmian.
+- `scripts/fetch.mjs` — odtwarza całość z paczek `@fontsource` (npm). Zmiana listy krojów: edytuj `FAMILIES` i uruchom skrypt.
 
-Pliki są niezmienione. Zmiana pliku kroju z zastrzeżoną nazwą (Reserved Font Name) wymaga zmiany nazwy według OFL.
+Podzbiory: łaciński, łaciński rozszerzony (polski) i cyrylica (ukraiński, gdzie krój ją ma). Grubości 400 i 700, kursywa, gdy istnieje. Comic Neue nie ma polskich znaków. Brak cyrylicy w części krojów oznacza, że tekst ukraiński wyświetli się krojem zastępczym.
