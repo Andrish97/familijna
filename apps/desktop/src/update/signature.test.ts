@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {generateKeyPairSync, sign} from 'node:crypto';
+import {createPublicKey, generateKeyPairSync, sign} from 'node:crypto';
+import {UPDATE_PUBLIC_KEYS} from './keys';
 import {verifyManifest} from './signature';
 
 const {publicKey, privateKey} = generateKeyPairSync('ed25519');
@@ -17,5 +18,15 @@ describe('podpis manifestu aktualizacji', () => {
     expect(verifyManifest(manifest, sig, other)).toBe(false);
     expect(verifyManifest(manifest, sig, '')).toBe(false);
     expect(verifyManifest(manifest, 'zły', pub)).toBe(false);
+  });
+});
+
+
+describe('klucze kanałów', () => {
+  it('są osobnymi kluczami Ed25519', () => {
+    const {production, staging} = UPDATE_PUBLIC_KEYS;
+    expect(production).not.toBe(staging);
+    for (const k of [production, staging])
+      expect(createPublicKey({key: Buffer.from(k, 'base64'), format: 'der', type: 'spki'}).asymmetricKeyType).toBe('ed25519');
   });
 });

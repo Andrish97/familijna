@@ -48,7 +48,7 @@ Sceny zrzutów opisuje `tests/screens/scenes.ts`: identyfikator, adres i pliki �
 
 Wydanie stabilne sprawdza, czy tag odpowiada wersji `apps/desktop/package.json` i leży na main. Następnie uruchamia pełną kontrolę oraz smoke spakowanej aplikacji na trzech systemach. Zadanie `release` czeka na zatwierdzenie w środowisku `production-release`. `sign-release.mjs` zapisuje `SHA256SUMS` i jego podpis Ed25519, a przy manifestach aktualizacji także ich podpisy. Bez klucza wydanie stabilne się zatrzymuje.
 
-Klucze tworzy `node apps/desktop/scripts/update-keygen.mjs <katalog poza repo>`, osobno dla każdego kanału. Klucz prywatny trafia wyłącznie do sekretu CI. Klucz publiczny trafia do `apps/desktop/src/update/keys.ts`. Kanał aktualizacji (adres i automatyczne pobieranie) powstanie przy pierwszym wydaniu.
+Klucze tworzy `node apps/desktop/scripts/update-keygen.mjs <katalog poza repo>`, osobno dla każdego kanału. Klucz prywatny trafia wyłącznie do sekretu CI. Klucz publiczny trafia do `apps/desktop/src/update/keys.ts`. Klucze obu kanałów są tam od 2026-12-16, a test sprawdza, że to dwa różne klucze Ed25519. Kanał aktualizacji (adres i automatyczne pobieranie) powstanie przy pierwszym wydaniu.
 
 ## Migracje bazy
 
