@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-002–005 · czysty start
+
+Przyjęto [ADR-007](decyzje/007-czysty-start.md). Sprawdzono [pustą stronę](https://github.com/Andrish97/verseon/actions/runs/49783582867), pakowanie obu indeksów i rozdzielenie środowisk w próbie prywatnej. Usunięto dawne reguły scalania wersji i service workera. Szczegóły prób i procedury powrotu zapisano w prywatnym dzienniku migracji. [Przekazanie](STAN.md) zawiera dalsze zadania.
+
 ## 2026-12-16 · VO-003–004 · repozytoria VerseOn
 
 Potwierdzono nazwy obu repozytoriów. Stare katalogi aplikacji i testów porównano z archiwalnym źródłem przed wycofaniem. Zachowano Playwright z lokalnym testem strony. Wydanie i stałe środowiska pozostają osobnym zadaniem.

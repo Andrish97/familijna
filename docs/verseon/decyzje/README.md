@@ -10,5 +10,6 @@ ADR to krótki zapis jednej decyzji, jej uzasadnienia i skutków. Status dotyczy
 | [ADR-004 · Poczta](004-poczta.md) | Przyjęta | 2026-12-15 | Właściciel | VO-004 |
 | [ADR-005 · Pierwsze wydanie](005-wydanie.md) | Przyjęta | 2026-12-16 | Właściciel | VO-004 |
 | [ADR-006 · Domena i nazwy techniczne](006-domena.md) | Przyjęta | 2026-12-16 | Właściciel | VO-003, VO-005 |
+| [ADR-007 · Czysty start](007-czysty-start.md) | Przyjęta | 2026-12-16 | Właściciel | VO-002–005 |
 
 Nowy wpis zaczyna się od [szablonu](../szablony/decyzja.md). Jak zastąpić decyzję i zachować historię opisuje [proces](../PROCES.md).
