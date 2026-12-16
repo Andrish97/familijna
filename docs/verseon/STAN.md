@@ -6,7 +6,7 @@
 
 ## VO-007 · teraz
 
-Plan przygotowania środowiska do dalszego programowania jest w [karcie bazy pracy](etapy/01-baza.md). Pierwszy krok to osobny zasobnik kopii. Kod przełączenia czeka na gałęzi `claude/lucid-cori-7ba5gm` w obu repozytoriach. Właściciel tworzy zasobnik i klucz, operator uruchamia sprawdzenie i przełączenie według prywatnego dziennika VO-007. Następnie VO-008 i inwentaryzacja VO-009.
+Plan przygotowania środowiska do dalszego programowania jest w [karcie bazy pracy](etapy/01-baza.md). Kopie produkcji działają w osobnym zasobniku (VO-007). Następny krok: sprawdzić nocną kopię, potem VO-008 i inwentaryzacja VO-009. Usuwanie pozostałości poprzedniego produktu czeka na decyzję właściciela co do zakresu.
 
 ## VO-002–005 · wznowienie
 

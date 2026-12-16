@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-007 · kopie w osobnym zasobniku
+
+Codzienna kopia produkcji trafia do osobnego zasobnika VerseOn. Przełączenie i kontrolę stanu potwierdziły prywatne przebiegi zapisane w dzienniku VO-007. Do potwierdzenia pozostają nocna kopia z harmonogramu i próba odtworzenia VO-008.
+
 ## 2026-12-16 · VO-007 · plan bazy i zasobnik kopii
 
 Spisano [plan przygotowania środowiska](etapy/01-baza.md) z zadaniami VO-007–015. Przygotowano automat przełączenia kopii produkcji do osobnego zasobnika z trybem sprawdzenia, powrotem przy błędzie i trybem cofnięcia. Logikę sprawdzono lokalnie na atrapach magazynu. Na serwerze nie wykonano jeszcze przełączenia, bo zasobnik i klucz tworzy właściciel. Szczegóły w prywatnym dzienniku VO-007.
