@@ -1,5 +1,7 @@
 # VerseOn · dokumentacja projektu
 
+**VerseOn** · `verseon.app` · identyfikator `verseon` · [ADR-006](decyzje/006-domena.md)
+
 VerseOn służy do przygotowania i prowadzenia prezentacji podczas nabożeństw. Operator ma móc pracować lokalnie bez konta i internetu. Usługi sieciowe mają rozszerzać tę pracę o współdzielenie i synchronizację.
 
 **Zacznij od [stanu projektu](STAN.md).** Tam znajdziesz aktualne zadanie, ostatni potwierdzony wynik i warunki przejścia dalej.

@@ -1,6 +1,8 @@
 # Przekazanie · 2026-12-16
 
-**Etap 0 w toku.** Obowiązuje [ADR-001](decyzje/001-tozsamosc.md). Najpierw porządkujemy tożsamość produktu, także nazwy techniczne. Rozwój funkcji jest wstrzymany do zamknięcia [etapu 0](etapy/00-przejscie.md).
+**VerseOn** · `verseon.app` · identyfikator `verseon` · [ADR-006](decyzje/006-domena.md)
+
+**Etap 0 w toku.** Obowiązuje [ADR-006](decyzje/006-domena.md). Najpierw porządkujemy tożsamość produktu, także nazwy techniczne. Rozwój funkcji jest wstrzymany do zamknięcia [etapu 0](etapy/00-przejscie.md).
 
 ## VO-002–004 · wznowienie
 

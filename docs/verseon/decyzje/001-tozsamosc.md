@@ -1,5 +1,7 @@
 # ADR-001 · Tożsamość i kolejność prac
 
+> Zastąpiona przez [ADR-006](006-domena.md). Obowiązują verseon.app i identyfikator `verseon`. Poniższy zapis jest historyczny.
+
 **Źródło** — właściciel wybrał pisownię marki i domenę oraz nadał zmianom nazw pierwszeństwo. Doprecyzowanie §§ 20, 26 i 27 specyfikacji 1.6.
 
 **Decyzja.** Marka to **VerseOn**, domena to **verson.app**. Dla tej domeny używamy rdzenia technicznego `verson`. Nie wyprowadzamy domeny z małych liter nazwy marki. Przed rozwojem funkcji porządkujemy także techniczne identyfikatory.

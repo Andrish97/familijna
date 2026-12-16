@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-003 · potwierdzenie domeny
+
+Właściciel potwierdził zakup verseon.app. [ADR-006](decyzje/006-domena.md) koryguje pisownię domeny i nazw technicznych. Zmiana nazw repozytoriów pozostaje osobną operacją.
+
 ## 2026-12-16 · VO-001–004 · wznowienie
 
 Potwierdzono ponowne pobranie archiwum obu historii. Przygotowano oddzielne puste indeksy strony i panelu. W jednorazowym środowisku testowym potwierdzono rejestrację, logowanie i reset na syntetycznych kontach z lokalnym odbiornikiem poczty. Nie potwierdzono pełnego zamknięcia poprzednich usług ani gotowości stałych środowisk. Dowody i procedury w prywatnym rejestrze VO-004.

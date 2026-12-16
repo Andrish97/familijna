@@ -1,6 +1,6 @@
 # Plan produktu i odbioru
 
-Wersja odniesienia 1.6, §§ 26–28. Kolejność zmieniona po decyzji właściciela [ADR-001](decyzje/001-tozsamosc.md). Z dawnego etapu B przenosimy do etapu 0 nazwy, archiwizację i bezpieczne odłączenie dawnych usług. Litery zachowują zgodność ze specyfikacją. Tabela opisuje cel. Bieżące wyniki są w [przekazaniu](STAN.md).
+Wersja odniesienia 1.6, §§ 26–28. Kolejność zmieniona po decyzji właściciela [ADR-006](decyzje/006-domena.md). Z dawnego etapu B przenosimy do etapu 0 nazwy, archiwizację i bezpieczne odłączenie dawnych usług. Litery zachowują zgodność ze specyfikacją. Tabela opisuje cel. Bieżące wyniki są w [przekazaniu](STAN.md).
 
 | Etap | Zakres | Minimalna próba odbiorowa |
 |---|---|---|
