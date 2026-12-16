@@ -18,7 +18,7 @@ CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestr
 
 **Następny krok:**
 
-1. testy na API stagingu, kanał aktualizacji desktopu, system zgłoszeń.
+1. Testy aplikacji na API stagingu, kanał aktualizacji desktopu, system zgłoszeń.
 2. Sprawdzić nocną kopię i utrzymanie.
 3. Zrobić VO-008, gdy będzie klucz odszyfrowania.
 4. Zacząć etap A: pomiary okien wyjść A5 i inwentaryzację edytora A3.
