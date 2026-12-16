@@ -1,0 +1,26 @@
+# ADR-009 · Wygląd aplikacji: znak, ikona, gęstość, powłoka
+
+Decyzja właściciela z 16 grudnia 2026 r. Dotyczy VO-020. Uzupełnia [ADR-008](008-desktop-electron.md).
+
+## Problem i ograniczenia
+Style i komponenty przeszły z poprzedniego projektu, który był grą na telefon i telewizor: duże kontrolki, szerokie marginesy, znak wersalikami. VerseOn to aplikacja robocza, w której trzeba zmieścić dużo naraz. Natywny pasek tytułu macOS nie pasuje do wyglądu aplikacji. Wejście do modułów (biblioteka, ustawienia, edytor widoków) nie jest jeszcze zaprojektowane.
+
+## Opcje i podstawa wyboru
+Właściciel ocenił zrzuty galerii komponentów i szkice ikony. Wybrał wariant F ikony i znak słowny z zapisem z nazwy. Zlecił mniejsze elementy, mniejsze marginesy i treść bliżej krawędzi.
+
+## Decyzja i skutki
+- **Znak:** „VerseOn” z wielkim V i O, bez wersalików. „Verse” grubsze, „On” cieńsze. Komponent `Brand` w `@verseon/shared-ui`.
+- **Ikona:** otwarta książka z ekranem na rozkładówce (ekran jak ikona `display`), złoto na granacie, bez poświaty. Źródło: `packages/shared-styles/brand/app-icon.svg`. PNG dla web i desktopu robi `node packages/shared-styles/brand/app-icons.mjs`.
+- **Gęstość:** `packages/shared-styles/src/density.css` zmniejsza kontrolki, promienie i marginesy dla myszy i gładzika. Na dotyku zostają większe pola z bazy.
+- **Oznaczenia:** `.badge` i `.tag` wyśrodkowane w pionie przez `text-box`, niezależnie od kroju systemowego.
+- **Okno desktopu:** najmniejszy rozmiar 980 × 580, tak samo jak próg kontroli okna (`WindowGuard`).
+
+## Do rozstrzygnięcia: powłoka aplikacji
+Propozycja do akceptacji przed etapem C:
+
+- **Bez górnego paska w aplikacji roboczej.** W Electron ukryć natywny pasek tytułu. Na macOS `titleBarStyle: 'hiddenInset'`: przyciski okna zostają w rogu naszego okna. Na Windows i Linuksie `titleBarOverlay`: systemowe przyciski w kolorach aplikacji. Pasek górny zostaje tylko na stronach web (logowanie, konto).
+- **Wejście do modułów z bocznej szyny ikon** (plan, Biblia, pieśni, biblioteka, edytor widoków, ustawienia), z podpowiedzią i skrótem klawiszowym. Szyna jest też miejscem przeciągania okna.
+- **Skala:** elementy mniejsze niż w galerii web, docelowe wymiary ustalamy na makiecie głównego ekranu operatora.
+
+## Weryfikacja i powrót do tematu
+Galeria `#/ui` i testy `tests/e2e/ui.spec.ts`. Zrzuty galerii na komputerze i telefonie. Wracamy do gęstości, jeśli makieta ekranu operatora pokaże, że elementy są za małe albo za duże.

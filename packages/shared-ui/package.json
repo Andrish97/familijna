@@ -1,0 +1,16 @@
+{
+  "name": "@verseon/shared-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Komponenty interfejsu VerseOn (React) na klasach @verseon/shared-styles",
+  "exports": {".": "./src/index.ts"},
+  "dependencies": {
+    "@verseon/i18n": "0.1.0",
+    "@verseon/shared-styles": "0.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

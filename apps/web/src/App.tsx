@@ -1,27 +1,41 @@
 import {useEffect, useState} from 'react';
 import type {AppInfo, DisplayInfo} from '@verseon/core';
-import {LANG_LABELS, LANGS, normalizeLang, translate, type Lang, type MessageKey} from '@verseon/i18n';
+import {Brand, DialogProvider, I18nProvider, LangSwitcher, ToastProvider, TooltipLayer, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
 import {desktop} from './env';
+import {Gallery} from './Gallery';
 
-const LANG_KEY = 'verseon.lang';
-
-function initialLang(): Lang {
-  const url = new URL(window.location.href).searchParams.get('lang');
-  return normalizeLang(url ?? localStorage.getItem(LANG_KEY) ?? navigator.language);
-}
+const useRoute = () => {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const update = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  return hash;
+};
 
 export function App() {
-  const [lang, setLang] = useState<Lang>(initialLang);
+  return (
+    <I18nProvider>
+      <DialogProvider>
+        <ToastProvider>
+          <Shell />
+          <TooltipLayer />
+        </ToastProvider>
+      </DialogProvider>
+    </I18nProvider>
+  );
+}
+
+function Shell() {
+  const {lang, t} = useI18n();
+  useDeviceAttributes();
+  const route = useRoute();
   const [online, setOnline] = useState(navigator.onLine);
   const [displays, setDisplays] = useState<DisplayInfo[] | null>(null);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const bridge = desktop();
-  const t = (key: MessageKey, params?: Record<string, string | number>) => translate(lang, key, params);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    localStorage.setItem(LANG_KEY, lang);
-  }, [lang]);
+  useEffect(() => consoleWarning(lang), [lang]);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -44,17 +58,13 @@ export function App() {
   return (
     <>
       <header className="topbar">
-        <span className="brand">{t('app.name')}</span>
+        <Brand />
         <span className="badge" data-testid="channel">{channel}</span>
         <span className="topbar-spacer" />
-        <label className="lang-pick">
-          <span className="sr-only">{t('lang.label')}</span>
-          <select className="inp sm" value={lang} onChange={e => setLang(normalizeLang(e.target.value))} data-testid="lang">
-            {LANGS.map(code => <option key={code} value={code}>{LANG_LABELS[code]}</option>)}
-          </select>
-        </label>
+        <a className="btn sm" href={route === '#/ui' ? '#/' : '#/ui'} data-testid="gallery-link">{t(route === '#/ui' ? 'gallery.back' : 'gallery.open')}</a>
+        <LangSwitcher className="lang-pick" />
       </header>
-      <main className="wrap app-main">
+      {route === '#/ui' ? <Gallery /> : <main className="wrap app-main">
         <h1 className="app-title">{t('app.tagline')}</h1>
         <p className={online ? 'callout callout--ok' : 'callout callout--warn'} data-testid="network">
           {t(online ? 'status.online' : 'status.offline')}
@@ -77,7 +87,7 @@ export function App() {
           )}
         </section>
         {info && <p className="hint app-version" data-testid="version">v{info.version} · {info.platform}</p>}
-      </main>
+      </main>}
     </>
   );
 }

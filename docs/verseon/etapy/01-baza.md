@@ -33,7 +33,7 @@ Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), b
 | VO-007 | Zakończone. Kopie w osobnym zasobniku. Do potwierdzenia nocny przebieg z harmonogramu |
 | VO-008 | Czeka na sekret z kluczem odszyfrowania |
 | VO-009 | Zakończone: [mapa](01-inwentaryzacja.md) i prywatna mapa komponentów serwera |
-| VO-010 | Przestrzeń robocza, `shared-styles`, `fonts`, `i18n`, `core`, `apps/web`. Lint, typy i build lokalnie i w CI. `shared-ui` powstanie z pierwszymi komponentami React |
+| VO-010 | Przestrzeń robocza, `shared-styles`, `fonts`, `i18n`, `core`, `apps/web`. Lint, typy i build lokalnie i w CI. `shared-ui` w VO-020 |
 | VO-011 | Vitest, Playwright e2e i automat zrzutów z trybem zmian. Zielone lokalnie i w CI |
 | VO-012–013 | Szkielet Electron i smoke z buildu oraz spakowanej aplikacji. Zielone na Ubuntu, Windows i macOS |
 | VO-014 | Workflow wydania stabilnego (szkic po akceptacji), prywatne instalatory testowe (zielone na trzech systemach), podpis Ed25519 sprawdzony na kluczu jednorazowym. Klucze kanałów generuje właściciel. Kanał aktualizacji przy pierwszym wydaniu |
@@ -42,3 +42,4 @@ Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), b
 | VO-017 | api-test za Access i bramką serwera. Testy CI z tokenem serwisowym na czas przebiegu. Próba zielona |
 | VO-018 | Migracje bazy: silnik z rejestrem, próba w CI, staging przy starcie. Produkcja po akceptacji właściciela |
 | VO-019 | Wdrażanie web: staging z main, produkcja z commita stagingu po akceptacji, powrót sprawdzony |
+| VO-020 | `shared-ui` z galerią `#/ui` i testami e2e. Ikona, znak i gęstość według [ADR-009](../decyzje/009-wyglad.md) |

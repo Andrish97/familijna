@@ -301,14 +301,16 @@
   }
 
   /* ── Topbar: marka, konto, kontrolki o stałej wysokości ────────── */
+  /* Znak słowny „VerseOn”: wielkość liter z nazwy, „On” jaśniejsze. */
   .brand {
     display: inline-flex;
     align-items: center;
-    font-weight: 1000;
-    letter-spacing: .18em;
-    text-transform: uppercase;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.01em;
     color: var(--accent);
   }
+  .brand-on { font-weight: 400; }
   .who {
     display: inline-flex;
     align-items: center;
@@ -1185,6 +1187,7 @@
     .menu-item:hover { background: var(--surface-inset); }
   }
   .menu-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .menu-item.is-active { background: var(--surface-inset); } /* pozycja wskazana klawiaturą */
   .menu-item[aria-selected="true"] { background: linear-gradient(var(--g-10), var(--g-10)) var(--under, var(--surface-1)); color: var(--accent); }
   .menu-item[aria-disabled="true"] { color: var(--disabled-text); cursor: default; }
 
@@ -1203,7 +1206,6 @@
   }
 
   @media (max-width: 600px) {
-    .brand { letter-spacing: .14em; }
   }
 
   /* ── „Dodaj do ekranu głównego” (urządzenia) ───────────────────── */
@@ -1481,6 +1483,7 @@
     background: var(--surface-1);
     box-shadow: var(--shadow-menu);
   }
+  .context-menu { display: grid; gap: 2px; min-width: 180px; z-index: var(--z-menu); }
   .lang-menu,
   .theme-menu,
   .account-menu {
@@ -1708,27 +1711,27 @@
      .badge — JEDEN licznik (pusty = schowany); .tag — stała informacja
      o obiekcie, kolor ze znaczenia (--gold/--ok/--bad/--warn/--info/--muted). */
   .badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    /* inline-block, bo text-box działa w kontenerze blokowym: pole przycięte
+       do wersalików i linii bazowej + równy padding = tekst na środku w pionie
+       niezależnie od kroju systemowego. */
+    display: inline-block;
+    box-sizing: border-box;
     flex-shrink: 0;
     min-width: 18px;
-    height: 18px;
-    /* Cyfry na środku: czcionka zostawia miejsce na ogonki pod linią, więc
-       tekst siadał 1 px za wysoko — line-height 1 i 2 px u góry (pomiar). */
-    padding: 2px 6px 0;
+    padding: 4px 6px;
     line-height: 1;
+    text-box: trim-both cap alphabetic;
+    text-align: center;
     border-radius: var(--r-pill);
     background: linear-gradient(var(--g-10), var(--g-10)) var(--under, var(--bg));
     border: 1px solid var(--g-35);
     color: var(--accent);
     font-size: 11px;
-    font-weight: 1000;
+    font-weight: 800;
     letter-spacing: 0;
     text-transform: none;
     white-space: nowrap;
     margin-left: 8px;
-    line-height: 1;
     vertical-align: middle;
   }
   .badge:empty { display: none; }
@@ -1739,7 +1742,8 @@
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    padding: 3px 8px;
+    padding: 5px 8px;
+    text-box: trim-both cap alphabetic;
     border-radius: var(--r-sm);
     border: 1px solid var(--w-14);
     background: linear-gradient(var(--w-8), var(--w-8)) var(--under, var(--surface-1));
@@ -1747,10 +1751,11 @@
     font-size: 11px;
     font-weight: 900;
     letter-spacing: .04em;
-    line-height: 1.2;
+    line-height: 1;
     white-space: nowrap;
     vertical-align: middle;
   }
+  .tag > span { text-box: trim-both cap alphabetic; }
   /* odstęp tylko za ikoną („Finał <b>3</b>/5” zostaje ciągłym tekstem) */
   .tag > svg.ico:not(:last-child) { margin-right: 5px; }
   .tag--upper { text-transform: uppercase; }

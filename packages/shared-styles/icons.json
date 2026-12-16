@@ -103,5 +103,6 @@
  "theme-dark": "navigation/theme-dark.svg",
  "theme-light": "navigation/theme-light.svg",
  "clear-selection": "sharing/clear-selection.svg",
- "select-all": "sharing/select-all.svg"
+ "select-all": "sharing/select-all.svg",
+ "more": "navigation/more.svg"
 }

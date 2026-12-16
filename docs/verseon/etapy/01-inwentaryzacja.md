@@ -22,13 +22,13 @@ Same style tych elementów są już w `packages/shared-styles`, ale ich działan
 
 | Element w archiwum | Co robi | Stan |
 |---|---|---|
-| `modal.js`, `modal-sheet.js` | Okno modalne, na telefonie arkusz od dołu, fokus, Escape, warstwy | do zrobienia |
-| `ui-select.js` | Własna lista rozwijana zamiast natywnej, klawiatura, pozycja przy brzegu okna | do zrobienia |
-| `toggle-group.js`, przełączniki i pola wyboru | Własne przełączniki i grupy opcji | do zrobienia |
-| `tabs.js`, `split-tabs.js`, `popover.js`, `tooltips.js`, `toast.js`, `drawer.js` | Zakładki, menu, podpowiedzi, powiadomienia, szuflada | do zrobienia |
-| `device-guard.js`, `page-overlay.js`, `blocking-screen.js` | Kontrola rozmiaru okna (min. 980×580 dla ekranów roboczych), „Za małe okno” / „Obróć urządzenie” | do zrobienia |
-| `fit-row.js`, `ui-metrics.js`, `list-search.js`, `list-filter.js`, `scroll-fade.js` | Dopasowanie tekstu, odstępy wyskakujących elementów, wyszukiwanie i filtr list | do zrobienia |
-| `translation/translation.js` | Przełącznik języka, zapamiętany wybór, sekcje słownika, tłumaczenie atrybutów | do zrobienia (dziś tylko podstawowy mechanizm) |
+| `modal.js`, `modal-sheet.js` | Okno modalne, na telefonie arkusz od dołu, fokus, Escape, warstwy | zrobione (VO-020): `Modal`, `DialogProvider` |
+| `ui-select.js` | Własna lista rozwijana zamiast natywnej, klawiatura, pozycja przy brzegu okna | zrobione (VO-020): `Select` |
+| `toggle-group.js`, przełączniki i pola wyboru | Własne przełączniki i grupy opcji | zrobione (VO-020): `ToggleGroup`, `Checkbox` |
+| `tabs.js`, `split-tabs.js`, `popover.js`, `tooltips.js`, `toast.js`, `drawer.js` | Zakładki, menu, podpowiedzi, powiadomienia, szuflada | zrobione (VO-020): `Tabs`, `Menu`, `TooltipLayer`, `ToastProvider`, `Drawer`; `split-tabs` z edytorem |
+| `device-guard.js`, `page-overlay.js`, `blocking-screen.js` | Kontrola rozmiaru okna (min. 980×580 dla ekranów roboczych), „Za małe okno” / „Obróć urządzenie” | zrobione (VO-020): `WindowGuard`, `BlockingScreen`, okno desktopu min. 980×580 |
+| `fit-row.js`, `ui-metrics.js`, `list-search.js`, `list-filter.js`, `scroll-fade.js` | Dopasowanie tekstu, odstępy wyskakujących elementów, wyszukiwanie i filtr list | częściowo (VO-020): `SearchField`, odstępy w `position.ts`; dopasowanie tekstu i filtry z listami |
+| `translation/translation.js` | Przełącznik języka, zapamiętany wybór, sekcje słownika, tłumaczenie atrybutów | częściowo (VO-020): przełącznik, zapamiętany wybór, `?lang`; tłumaczenie atrybutów z ekranami |
 | Skrzynka testowa i konta e2e (`e2e-lease.js`, `e2e-api.js`, odbiór poczty, `mailbox.js`) | Konta i maile testowe zakładane i sprzątane automatycznie, reguły poczty w Cloudflare | do zrobienia, w uproszczonej formie (tylko maile konta) |
 
 ## Pozostałe w archiwum (pełny przegląd 2026-12-16)
@@ -50,7 +50,7 @@ Same style tych elementów są już w `packages/shared-styles`, ale ich działan
 | `cloudflare-token-check.yml` | Kontrola ważności tokenu Cloudflare | wkrótce |
 | `security-headers.js`, `rate-limit.js`, `turnstile.js` (Worker) | Nagłówki, limity, ochrona rejestracji przed botami | z kontami |
 | `mail-document.js`, `html-to-text.js`, szablony maili | Wygląd maili konta pl/en/uk | z pocztą |
-| `security-warning.js` | Ostrzeżenie w konsoli przed wklejaniem kodu (self-XSS) | z shared-ui |
+| `security-warning.js` | Ostrzeżenie w konsoli przed wklejaniem kodu (self-XSS) | zrobione (VO-020): `consoleWarning` |
 | `wake-prompt.js`, `keep-awake.*` | Blokada wygaszania ekranu na telefonach i tabletach (pilot, odbiorniki) | I |
 | `image-viewer.js`, `file-picker.js`, `color-picker.js`, `empty-state.js`, `scroll-fade.js`, `swipe.js`, `pinch-zoom.js` | Elementy interfejsu | shared-ui (empty-state, scroll-fade), reszta z edytorem |
 

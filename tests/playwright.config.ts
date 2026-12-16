@@ -17,7 +17,7 @@ export default defineConfig({
   },
   projects: [
     {name: 'site', testDir: './e2e', testMatch: 'site.spec.ts'},
-    {name: 'web', testDir: './e2e', testMatch: 'web.spec.ts', use: {...devices['Desktop Chrome'], ...chrome, baseURL: 'http://127.0.0.1:4173/'}},
+    {name: 'web', testDir: './e2e', testMatch: ['web.spec.ts', 'ui.spec.ts'], use: {...devices['Desktop Chrome'], ...chrome, baseURL: 'http://127.0.0.1:4173/'}},
     {name: 'screens', testDir: './screens', testMatch: 'screens.spec.ts', use: {...chrome, baseURL: 'http://127.0.0.1:4173/'}},
   ],
 });

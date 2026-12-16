@@ -9,6 +9,8 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | Katalog | Zawartość |
 |---|---|
 | `packages/shared-styles` | Tokeny, baza, komponenty, układ i narzędzia CSS oraz ikony SVG z archiwum poprzedniego projektu. Opis: `packages/shared-styles/README.md` |
+| `packages/shared-ui` | Komponenty React na klasach `shared-styles`: okna, listy wyboru, menu, komunikaty, zakładki, pola, kontrola okna, język. Galeria w aplikacji pod `#/ui` |
+| `packages/shared-styles/brand` | Ikona aplikacji (SVG) i skrypt `app-icons.mjs`, który robi z niej PNG dla web i desktopu |
 | `packages/i18n` | Języki pl, en, uk, wybór języka, parametry `{nazwa}` i kontrola brakujących kluczy |
 | `packages/core` | Kanały (adresy API i strony), typy mostu desktopowego |
 | `apps/web` | Interfejs React + Vite, wspólny dla przeglądarki i desktopu. Ścisła polityka CSP |

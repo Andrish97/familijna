@@ -32,8 +32,8 @@ function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
-    minWidth: 800,
-    minHeight: 560,
+    minWidth: 980,
+    minHeight: 580,
     backgroundColor: '#050914',
     title: config.productName,
     show: false,

@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-020 · wspólne komponenty i wygląd
+
+Powstał pakiet `@verseon/shared-ui`: komponenty React na klasach wspólnych stylów (okna, arkusze, potwierdzenia, listy wyboru, menu, podpowiedzi, komunikaty, szuflada, zakładki, pola, wyszukiwarka, kontrola rozmiaru okna, wybór języka). Galeria jest pod `#/ui`, a 12 testów e2e ją sprawdza. Właściciel wybrał ikonę (książka z ekranem), znak „VerseOn” i mniejszą gęstość interfejsu. Powłoka bez górnego paska czeka na akceptację. Opis: [ADR-009](decyzje/009-wyglad.md).
+
 ## 2026-12-16 · VO-019 · wdrażanie aplikacji web
 
 test.verseon.app pokazuje teraz aplikację z `apps/web`, wdrażaną z main przez prywatny workflow. Sprawdzono wdrożenie, powrót do poprzedniej wersji i ponowne wdrożenie. Za zgodą właściciela verseon.app i www dostały ten sam commit co staging, a produkcja dostała pierwszą migrację (przed nią zrobiła się kopia). Opis: [silniki pracy](silniki.md).

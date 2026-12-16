@@ -14,14 +14,15 @@
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
 
-CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestracją bez maila (VO-015) są zielone. Panele i API stagingu są za Access, a testy CI wchodzą tokenem ważnym na czas przebiegu (VO-016, VO-017).
+Wspólne komponenty React (`shared-ui`) z galerią pod `#/ui`, ikona i znak według [ADR-009](decyzje/009-wyglad.md) (VO-020). CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestracją bez maila (VO-015) są zielone. Panele i API stagingu są za Access, a testy CI wchodzą tokenem ważnym na czas przebiegu (VO-016, VO-017).
 
 **Następny krok:**
 
-1. Testy aplikacji na API stagingu, kanał aktualizacji desktopu, system zgłoszeń.
-2. Sprawdzić nocną kopię i utrzymanie.
-3. Zrobić VO-008, gdy będzie klucz odszyfrowania.
-4. Zacząć etap A: pomiary okien wyjść A5 i inwentaryzację edytora A3.
+1. Akceptacja powłoki aplikacji z ADR-009 (bez górnego paska, szyna modułów).
+2. Automat kont i skrzynki testowej, testy aplikacji na API stagingu, kanał aktualizacji desktopu, system zgłoszeń.
+3. Sprawdzić nocną kopię i utrzymanie.
+4. Zrobić VO-008, gdy będzie klucz odszyfrowania.
+5. Zacząć etap A: pomiary okien wyjść A5 i inwentaryzację edytora A3.
 
 **Po stronie właściciela:**
 

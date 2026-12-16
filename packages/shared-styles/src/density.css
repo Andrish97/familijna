@@ -1,0 +1,39 @@
+/* Gęstość aplikacji roboczej (decyzja właściciela 2026-12-16): mniejsze
+   kontrolki, mniejsze marginesy, treść bliżej krawędzi okna. Dotyczy wskaźnika
+   precyzyjnego (mysz, gładzik). Na dotyku zostają większe pola z bazy, żeby
+   dało się trafić palcem. Ładowany po layout.css w warstwie components. */
+@media (pointer: fine) {
+  :root {
+    --r-xs: 3px;
+    --r-sm: 5px;
+    --r-md: 7px;
+    --r-lg: 10px;
+    --page-gutter: 10px;
+    --topbar-ctl-h: 28px;
+    --tab-height: 28px;
+    --tab-label-font-size: 11px;
+  }
+  body { font-size: 13px; }
+  /* topbar: 6 + 28 + 6 px i linia */
+  body:has(.topbar) { --topbar-h-min: calc(max(6px, env(safe-area-inset-top)) + 35px); }
+
+  @layer components {
+    .wrap { padding: 10px var(--page-pad-right) 10px var(--page-pad-left); }
+    .card { padding: 10px; }
+    .topbar { padding: 6px calc(10px + env(safe-area-inset-right, 0px)) 6px calc(10px + env(safe-area-inset-left, 0px)); gap: 8px; }
+
+    .btn { padding: 6px 10px; font-size: 12px; font-weight: 800; }
+    .btn.sm { padding: 4px 8px; font-size: 12px; }
+    .btn.xs { padding: 3px 6px; font-size: 11px; }
+    .btn.lg { padding: 9px 18px; font-size: 14px; }
+    .btn.icon { min-width: 28px; min-height: 28px; font-size: 14px; }
+    .btn.sm.icon { min-width: 24px; min-height: 24px; font-size: 13px; }
+    .inp { padding: 6px 8px; font-size: 13px; font-weight: 600; }
+    .ui-select { min-width: 120px; }
+
+    .menu-item { min-height: 26px; padding: 4px 8px; font-size: 12px; font-weight: 700; letter-spacing: 0; }
+    .modal { padding: 12px; }
+    .mTitle { font-size: 15px; }
+    .uni-foot { margin-top: 10px; }
+  }
+}

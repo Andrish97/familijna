@@ -18,7 +18,8 @@ test('interfejs startuje bez konta i bez usług', async ({page}) => {
 
 test('zmiana języka zostaje po odświeżeniu', async ({page}) => {
   await page.goto('./');
-  await page.getByTestId('lang').selectOption('uk');
+  await page.getByTestId('lang').locator('.ui-select-btn').click();
+  await page.getByRole('option', {name: 'Українська'}).click();
   await expect(page.locator('h1')).toHaveText('Презентації під час богослужінь');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
