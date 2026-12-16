@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-005 · usunięcie pozostałości poprzedniego produktu
+
+Na polecenie właściciela usunięto z serwera, Cloudflare i repozytoriów wszystkie pozostałości poprzedniego produktu, łącznie z archiwum dawnej bazy. Operacja nieodwracalna. Końcowa inwentaryzacja serwera bez znalezisk, produkcja zdrowa. Próba z VO-001 nie będzie wykonana. Historia Git zachowana. Szczegóły w prywatnym dzienniku VO-005.
+
 ## 2026-12-16 · VO-007 · kopie w osobnym zasobniku
 
 Codzienna kopia produkcji trafia do osobnego zasobnika VerseOn. Przełączenie i kontrolę stanu potwierdziły prywatne przebiegi zapisane w dzienniku VO-007. Do potwierdzenia pozostają nocna kopia z harmonogramu i próba odtworzenia VO-008.

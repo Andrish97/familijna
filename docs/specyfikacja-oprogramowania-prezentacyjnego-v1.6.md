@@ -39,11 +39,11 @@ Jedna konsola umożliwia wyszukiwanie i wyświetlanie Biblii w wielu przekładac
 - Katalog autora wyłącznie po uzyskaniu odpowiednich praw; jego zasoby nie są edytowalne ani eksportowalne.
 - Brak współdzielenia bibliotek, kont i przestrzeni roboczych pomiędzy użytkownikami; udostępnianie ograniczone do widoków i pilotów przez kody/linki.
 - Maksymalna automatyzacja obsługi, instalacji, testów, synchronizacji, diagnostyki i publikacji; świadome decyzje operatora o wyświetlaniu, synchronizacji i dostępie pozostają jawne.
-- Minimalizacja kosztów: istniejący VPS, Cloudflare i infrastruktura Familijnej, bez zakupu płatnych podpisów aplikacji i bez rozbudowy usług przed pomiarami.
+- Minimalizacja kosztów: istniejący VPS, Cloudflare i infrastruktura poprzedniego projektu, bez zakupu płatnych podpisów aplikacji i bez rozbudowy usług przed pomiarami.
 
-### 1.2. Relacja z Familijną i nazwą
+### 1.2. Relacja z poprzednim projektem i nazwą
 
-Nowy produkt jest niezależny tematycznie i nie przejmuje użytkowników, ich kont, haseł ani materiałów Familijnej. Autor planuje zakończyć stary projekt i ponownie wykorzystać jego infrastrukturę oraz własny kod. Należy zachować kopię źródeł i audyt potrzebnych komponentów, a nie połączyć dwóch produktów ani automatycznie zmigrować danych klientów. Procedura przejścia: rozdział 27.
+Nowy produkt jest niezależny tematycznie i nie przejmuje użytkowników, ich kont, haseł ani materiałów poprzedniego projektu. Autor planuje zakończyć stary projekt i ponownie wykorzystać jego infrastrukturę oraz własny kod. Należy zachować kopię źródeł i audyt potrzebnych komponentów, a nie połączyć dwóch produktów ani automatycznie zmigrować danych klientów. Procedura przejścia: rozdział 27.
 
 Nazwa pozostaje otwarta. Preferowana krótka, nowoczesna (około 4–7 liter), najlepiej dostępna jako domena .app, z subtelnym nawiązaniem biblijnym, greckim lub łacińskim do prezentowania/widzenia. SELah był kandydatem, nie jest przyjętą nazwą; Scriptura w starych materiałach również nie jest ostatecznym brandingiem. Nazwa, domena i konfiguracja poczty są pierwszym logistycznym etapem.
 
@@ -624,7 +624,7 @@ Dziennik zdarzeń relacyjny + snapshoty dozwolonej faktycznie wyświetlonej tre�
 
 ### 18.2. Ustawienia
 
-Wykorzystać system z Familijnej po audycie: wygląd, język, preferencje, skróty, notacja akordów, opcje domyślne widoków, historia/retencja, lokalne kopie zapasowe (własne dane) i stan synchronizacji, diagnostyka/aktualizacje. Ustawienia konta (logowanie/rejestracja, bezpieczeństwo, reset, powiadomienia i zgody), wsparcie i pomoc. Wylogowanie nie narusza danych własnych; zakres licencjonowanych zgodny z uprawnieniami.
+Wykorzystać system z poprzedniego projektu po audycie: wygląd, język, preferencje, skróty, notacja akordów, opcje domyślne widoków, historia/retencja, lokalne kopie zapasowe (własne dane) i stan synchronizacji, diagnostyka/aktualizacje. Ustawienia konta (logowanie/rejestracja, bezpieczeństwo, reset, powiadomienia i zgody), wsparcie i pomoc. Wylogowanie nie narusza danych własnych; zakres licencjonowanych zgodny z uprawnieniami.
 
 Pomoc aktualizowana wraz z produktem, odnośniki do odpowiednich modułów, automatyczne zrzuty z testowych danych; działanie opisane dokładnie w rozdz. 25. Szczególne instrukcje: przypisanie monitorów, ustawienia LAN/firewalla, parowanie pilotów, instalatory bez certyfikatu, formaty prezentacji, odzyskanie aktualizacji, tryby licencji. Spójność CSS i ikonografia.
 
@@ -673,14 +673,14 @@ Desktop uruchamia lokalny backend i serwer wraz z aplikacją, bez ręcznego star
 
 | Warstwa | Decyzja/kierunek |
 |---|---|
-| Interfejs | Wspólny HTML/CSS/TypeScript, React + Vite jako rekomendowany kierunek po audycie kodu Familijnej; wykorzystać istniejące komponenty i style bez przepisywania działającej logiki bez potrzeby |
+| Interfejs | Wspólny HTML/CSS/TypeScript, React + Vite jako rekomendowany kierunek po audycie kodu poprzedniego projektu; wykorzystać istniejące komponenty i style bez przepisywania działającej logiki bez potrzeby |
 | PWA | Wspólna aplikacja webowa i odpowiednie manifesty/cache; nie traktować jej jak natywnego desktopa |
 | Desktop | Tauri 2 + Rust **albo** Electron + TypeScript/Node; rozstrzygnięcie po POC najtrudniejszych funkcji |
 | Edytor widoków | Fabric.js lub inny silnik po audycie autorskiego edytora VisioBible/Makietki |
 | Rich text ogłoszeń | Spójny własny UI nad silnikiem rich text do wyboru; nie przenosić automatycznie TinyMCE |
 | Baza lokalna | SQLite, migracje, lokalny katalog plików |
 | Backend globalny | Istniejący self-hosted Supabase (PostgreSQL, Auth, REST, Storage, Realtime, funkcje i odpowiednie polityki) |
-| Hosting web | Cloudflare, tak jak Familijna; użyć działającego mechanizmu wdrażania po sprawdzeniu (Pages/Workers/aktualna konfiguracja) |
+| Hosting web | Cloudflare, tak jak w poprzednim projekcie; użyć działającego mechanizmu wdrażania po sprawdzeniu (Pages/Workers/aktualna konfiguracja) |
 | LAN | Wbudowany HTTP/WS/API z desktopa, offline |
 | Global Live | WebRTC P2P-first + STUN/TURN (coturn); sygnalizacja i kontrola w Supabase/backendzie |
 | Rozbudowa skali | SFU/LiveKit dopiero po uzasadniających pomiarach |
@@ -689,7 +689,7 @@ Desktop uruchamia lokalny backend i serwer wraz z aplikacją, bez ręcznego star
 | Pokazy slajdów | Integracja z zainstalowanymi PowerPoint, OpenOffice/LibreOffice Impress, Keynote tylko na macOS |
 | Testy i wydania | Istniejące Playwright, GitHub Actions, nowe testy natywne/obciążeniowe |
 
-Jeśli istniejące CSS oraz komponenty są w strukturze bez React, najpierw przeprowadzić audyt. React nie jest pretekstem do totalnego przepisywania. Wspólne tokeny wizualne, klasy, formularze, menu, dialogi i i18n przenosić selektywnie. Możliwy podział CSS: tokens, base, components, layout, themes, style domenowe. Kod zależny od konkretnych elementów DOM wymaga adaptacji. Nie narzucać Tailwind, jeśli obecny system stylów Familijnej jest wystarczający.
+Jeśli istniejące CSS oraz komponenty są w strukturze bez React, najpierw przeprowadzić audyt. React nie jest pretekstem do totalnego przepisywania. Wspólne tokeny wizualne, klasy, formularze, menu, dialogi i i18n przenosić selektywnie. Możliwy podział CSS: tokens, base, components, layout, themes, style domenowe. Kod zależny od konkretnych elementów DOM wymaga adaptacji. Nie narzucać Tailwind, jeśli obecny system stylów poprzedniego projektu jest wystarczający.
 
 ### 20.3. Decyzja desktopowa: Tauri vs Electron
 
@@ -703,13 +703,13 @@ Electron wykorzystuje własny Chromium i Node.js, spójniejszy silnik renderowan
 
 | Element | Plan |
 |---|---|
-| Panel administratora, wsparcie, ustawienia konta i aplikacji | Przejąć, dostosować nazewnictwo i wyłączyć elementy właściwe tylko Familijnej |
+| Panel administratora, wsparcie, ustawienia konta i aplikacji | Przejąć, dostosować nazewnictwo i wyłączyć elementy właściwe tylko poprzedniego projektu |
 | Maile i infrastruktura pocztowa | Przejąć kolejkę i system szablonów/powiadomień, konfiguracja ZeptoMail dla nowej domeny, nowe sekrety, zdarzenia rejestracji, resetu, powiadomień; nie wysyłać automatycznych wiadomości do dawnych kont |
 | Baza danych, backend, sekrety | Przejąć rozwiązania i procedury, nie dane użytkowników ani stare wartości sekretów; nowe schematy, auth, polityki, migracje i parametry |
 | Strona, jej silniki i style | Wykorzystać frontend i logikę odpowiednią dla nowego produktu, Cloudflare jak obecnie, i18n, routing, komponenty i dostępność |
 | Testy | Przejąć system Playwright i GitHub Actions, scenariusze dostosować, dokładać testy domenowe/natywne |
 | Dokumentacja/screenshot automation | Przejąć istniejący mechanizm selektywnych zrzutów i aktualizacji dokumentacji |
-| Realtime i połączenia | Wykorzystać doświadczenia i kod komunikacyjny Familijnej, dopasować kontrakty do niezależnych wyjść/pilotów i nowych uprawnień |
+| Realtime i połączenia | Wykorzystać doświadczenia i kod komunikacyjny poprzedniego projektu, dopasować kontrakty do niezależnych wyjść/pilotów i nowych uprawnień |
 | Edytor widoków | Wzorzec własna wtyczka do VisioBible Remote API i częściowo Makietka |
 | Import pieśni | Wzorzec własny konwerter OS to VB; inne konwertery wspólne adaptery |
 | Mapowanie Biblii | Wzorzec własny system planów czytania, po audycie modelu referencji i algorytmów |
@@ -789,7 +789,7 @@ project/
     tasks/
 ```
 
-Nie tworzyć pustej rozbudowanej struktury wyłącznie dlatego, że istnieje na schemacie. Moduły dopasować do realnego kodu; utrzymać odpowiedzialności oraz granice zależności. Adapter zależy od domeny, nie odwrotnie. Kluczowe modele i kontrakty w core/shared-contracts. Pliki infrastruktury nie zawierają rzeczywistych sekretów. Repozytorium może zachować działające nazwy katalogów Familijnej po planowym refaktorze.
+Nie tworzyć pustej rozbudowanej struktury wyłącznie dlatego, że istnieje na schemacie. Moduły dopasować do realnego kodu; utrzymać odpowiedzialności oraz granice zależności. Adapter zależy od domeny, nie odwrotnie. Kluczowe modele i kontrakty w core/shared-contracts. Pliki infrastruktury nie zawierają rzeczywistych sekretów. Repozytorium może zachować działające nazwy katalogów poprzedniego projektu po planowym refaktorze.
 
 ### 21.2. Główne encje
 
@@ -812,7 +812,7 @@ Używać trwałych stabilnych identyfikatorów, jawnych metadanych wersji i źr�
 
 ### 21.3. Przykładowe API i kanały
 
-Nazwy robocze, dopracować po audycie Realtime Familijnej. Local API i Cloud API mają zgodną semantykę, ale inne mechanizmy transportu i autoryzacji.
+Nazwy robocze, dopracować po audycie Realtime poprzedniego projektu. Local API i Cloud API mają zgodną semantykę, ale inne mechanizmy transportu i autoryzacji.
 
 ```text
 GET  /api/v1/views
@@ -860,21 +860,21 @@ Wymagania: typowane/versionowane schematy komend, błędy przewidywalne, reconne
 
 ### 24.1. Obecny VPS — pomiar dostarczony przez autora
 
-Serwer KVM x86_64, AMD EPYC Processor (with IBPB), 4 vCPU, 7,8 GiB RAM (Docker limit 7,755 GiB), 4 GiB swap; partycja główna ~96 GiB, około 22 GiB użyte i 75 GiB dostępne. W dniu 15.12.2026 przy działającej Familijnej: RAM 3,9 GiB użyte i 3,8 GiB dostępne, swap 512 KiB, load 1,25 / 0,80 / 0,70. Próbka vmstat 1 10: CPU idle około 91% średnio, chwilami 77–97%, wa/st 0 w tym krótkim pomiarze. Nie jest to pomiar maksymalnego niedzielnego obciążenia ani przepustowości VPS. Stan hipernadzorcy/CPU może zmieniać się wraz z innymi klientami dostawcy.
+Serwer KVM x86_64, AMD EPYC Processor (with IBPB), 4 vCPU, 7,8 GiB RAM (Docker limit 7,755 GiB), 4 GiB swap; partycja główna ~96 GiB, około 22 GiB użyte i 75 GiB dostępne. W dniu 15.12.2026 przy działającym poprzednim projekcie: RAM 3,9 GiB użyte i 3,8 GiB dostępne, swap 512 KiB, load 1,25 / 0,80 / 0,70. Próbka vmstat 1 10: CPU idle około 91% średnio, chwilami 77–97%, wa/st 0 w tym krótkim pomiarze. Nie jest to pomiar maksymalnego niedzielnego obciążenia ani przepustowości VPS. Stan hipernadzorcy/CPU może zmieniać się wraz z innymi klientami dostawcy.
 
 | Grupa usług z docker stats | RAM (MiB, przybliżony) |
 |---|---:|
 | Supabase: edge functions, storage, pooler, meta, auth, rest, envoy, db, studio, imgproxy, realtime | 1829 |
 | Portainer | 24 |
 | SearXNG | 455 |
-| Familijna Question Finder | 54 |
-| Familijna Lead Finder | 103 |
-| Familijna Market Semantic | 626 |
+| Poprzedni projekt: Question Finder | 54 |
+| Poprzedni projekt: Lead Finder | 103 |
+| Poprzedni projekt: Market Semantic | 626 |
 | Wszystkie wymienione kontenery | 3091 |
 
 Usługi SearXNG, Question Finder, Lead Finder, Market Semantic zużywały razem ~1239 MiB. Jeśli nie są potrzebne nowemu projektowi ani innym usługom, po audycie zależności można je wyłączyć. Teoretyczny zapas po zwolnieniu ~1,2 GiB to około 5 GiB dostępnej pamięci przy porównywalnym obciążeniu; nie jest to gwarancja na przyszłość. Pomiary Docker to chwilowe zużycie, NET I/O jest licznikiem kumulowanym i może obejmować ruch wewnętrzny, nie miarą chwilowego transferu zewnętrznego. Nie sumować wyświetlanych limitów pamięci kontenerów jako rezerwacji RAM.
 
-Obecny VPS zostawiamy. Brak danych o realnym gwarantowanym łączu i miesięcznej puli transferu; sprawdzić plan dostawcy i pomierzyć. Nie generować testów nasycenia na działającej produkcji bez uzgodnionego okna. Frontend na Cloudflare zgodnie z Familijną; nie umieszczać renderowania ani kodowania na VPS.
+Obecny VPS zostawiamy. Brak danych o realnym gwarantowanym łączu i miesięcznej puli transferu; sprawdzić plan dostawcy i pomierzyć. Nie generować testów nasycenia na działającej produkcji bez uzgodnionego okna. Frontend na Cloudflare zgodnie z poprzednim projektem; nie umieszczać renderowania ani kodowania na VPS.
 
 ### 24.2. Obciążenie TURN i alternatywy
 
@@ -888,7 +888,7 @@ Priorytet zasobów: baza, auth i komunikacja sterowania (w tym piloty); potem dy
 
 ### 24.3. Docelowy podział
 
-Cloudflare: strona główna, statyczny web/PWA, globalne renderery, piloty, frontend admina i pomocy. Wykorzystać istniejący pipeline Familijnej z izolacją projektów/testów. Desktop zawiera lokalne kopie zasobów frontendu dla offline i LAN.
+Cloudflare: strona główna, statyczny web/PWA, globalne renderery, piloty, frontend admina i pomocy. Wykorzystać istniejący pipeline poprzedniego projektu z izolacją projektów/testów. Desktop zawiera lokalne kopie zasobów frontendu dla offline i LAN.
 
 VPS: Supabase self-host/Auth/PostgreSQL/Storage/Realtime, Caddy/aktualny routing, API, funkcje, kolejka poczty i wsparcie, sygnalizacja i coturn, metryki, dystrybucja manifestu aktualizacji (pliki instalatorów mogą być publikowane na serwerze lub odpowiednim publicznym magazynie/release, po audycie kosztów). Nie trzymać na VPS procesów renderowania/transkodowania, nagrywania multimediów, CI kompilacji desktopa ani niepotrzebnych usług starego projektu.
 
@@ -896,7 +896,7 @@ Produkcja zawsze dostępna. **Środowisko testowe uruchamiane automatycznie na c
 
 ### 24.4. Automatyczny monitoring i administracja
 
-Panel admina na wzór Familijnej: konta nowego projektu (nie cudze dane bez potrzeby), status usług, katalog autora i entitlement, limity, stan Storage, dotychczasowe i chwilowe zajęcie dysku (globalna pula), CPU/RAM, swap/IO, throughput i błędy, sesje prezentacyjne, liczba P2P/TURN (bez zbędnych treści), relay/egress, kolejki maili i sync, status wydania i środowiska, stan certyfikatów TLS/semaforów wdrożenia. Źródła metryk początkowo lekkie, nie uruchamiać rozbudowanego stosu telemetrycznego bez potrzeby. Alerty przy przekroczeniu budżetu; automatyczne rotacje logów, cleanup temp, backupy, expiracja nieaktywnych sesji/tokenów, wstrzymywanie niekrytycznych zadań, wznawianie transferu, healthcheck, standardowy restart uszkodzonej usługi bez kasowania danych i bez pętli restartów. Backupy i odtworzenie testować, nie zostawiać tylko niezweryfikowanego dumpa na tym samym dysku.
+Panel admina na wzór poprzedniego projektu: konta nowego projektu (nie cudze dane bez potrzeby), status usług, katalog autora i entitlement, limity, stan Storage, dotychczasowe i chwilowe zajęcie dysku (globalna pula), CPU/RAM, swap/IO, throughput i błędy, sesje prezentacyjne, liczba P2P/TURN (bez zbędnych treści), relay/egress, kolejki maili i sync, status wydania i środowiska, stan certyfikatów TLS/semaforów wdrożenia. Źródła metryk początkowo lekkie, nie uruchamiać rozbudowanego stosu telemetrycznego bez potrzeby. Alerty przy przekroczeniu budżetu; automatyczne rotacje logów, cleanup temp, backupy, expiracja nieaktywnych sesji/tokenów, wstrzymywanie niekrytycznych zadań, wznawianie transferu, healthcheck, standardowy restart uszkodzonej usługi bez kasowania danych i bez pętli restartów. Backupy i odtworzenie testować, nie zostawiać tylko niezweryfikowanego dumpa na tym samym dysku.
 
 ## 25. CI/CD, dystrybucja, dokumentacja i aktualizacje
 
@@ -916,7 +916,7 @@ branch zadania → unit/lint/typecheck → integracja → e2e/screenshot
 
 Automatyczne: uruchomienie/zatrzymanie staging, wdrożenia testowe, migracje, dane fixture, testy, budowa web/desktop na runnerach CI, publikacja odpowiednich plików i metadanych, zrzuty, informacje o wydaniu, healthchecks i powiadomienia. Jawny gate na publikację prod, nie każda zmiana develop automatycznie wypuszcza wydanie do użytkowników. Jeżeli tylko frontend publicznej strony się zmieni, można nie budować nowego desktopa, pod warunkiem że rozdział wersji i kompatybilność są jawne (do decyzji pipeline).
 
-Wersjonować aplikację, schemat DB, API, definicje widoków i format wymiany. Build z tym samym ustalonym commitem/tagiem i zablokowanymi zależnościami; metadane i sumy kontrolne instalatorów od wersji. CI buduje Windows, macOS (Intel/Apple Silicon) i Linux dla zweryfikowanych architektur. GitHub Actions + odpowiednie runner Windows/macOS/Linux; wykorzystać aktualne mechanizmy Familijnej, możliwość prywatnych artefaktów. Nie zużywać VPS na kompilację i e2e. Sprawdzić dostępne darmowe minuty/limity przed rozbudową CI, optymalizować testy selektywne. Nie publikować sekretnych logów ani testowych danych.
+Wersjonować aplikację, schemat DB, API, definicje widoków i format wymiany. Build z tym samym ustalonym commitem/tagiem i zablokowanymi zależnościami; metadane i sumy kontrolne instalatorów od wersji. CI buduje Windows, macOS (Intel/Apple Silicon) i Linux dla zweryfikowanych architektur. GitHub Actions + odpowiednie runner Windows/macOS/Linux; wykorzystać aktualne mechanizmy poprzedniego projektu, możliwość prywatnych artefaktów. Nie zużywać VPS na kompilację i e2e. Sprawdzić dostępne darmowe minuty/limity przed rozbudową CI, optymalizować testy selektywne. Nie publikować sekretnych logów ani testowych danych.
 
 ### 25.2. Podpisy i dystrybucja — decyzja kosztowa
 
@@ -936,7 +936,7 @@ Na stronie automatyczne wskazanie sugerowanej platformy i architektury z możliw
 
 ### 25.3. Testy i automatyczne zrzuty
 
-Przejąć istniejący system Familijnej, który uruchamia Playwright, loguje się na konto testowe, przechodzi scenariusze i robi zrzuty do dokumentacji. Nie zastępować go ręcznymi zrzutami. Automatyczna mapa scenariusz → widok → pliki screenshotów; po zmianie konkretnej funkcji uruchomić odpowiedni zestaw, porównać, zaktualizować konkretne zrzuty, możliwość ręcznego zlecenia ponownego wygenerowania. Deterministyczne fixture, ustalony viewport/locale/fonty/stan, bez danych rzeczywistych, tokenów i prywatnych zawartości.
+Przejąć istniejący system poprzedniego projektu, który uruchamia Playwright, loguje się na konto testowe, przechodzi scenariusze i robi zrzuty do dokumentacji. Nie zastępować go ręcznymi zrzutami. Automatyczna mapa scenariusz → widok → pliki screenshotów; po zmianie konkretnej funkcji uruchomić odpowiedni zestaw, porównać, zaktualizować konkretne zrzuty, możliwość ręcznego zlecenia ponownego wygenerowania. Deterministyczne fixture, ustalony viewport/locale/fonty/stan, bez danych rzeczywistych, tokenów i prywatnych zawartości.
 
 Testy webowe: wyszukiwanie, edycja, klawisze, podgląd/live, katalog, warianty, pilot, połączenia, sync, brakujące dane, autoryzacja, responsive, screenshot regression. Desktop ma wspólny frontend, lecz sam Playwright nie zweryfikuje natywnego wyświetlania, rzeczywistej topologii monitorów, capture i audio. Wydzielić natywny smoke test, test integracji przez IPC i runner/realny sprzęt. Strategia screenshotów desktopowych: web z fiksturą tych samych stanów dla wspólnego interfejsu; zrzuty natywne dla różnic platformowych i okien/instalacji przy użyciu odpowiedniego mechanizmu testowego po POC (nie przypadkowe zrzuty całego pulpitu). Utrwalić tylko potrzebne zrzuty z testowych danych. Nie obiecywać, że zautomatyzowane CI zastąpi wszystkie próby na rzeczywistym sprzęcie.
 
@@ -961,25 +961,25 @@ Przed zbudowaniem pełnego produktu przeprowadzić małe prototypy; zaliczenie w
 | Wysoki | Sync i Storage | Local vs cloud, offline, zależności, upload dużego pliku i wznowienie, trzy wybory konfliktu, quota konta/global, rozłącz/ponownie włącz, web/desktop |
 | Wysoki | Zasoby autora | Umowy/licencje, entitlement, ukrycie i wymuszenie eksportu/edycji, cache, revocation, offline, ochrona i atrybucje, wyciek przez backup/logi/history/pilot |
 | Średni | Wydania desktopowe | Prywatne i stabilne artefakty, instalacja bez zaufanego certyfikatu, ad-hoc, MSIX, aktualizacja podpisanym manifestem, rollback/migracje |
-| Średni | Wydajność VPS i staging | Zasoby po usunięciu usług Familijnej, faktyczne łącze i quota, limity coturn, brak wpływu staging na prod, monitoring, recovery |
+| Średni | Wydajność VPS i staging | Zasoby po usunięciu usług poprzedniego projektu, faktyczne łącze i quota, limity coturn, brak wpływu staging na prod, monitoring, recovery |
 
 Wymagane metryki: CPU całego hosta i kontenerów, available RAM, swap/IO/steal, bitrate i pps, liczba P2P vs TURN, packet loss, RTT, FPS, czas konfiguracji, dropped frames, czas reakcji na polecenie i jakość obrazu. Jeżeli scenariusz nie działa, nie zastępować go niejawnie inną funkcją; raport, ograniczenie udostępnionych platform/formatów lub jawna decyzja autora. Wydajność przy realnej, skokowej liczbie sesji decyduje o limitach; SFU tylko jeśli uzasadnione. Ustalić minimalne wymagania sprzętowe dopiero po pomiarach. Dokumentować zakres oficjalnie obsługiwanych kombinacji i odróżniać wynik testu od aspiracji.
 
-## 27. Plan przejścia z Familijnej i organizacja pracy
+## 27. Plan przejścia z poprzedniego projektu i organizacja pracy
 
 ### 27.1. Etap logistyczny — przed implementacją
 
 1. Wybrać nazwę (sprawdzenie dostępności partii nazw i domen .app, odrzuconych wariantów nie powtarzać, nie przyjmować braku znaku towarowego bez weryfikacji).
 2. Kupić wybraną domenę po potwierdzeniu przez autora; nie rejestrować cudzych znaków ani uruchamiać wydatków bez decyzji. Utworzyć konfigurację nowej domeny w Cloudflare.
-3. Wystąpić do ZeptoMail o dodanie/zweryfikowanie nowej domeny do maili transakcyjnych (rejestracja, potwierdzenie, reset, powiadomienia i pomoc). Wykorzystać istniejące konto/usługę i system mailowy Familijnej o ile dozwolone, ale nowe wartości sekretów, nowe szablony/branding/domeny wysyłkowe. Zweryfikować DNS SPF/DKIM/DMARC i warunki dostawcy, callbacki/reset links, adres nadawcy, kolejkę oraz środowisko testowe bez wysyłki do osób trzecich. Nie zakładać automatycznej akceptacji przez dostawcę.
+3. Wystąpić do ZeptoMail o dodanie/zweryfikowanie nowej domeny do maili transakcyjnych (rejestracja, potwierdzenie, reset, powiadomienia i pomoc). Wykorzystać istniejące konto/usługę i system mailowy poprzedniego projektu o ile dozwolone, ale nowe wartości sekretów, nowe szablony/branding/domeny wysyłkowe. Zweryfikować DNS SPF/DKIM/DMARC i warunki dostawcy, callbacki/reset links, adres nadawcy, kolejkę oraz środowisko testowe bez wysyłki do osób trzecich. Nie zakładać automatycznej akceptacji przez dostawcę.
 4. Ustalić ostateczną nazwę repozytorium, domeny i mapę adresów produkcji/testów; zaplanować nowe ID aplikacji (staging i prod) oraz wersje.
 
 ### 27.2. Audyt Codex — bez wdrażania
 
-Po wyborze nazwy/domeny udostępnić Codexowi właściwe repozytoria i kod projektów autora: Familijna, wtyczka VisioBible Remote API, Makietka, OS to VB, system planów czytania Biblii. Nazwy/URL repozytoriów poza znanym projektem Familijnej trzeba potwierdzić. Nie udostępniać zbędnych sekretów produkcyjnych, zrzutów danych użytkowników ani uprawnień wdrażania na tym etapie.
+Po wyborze nazwy/domeny udostępnić Codexowi właściwe repozytoria i kod projektów autora: poprzedni projekt, wtyczka VisioBible Remote API, Makietka, OS to VB, system planów czytania Biblii. Nazwy/URL repozytoriów poza znanym poprzednim projektem trzeba potwierdzić. Nie udostępniać zbędnych sekretów produkcyjnych, zrzutów danych użytkowników ani uprawnień wdrażania na tym etapie.
 
 Zadania audytu wykonywać niezależnie:
-- **A1** inwentaryzacja Familijnej: moduły, frontend/CSS/i18n, auth, ustawienia, admin, wsparcie, poczta, realtime, testy, screenshot, routing, CI, schemat DB i licencje zależności; mapa zachowaj/adaptuj/usuń.
+- **A1** inwentaryzacja poprzedniego projektu: moduły, frontend/CSS/i18n, auth, ustawienia, admin, wsparcie, poczta, realtime, testy, screenshot, routing, CI, schemat DB i licencje zależności; mapa zachowaj/adaptuj/usuń.
 - **A2** audyt serwera: usługi Docker, wolumeny, DB, backup, konfiguracja Caddy/Cloudflare, DNS, maile, GitHub Actions, deployment, sekrety (nazwy i sposób zarządzania, bez wypisywania wartości), monitoring i zależności.
 - **A3** audyt edytora i Makietki: model Fabric, serializacja, algorytmy dopasowania, fonty, pozycjonowanie i bindingi; ocena wykorzystania istniejącego kodu.
 - **A4** audyt konwertera OS to VB i planów czytania: formaty, przykłady, mapowania, typowe błędy, możliwości reuse. Testy na reprezentatywnych plikach bez nieuprawnionego publikowania tekstów.
@@ -987,17 +987,17 @@ Zadania audytu wykonywać niezależnie:
 
 ### 27.3. Kopia kodu, wyłączenie i przejęcie infrastruktury
 
-Autor zamierza zamknąć Familijną natychmiast po przygotowaniu, bez okresu przejściowego i bez przenoszenia kont lub materiałów klientów. Nie dokonywać automatycznego, nieodwracalnego usunięcia przez samo uruchomienie audytu. Najpierw ukończyć inwentaryzację, przygotować plan i **zabezpieczyć kod/konfigurację**. Dozwolone działania techniczne zrealizować w jawnie zatwierdzonym oknie migracji. Kwestie obowiązków związanych z danymi użytkowników, usuwaniem i retencją sprawdzić osobno przed operacją; niniejsza specyfikacja nie rozstrzyga prawnego dopuszczalnego terminu zamknięcia.
+Autor zamierza zamknąć poprzedni projekt natychmiast po przygotowaniu, bez okresu przejściowego i bez przenoszenia kont lub materiałów klientów. Nie dokonywać automatycznego, nieodwracalnego usunięcia przez samo uruchomienie audytu. Najpierw ukończyć inwentaryzację, przygotować plan i **zabezpieczyć kod/konfigurację**. Dozwolone działania techniczne zrealizować w jawnie zatwierdzonym oknie migracji. Kwestie obowiązków związanych z danymi użytkowników, usuwaniem i retencją sprawdzić osobno przed operacją; niniejsza specyfikacja nie rozstrzyga prawnego dopuszczalnego terminu zamknięcia.
 
 Checklist:
 - lokalna zapasowa kopia repozytorium wraz z historią Git, tagami i potrzebnymi artefaktami (np. clone --mirror/bundle, później test odczytu), ewentualnie bezpieczne archiwum kodu; źródła autorskich narzędzi zabezpieczyć osobno. Nie mieszać kopii kodu z bazą użytkowników.
 - Kopia konfiguracji technicznej, manifestów Docker, migracji, routingu, DNS, workflow, szablonów maili, listy sekretów i procedur. Wrażliwe pliki przechowywać szyfrowane, poza repo; nie publikować tokenów.
 - Zatwierdzony plan postępowania z dawną bazą, plikami, logami i backupami; autor nie potrzebuje danych klienta nowego projektu. Nie importować ich. Nie pozostawić równoległych backupów danych osobowych bez podstawy/ustalonej retencji; zrealizować zatwierdzone usuwanie i udokumentować jego zakres.
-- Wyłączyć publiczny dostęp Familijnej, zatrzymać stare deploymenty, worker/cron/webhooki, pocztę i zadania, które mogłyby dalej korzystać z dawnych kont. Sprawdzić, które komponenty są współdzielone z innymi własnymi usługami przed ich zatrzymaniem. Nie wyłączyć całego VPS bez potrzeby.
-- Po potwierdzeniu kopii kodu i zgodności z polityką usuwania: usunąć stare dane, odciąć stare API/Auth/Storage, rozdzielić produkcję i staging nowej aplikacji, utworzyć czysty schemat i nową tożsamość produktową. Nie odtwarzać bazy Familijnej jako danych nowej aplikacji.
+- Wyłączyć publiczny dostęp poprzedniego projektu, zatrzymać stare deploymenty, worker/cron/webhooki, pocztę i zadania, które mogłyby dalej korzystać z dawnych kont. Sprawdzić, które komponenty są współdzielone z innymi własnymi usługami przed ich zatrzymaniem. Nie wyłączyć całego VPS bez potrzeby.
+- Po potwierdzeniu kopii kodu i zgodności z polityką usuwania: usunąć stare dane, odciąć stare API/Auth/Storage, rozdzielić produkcję i staging nowej aplikacji, utworzyć czysty schemat i nową tożsamość produktową. Nie odtwarzać bazy poprzedniego projektu jako danych nowej aplikacji.
 - Dostosować Cloudflare (DNS, deployment, domeny, maintenance/access, test domain, TLS), GitHub (repozytorium lub nowa gałąź/projekt po decyzji, ochrony gałęzi, GitHub Actions, secrets o nowych wartościach), Caddy i routing, Supabase, ZeptoMail i adresy callback. Rotacja starych kluczy, cofnięcie zbędnych dostępów.
 - Zachować działające własne rozwiązania tam, gdzie można bezpiecznie zmienić nazewnictwo i parametry; usunąć silniki quizów, marketplace, wyszukiwarek pytań/leadów i inne elementy niepotrzebne dopiero po sprawdzeniu ich zależności. Nie usuwać przypadkowo współdzielonych komponentów admin/mail/test/hosting.
-- Uruchomić testowe środowisko nowego projektu, healthcheck i smoke, potem prod na nowej domenie dopiero po gotowości. Stara domena nie powinna bez wyjaśnienia przekierowywać użytkowników Familijnej do niepowiązanego systemu; zatwierdzić jej dalszy status. Nie deklarować, że nowy produkt to migracja klientów z poprzedniego.
+- Uruchomić testowe środowisko nowego projektu, healthcheck i smoke, potem prod na nowej domenie dopiero po gotowości. Stara domena nie powinna bez wyjaśnienia przekierowywać użytkowników poprzedniego projektu do niepowiązanego systemu; zatwierdzić jej dalszy status. Nie deklarować, że nowy produkt to migracja klientów z poprzedniego.
 
 ### 27.4. Jak podpiąć Codexa i podzielić rozmowy
 
@@ -1008,7 +1008,7 @@ Codex Cloud: w interfejsie desktop/web utworzyć środowisko kodowania, połącz
 Każda karta zadania zawiera: ID i cel, kluczowe rozdziały specyfikacji, zależności, pliki/zakres, co poza zakresem, kroki, testy i kryteria akceptacji, ryzyka, wynik i handoff. Po zakończeniu: commit w osobnym branchu/PR, raport zmian, wyniki testów, wskazanie otwartych problemów, aktualizacja STATUS i decyzji. Nie polegać na pamięci Codexa między rozmowami ani na zmianach niezatwierdzonych w osobnym środowisku. Rozpoczynać nowe zadanie od przeczytania tylko odpowiednich rozdziałów i aktualnego statusu. Problemy wymagające decyzji wracają do autora; nie zmieniać samodzielnie wymagań. Przykład promptu:
 
 ```text
-Zadanie A1 — audyt komponentów Familijnej.
+Zadanie A1 — audyt komponentów poprzedniego projektu.
 Przeczytaj AGENTS.md (jeśli jest), docs/PRODUCT_AND_ARCHITECTURE.md
 (rozdz. 20.4, 27.2) oraz bieżący status. Tylko analiza repozytorium,
 bez zmian produkcyjnych i bez odczytywania wartości sekretów.
@@ -1025,7 +1025,7 @@ Każdy z poniższych etapów dzielimy dalej na małe zadania (np. pojedynczy mod
 |---|---|---|
 | 0. Nazwa i środowisko | nazwa, zakup domeny, ZeptoMail, repozytoria/bezpieczny dostęp Codexa | wybrana nazwa/domena, wnioski pocztowe i mapa środowisk |
 | A. Audyty i prototypy | A1–A5, porównanie Tauri/Electron, testy sprzętu, prezentacji i sieci | raporty, wybór techniczny i lista ryzyk/ograniczeń |
-| B. Migracja infrastruktury | bezpieczna kopia kodu, zamknięcie Familijnej zgodnie z decyzją autora, osobna czysta prod/staging, routing i rebrand | zweryfikowane archiwum, odseparowane środowiska, test bazowy |
+| B. Migracja infrastruktury | bezpieczna kopia kodu, zamknięcie poprzedniego projektu zgodnie z decyzją autora, osobna czysta prod/staging, routing i rebrand | zweryfikowane archiwum, odseparowane środowiska, test bazowy |
 | C. Fundament | modele, SQLite, migracje, adaptery FS, shared UI/CSS, Local API/WS, upr. i test runner | desktop offline uruchamia się bez konta; Web niezależnie |
 | D. Runtime i widoki | niezależne outputy, preview/live, przypisywanie ekranów, renderer i 10+1 warstw, sprzęganie | działający pokaz danych testowych na wielu ekranach |
 | E. Biblia | import, biblioteka, wyszukiwanie, zestaw sprzężony i mapowanie, warianty | 1–4, piąty samodzielny, dowolny członek zestawu, brak danych i overflow |
