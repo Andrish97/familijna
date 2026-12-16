@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-016 · panele serwera za Access
+
+Na wzór poprzedniego projektu panel administracyjny, Cockpit i Portainer działają pod osobnymi adresami. Wszystkie stoją za Cloudflare Access z logowaniem kontem GitHub właściciela. Serwer dodatkowo sprawdza token Access, więc wejście z pominięciem Cloudflare kończy się odmową. Wszystkie trzy adresy przekierowują do logowania. Do czasu wskazania adresu właściciela Access odmawia wszystkim. Szczegóły w prywatnym dzienniku VO-016.
+
 ## 2026-12-16 · VO-009–015 · fundament, silniki testów i wydań
 
 Przyjęto [ADR-008](decyzje/008-desktop-electron.md) (Electron). Powstała przestrzeń robocza npm z przeniesionymi stylami, 105 ikonami i 30 krojami z licencjami, interfejsem React i aplikacją Electron. [Inwentaryzacja](etapy/01-inwentaryzacja.md) rozdziela elementy archiwum na przeniesione, wzorce na później i pominięte.

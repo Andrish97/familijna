@@ -24,6 +24,8 @@ CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestr
 
 **Po stronie właściciela:**
 
+- adres konta GitHub jako sekret, aby otworzyć panele za Access (VO-016);
+
 - klucze podpisu aktualizacji dla obu kanałów;
 - środowisko `production-release` z wymaganym zatwierdzeniem.
 
