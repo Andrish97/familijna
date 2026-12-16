@@ -1,0 +1,85 @@
+name: VerseOn · CI
+# Kontrola każdej zmiany: dokumentacja, lint, typy, testy jednostkowe, build, e2e, zrzuty i smoke desktopu na 3 systemach.
+# Publiczne CI nie publikuje instalatorów (§25.2): testowe paczki powstają w prywatnym verseon-server.
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: python3 docs/verseon/sprawdz.py
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run build:web
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Zrzuty zmienionych scen
+        run: npm run screens -- --changed --base=origin/main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zrzuty
+          path: tests/screens/out
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: tests/playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      VERSEON_CHANNEL: staging
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Piaskownica Chromium na Ubuntu 24.04
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm run build:desktop
+      - name: Smoke z buildu
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a npm run test:desktop; else npm run test:desktop; fi
+      - name: Składanie bez instalatora
+        run: npm run package -w @verseon/desktop -- --dir
+      - name: Smoke spakowanej aplikacji
+        shell: bash
+        run: |
+          export VERSEON_APP_PATH="$(node apps/desktop/scripts/packaged-path.mjs)"
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a npm run test:desktop; else npm run test:desktop; fi

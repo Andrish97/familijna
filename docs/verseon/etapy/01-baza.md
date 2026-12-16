@@ -1,6 +1,6 @@
 # Baza pracy VerseOn · plan przygotowania środowiska
 
-[Stan](../STAN.md) · [Plan](../PLAN.md) · [Etap 0](00-przejscie.md) · [Rejestr decyzji](../decyzje/README.md)
+[Stan](../STAN.md) · [Plan](../PLAN.md) · [Etap 0](00-przejscie.md) · [Inwentaryzacja](01-inwentaryzacja.md) · [Silniki pracy](../silniki.md) · [Rejestr decyzji](../decyzje/README.md)
 
 Cel: kompletne środowisko do dalszego programowania. Kopie danych, wspólne style i rozwiązania przejęte z archiwum poprzedniego projektu, silniki testów web i desktop, silnik wydań z dwiema liniami (produkcja i testy) oraz konta testowe bez poczty. Zgodnie z [ADR-007](../decyzje/007-czysty-start.md) przenosimy wybrane mechanizmy, nie całą dawną aplikację. Odnosi się do §§20–25 specyfikacji 1.6.
 
@@ -13,15 +13,28 @@ Stan zadań prowadzi [dziennik](../DZIENNIK.md). Szczegóły operacji na serwerz
 | VO-009 | A1 · inwentaryzacja poprzedniego projektu z archiwum: tokeny i style, komponenty, i18n, dostępność, auth, ustawienia, admin, poczta, Realtime, Playwright, automat zrzutów, CI | Mapa zachowaj, adaptuj, usuń. Zależności i licencje dla każdej pozycji. Lista elementów do VO-010 i VO-011 |
 | VO-010 | Fundament repozytorium: przestrzeń robocza, `apps/web`, `packages/shared-styles`, `shared-ui`, `i18n`, `core`. Przeniesione style i komponenty z VO-009. Technologia interfejsu według §20.2 po audycie | Lint, typecheck i build w CI. Strona testowa za Access pokazuje przeniesione komponenty. Brak połączeń z produkcją |
 | VO-011 | Silnik testów web: testy jednostkowe, Playwright e2e, zrzuty z mapą scenariusz → widok → plik, dane syntetyczne, selektywne uruchamianie w CI | Zielony przebieg na gałęzi. Zmiana jednego komponentu odświeża tylko jego zrzuty. Testy zatrzymują staging po zakończeniu |
-| VO-012 | POC desktop Tauri i Electron według §20.3 i §26 na runnerach Windows, macOS i Linux: panel i 3 okna wyjść, monitory, pakowanie | Raport według [szablonu próby](../szablony/proba.md) z progami ustalonymi przed pomiarem. Propozycja ADR do decyzji właściciela. Próby na docelowym sprzęcie osobno |
+| VO-012 | Szkielet desktopu Electron według [ADR-008](../decyzje/008-desktop-electron.md): bezpieczne okno, protokół aplikacji, most, ekrany, pakowanie. Pomiary okien wyjść i mediów z §26 w etapie A5 | Build i smoke na trzech systemach w CI. Raport pomiarów według [szablonu próby](../szablony/proba.md) w etapie A5 |
 | VO-013 | Silnik testów desktop dla wybranego silnika: smoke natywny, test IPC, wspólny interfejs w Playwright | Uruchomienie instalatora testowego, otwarcie okien i zamknięcie bez błędów na trzech systemach w CI |
 | VO-014 | Silnik wydań. Linia testów: prywatne artefakty, inny identyfikator aplikacji, osobne endpointy i kanał aktualizacji. Linia produkcji: ta sama sprawdzona wersja po akceptacji właściciela. Web na Cloudflare, desktop z podpisanym manifestem aktualizacji i osobnymi kluczami | Wydanie testowe instaluje się obok stabilnego bez wpływu na nie. Healthcheck po wdrożeniu. Powrót do poprzedniej wersji web i desktop |
 | VO-015 | Konta bez poczty. W testach automat zakłada konta syntetyczne z potwierdzonym adresem. W produkcji rejestracja zamknięta do czasu Zoho, konta właściciela tylko operacją serwerową | Logowanie kontem testowym w stagingu. Brak rejestracji publicznej w produkcji. Poczta ZeptoMail według [ADR-004](../decyzje/004-poczta.md) po odpowiedzi Zoho |
 
 ## Kolejność
 
-VO-007 najpierw. VO-008 równolegle, gdy właściciel udostępni klucz odszyfrowania przez sekret. Potem VO-009 → VO-010 → VO-011. VO-012 może biec równolegle z VO-010. VO-013 i VO-014 po decyzji o silniku desktopowym. VO-015 równolegle z VO-011.
+VO-007 najpierw. VO-008 równolegle, gdy właściciel udostępni klucz odszyfrowania przez sekret. Potem VO-009 → VO-010 → VO-011. VO-012–014 równolegle z VO-010 po [ADR-008](../decyzje/008-desktop-electron.md). VO-015 równolegle z VO-011.
 
-## Hipoteza dla VO-012
+## Silnik desktopowy
 
-Kryterium z §20.3 to niezawodność wyświetlania, capture, audio i WebRTC, nie rozmiar instalatora. Hipoteza do sprawdzenia: Electron daje ten sam Chromium na każdym systemie, a Playwright steruje nim na Windows, macOS i Linux. Tauri WebDriver nie obsługuje macOS, a WebKitGTK na Linuksie ma słabsze WebRTC i media. Kosztem Electronu są większy instalator i zużycie pamięci. To nie jest wybór. Decyzję podejmuje właściciel po raporcie z POC.
+Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), bo daje ten sam Chromium na każdym systemie. Pomiary z §26 (okna wyjść, monitory, media, WebRTC) pozostają w etapie A5 i mogą wrócić do decyzji.
+
+## Stan realizacji · 2026-12-16
+
+| ID | Stan |
+|---|---|
+| VO-007 | Zakończone. Kopie w osobnym zasobniku. Do potwierdzenia nocny przebieg z harmonogramu |
+| VO-008 | Czeka na sekret z kluczem odszyfrowania |
+| VO-009 | Zakończone: [mapa](01-inwentaryzacja.md) i prywatna mapa komponentów serwera |
+| VO-010 | Przestrzeń robocza, `shared-styles`, `fonts`, `i18n`, `core`, `apps/web`. Lint, typy i build lokalnie i w CI. `shared-ui` powstanie z pierwszymi komponentami React |
+| VO-011 | Vitest, Playwright e2e i automat zrzutów z trybem zmian. Lokalnie zielone |
+| VO-012–013 | Szkielet Electron i smoke z buildu oraz spakowanej aplikacji, lokalnie na Linuksie. Windows i macOS w CI |
+| VO-014 | Workflow wydania stabilnego (szkic po akceptacji), prywatne instalatory testowe, podpis Ed25519 sprawdzony na kluczu jednorazowym. Klucze kanałów generuje właściciel. Kanał aktualizacji przy pierwszym wydaniu |
+| VO-015 | Staging: rejestracja bez potwierdzenia maila, próba rejestracji w automacie stagingu. Produkcja bez zmian |

@@ -1,0 +1,20 @@
+{
+  "name": "@verseon/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VerseOn: aplikacja desktopowa",
+  "author": "VerseOn",
+  "homepage": "https://verseon.app",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "package": "electron-builder --config electron-builder.config.cjs --publish never",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "@verseon/core": "0.1.0",
+    "electron": "45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  }
+}

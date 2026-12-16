@@ -1,0 +1,29 @@
+{
+  "name": "verseon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VerseOn: przygotowanie i prowadzenie prezentacji podczas nabożeństw",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": {"node": ">=22.12"},
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:unit": "vitest run",
+    "build:web": "npm run build -w @verseon/web",
+    "build:desktop": "npm run build:web && npm run build -w @verseon/desktop",
+    "test:e2e": "playwright test --config tests/playwright.config.ts --project=site --project=web",
+    "screens": "node tests/screens/run.mjs",
+    "test:desktop": "playwright test --config tests/desktop/playwright.config.ts",
+    "package:desktop": "npm run package -w @verseon/desktop",
+    "check": "npm run lint && npm run typecheck && npm run test:unit && npm run build:web && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

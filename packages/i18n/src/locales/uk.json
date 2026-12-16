@@ -1,0 +1,14 @@
+{
+  "app.name": "VerseOn",
+  "app.tagline": "Презентації під час богослужінь",
+  "app.channel.staging": "Тестова версія",
+  "app.channel.production": "Стабільна версія",
+  "app.channel.web": "Браузер",
+  "lang.label": "Мова",
+  "status.offline": "Робота без інтернету",
+  "status.online": "Підключено",
+  "displays.title": "Екрани",
+  "displays.empty": "Екрани доступні в застосунку для комп’ютера.",
+  "displays.primary": "основний",
+  "displays.count": "{count} екр."
+}

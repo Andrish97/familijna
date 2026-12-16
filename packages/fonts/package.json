@@ -1,0 +1,11 @@
+{
+  "name": "@verseon/fonts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wolne kroje do treści prezentacji (OFL 1.1, Roboto Slab Apache 2.0) z tekstami licencji",
+  "exports": {
+    "./fonts.css": "./src/fonts.css",
+    "./fonts.json": "./fonts.json",
+    "./files/*": "./files/*"
+  }
+}

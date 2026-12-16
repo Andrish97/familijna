@@ -1,0 +1,104 @@
+name: VerseOn · wydanie
+# Wydanie produkcyjne z tagu vX.Y.Z na main. Tworzy szkic GitHub Release; publikuje go właściciel (akceptacja wydania).
+# Środowisko production-release ma wymaganego recenzenta: właściciela. Klucz podpisu: sekret środowiska UPDATE_SIGNING_KEY.
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag zgodny z wersją i z main
+        run: |
+          v="$(node -p "require('./apps/desktop/package.json').version")"
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "VO FAIL tag $GITHUB_REF_NAME, wersja $v"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "VO FAIL tag poza main"; exit 1; }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+
+  build:
+    needs: verify
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      VERSEON_CHANNEL: production
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Piaskownica Chromium na Ubuntu 24.04
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm run build:desktop
+      - name: Smoke spakowanej aplikacji
+        shell: bash
+        run: |
+          npm run package -w @verseon/desktop -- --dir
+          export VERSEON_APP_PATH="$(node apps/desktop/scripts/packaged-path.mjs)"
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a npm run test:desktop; else npm run test:desktop; fi
+      - name: Instalatory
+        run: npm run package:desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalatory-${{ runner.os }}
+          path: |
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          pattern: instalatory-*
+          merge-multiple: true
+      - name: Sumy i podpis
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node apps/desktop/scripts/sign-release.mjs release --require-key
+      - name: Szkic wydania
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "VerseOn $GITHUB_REF_NAME" --notes "Szkic wydania. Publikuje właściciel po sprawdzeniu SHA256SUMS i podpisu."

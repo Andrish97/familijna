@@ -1,0 +1,31 @@
+/* Kroje do treści prezentacji. Interfejs używa czcionki systemowej (--font-ui). */
+@font-face { font-family: 'Caveat'; src: url('../files/caveat.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Climate Crisis'; src: url('../files/climatecrisis.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Comfortaa'; src: url('../files/comfortaa.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Dela Gothic One'; src: url('../files/delagothicone.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Exo 2'; src: url('../files/exo2.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Handjet'; src: url('../files/handjet.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../files/jetbrainsmono.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Jura'; src: url('../files/jura.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Kurale'; src: url('../files/kurale.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Lobster'; src: url('../files/lobster.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Marck Script'; src: url('../files/marckscript.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Merriweather'; src: url('../files/merriweather.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Montserrat'; src: url('../files/montserrat.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Nunito'; src: url('../files/nunito.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Oswald'; src: url('../files/oswald.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Pacifico'; src: url('../files/pacifico.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Playfair Display'; src: url('../files/playfairdisplay.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Poiret One'; src: url('../files/poiretone.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Press Start 2P'; src: url('../files/pressstart2p.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Roboto'; src: url('../files/roboto.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Roboto Slab'; src: url('../files/robotoslab.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Rubik'; src: url('../files/rubik.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Rubik Bubbles'; src: url('../files/rubikbubbles.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Rubik Mono One'; src: url('../files/rubikmonoone.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Ruslan Display'; src: url('../files/ruslandisplay.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Russo One'; src: url('../files/russoone.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Tektur'; src: url('../files/tektur.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Tiny5'; src: url('../files/tiny5.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Unbounded'; src: url('../files/unbounded.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }
+@font-face { font-family: 'Yeseva One'; src: url('../files/yesevaone.woff2') format('woff2'); font-display: swap; font-weight: 100 900; }

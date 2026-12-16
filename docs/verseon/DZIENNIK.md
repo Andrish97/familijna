@@ -2,6 +2,23 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-009–015 · fundament, silniki testów i wydań
+
+Przyjęto [ADR-008](decyzje/008-desktop-electron.md) (Electron). Powstała przestrzeń robocza npm z przeniesionymi stylami, 105 ikonami i 30 krojami z licencjami, interfejsem React i aplikacją Electron. [Inwentaryzacja](etapy/01-inwentaryzacja.md) rozdziela elementy archiwum na przeniesione, wzorce na później i pominięte.
+
+Lokalnie przeszły:
+- lint, typy i 12 testów jednostkowych;
+- 4 testy e2e;
+- 12 zrzutów (3 języki, 2 urządzenia) w trybie `--all` i `--changed`;
+- 4 testy smoke Electrona na buildzie i na spakowanej aplikacji Linux pod xvfb;
+- podpis i weryfikacja Ed25519 na kluczu jednorazowym, także odrzucenie zmienionego pliku.
+
+Windows i macOS sprawdza CI. Staging dostał rejestrację bez potwierdzenia maila z próbą w automacie, a produkcja pozostaje zamknięta. Opis: [silniki pracy](silniki.md).
+
+## 2026-12-16 · VO-005 · strona zakończenia na dawnych domenach
+
+Na decyzję właściciela przywrócono na dwóch dawnych domenach stronę informującą o zakończeniu działania usługi (HTTP 410, bez indeksowania). Inne pozostałości poprzedniego produktu nie wracają. Szczegóły w prywatnym dzienniku VO-005.
+
 ## 2026-12-16 · VO-005 · usunięcie pozostałości poprzedniego produktu
 
 Na polecenie właściciela usunięto z serwera, Cloudflare i repozytoriów wszystkie pozostałości poprzedniego produktu, łącznie z archiwum dawnej bazy. Operacja nieodwracalna. Końcowa inwentaryzacja serwera bez znalezisk, produkcja zdrowa. Próba z VO-001 nie będzie wykonana. Historia Git zachowana. Szczegóły w prywatnym dzienniku VO-005.

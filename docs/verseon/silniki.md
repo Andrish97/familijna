@@ -1,0 +1,57 @@
+# Silniki pracy VerseOn
+
+[Stan](STAN.md) · [Baza pracy](etapy/01-baza.md) · [ADR-008](decyzje/008-desktop-electron.md)
+
+Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głównym instaluje wszystko. Electron pobiera swój plik wykonywalny przy instalacji. Bez desktopu można go pominąć przez `ELECTRON_SKIP_BINARY_DOWNLOAD=1`.
+
+## Układ
+
+| Katalog | Zawartość |
+|---|---|
+| `packages/shared-styles` | Tokeny, baza, komponenty, układ i narzędzia CSS oraz ikony SVG z archiwum poprzedniego projektu. Opis: `packages/shared-styles/README.md` |
+| `packages/i18n` | Języki pl, en, uk, wybór języka, parametry `{nazwa}` i kontrola brakujących kluczy |
+| `packages/core` | Kanały (adresy API i strony), typy mostu desktopowego |
+| `apps/web` | Interfejs React + Vite, wspólny dla przeglądarki i desktopu. Ścisła polityka CSP |
+| `apps/desktop` | Proces główny i preload Electron, protokół `app://verseon`, weryfikacja podpisu aktualizacji, konfiguracja instalatorów |
+| `tests/` | Playwright: `e2e` (strona i interfejs), `screens` (zrzuty), `desktop` (smoke Electron) |
+| `verseon/site` | Pusta strona produkcyjna do czasu pierwszego wydania |
+
+## Polecenia
+
+| Polecenie | Co robi |
+|---|---|
+| `npm run lint` · `npm run typecheck` | ESLint i TypeScript w trybie ścisłym dla całej przestrzeni |
+| `npm run test:unit` | Vitest: pliki `*.test.ts` obok kodu |
+| `npm run build:web` | Build interfejsu do `apps/web/dist` |
+| `npm run test:e2e` | Playwright: pusta strona i interfejs na `vite preview`. Zewnętrzne adresy są blokowane |
+| `npm run screens -- --changed` | Zrzuty scen, których źródła zmieniły się względem `origin/main` (także niezatwierdzone). `--all`, `--scenes=a,b`, `--lang=pl`, `--devices=desktop`. Galeria: `tests/screens/out/index.html` |
+| `npm run build:desktop` | Build interfejsu i procesu Electron do `apps/desktop/dist`. Kanał z `VERSEON_CHANNEL` (`staging` domyślnie, `production`) |
+| `npm run test:desktop` | Smoke Electron: okno, ustawienia izolacji, most, ekrany, blokada nawigacji i ścieżek, osobny katalog danych. Na Linuksie bez ekranu: `xvfb-run -a` |
+| `npm run package -w @verseon/desktop -- --dir` | Spakowana aplikacja bez instalatora. Ścieżkę pliku podaje `node apps/desktop/scripts/packaged-path.mjs`, a `VERSEON_APP_PATH` uruchamia na niej ten sam smoke |
+| `npm run package:desktop` | Instalatory bieżącego systemu: NSIS (Windows x64, arm64), DMG i ZIP (macOS x64, arm64), AppImage i deb (Linux x64) |
+| `npm run check` | Lint, typy, testy jednostkowe, build i e2e |
+
+Sceny zrzutów opisuje `tests/screens/scenes.ts`: identyfikator, adres i pliki źródłowe. Nowy widok lub okno dostaje nową scenę. Dane w testach są wyłącznie syntetyczne.
+
+## Kanały i wydania
+
+| | Test | Stabilny |
+|---|---|---|
+| Nazwa i identyfikator | VerseOn Test · `app.verseon.desktop.staging` | VerseOn · `app.verseon.desktop` |
+| API i strona | `api-test.verseon.app` · `test.verseon.app` | `api.verseon.app` · `verseon.app` |
+| Gdzie powstaje | Prywatny workflow „VerseOn · instalatory testowe” w `verseon-server`, ręcznie z wybranego ref | `VerseOn · wydanie` z tagu `vX.Y.Z` na main |
+| Wynik | Prywatne artefakty na 14 dni | Szkic GitHub Release. Publikuje właściciel |
+| Klucz podpisu manifestu | `UPDATE_SIGNING_KEY_STAGING` (prywatne repo) | `UPDATE_SIGNING_KEY` w środowisku `production-release` |
+
+Wydanie stabilne sprawdza, czy tag odpowiada wersji `apps/desktop/package.json` i leży na main. Następnie uruchamia pełną kontrolę oraz smoke spakowanej aplikacji na trzech systemach. Zadanie `release` czeka na zatwierdzenie w środowisku `production-release`. `sign-release.mjs` zapisuje `SHA256SUMS` i jego podpis Ed25519, a przy manifestach aktualizacji także ich podpisy. Bez klucza wydanie stabilne się zatrzymuje.
+
+Klucze tworzy `node apps/desktop/scripts/update-keygen.mjs <katalog poza repo>`, osobno dla każdego kanału. Klucz prywatny trafia wyłącznie do sekretu CI. Klucz publiczny trafia do `apps/desktop/src/update/keys.ts`. Kanał aktualizacji (adres i automatyczne pobieranie) powstanie przy pierwszym wydaniu.
+
+## CI
+
+`VerseOn · CI` działa przy każdym pushu na main i gałęzie `claude/**` oraz przy pull requestach:
+
+- **web** — kontrola dokumentacji, lint, typy, testy jednostkowe, build, e2e i zrzuty zmienionych scen jako artefakt;
+- **desktop** — Ubuntu, Windows i macOS: build, smoke z buildu, `--dir` i smoke spakowanej aplikacji.
+
+Publiczne CI nie publikuje instalatorów.

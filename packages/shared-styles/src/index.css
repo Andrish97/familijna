@@ -1,0 +1,7 @@
+/* Kolejność warstw systemu stylów: tokeny, baza, komponenty, układ, narzędzia.
+   Arkusz aplikacji ładuje się po nim, w warstwie page. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";
+@import "./layout.css";
+@import "./utilities.css";

@@ -1,0 +1,9 @@
+@layer page {
+  .topbar-spacer { flex: 1; }
+  .app-main { padding-top: calc(var(--topbar-h, 64px) + 24px); max-width: 960px; display: grid; gap: 16px; }
+  .app-title { margin: 0; font-size: 22px; color: var(--accent); }
+  .display-list { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+  .display-list .badge { margin-left: 8px; }
+  .app-version { margin: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

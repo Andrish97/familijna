@@ -4,9 +4,29 @@
 
 **Etap 0 w toku.** Obowiązuje [ADR-006](decyzje/006-domena.md). Najpierw porządkujemy tożsamość produktu, także nazwy techniczne. Rozwój funkcji jest wstrzymany do zamknięcia [etapu 0](etapy/00-przejscie.md).
 
-## VO-007 · teraz
+## Baza pracy · teraz
 
-Plan przygotowania środowiska do dalszego programowania jest w [karcie bazy pracy](etapy/01-baza.md). Kopie produkcji działają w osobnym zasobniku (VO-007). Następny krok: sprawdzić nocną kopię, potem VO-008 i inwentaryzacja VO-009. Pozostałości poprzedniego produktu usunięte, po stronie właściciela zostały dwie dawne strefy DNS i nazwa zespołu Zero Trust.
+[Plan przygotowania środowiska](etapy/01-baza.md) jest w dużej części wykonany:
+
+- **Fundament** — przestrzeń robocza z przeniesionymi stylami, ikonami i krojami, interfejs React oraz aplikacja desktopowa Electron według [ADR-008](decyzje/008-desktop-electron.md).
+- **Testy** — jednostkowe, e2e, zrzuty i smoke desktopu.
+- **Wydania** — workflowy CI, wydania stabilnego i prywatnych instalatorów testowych.
+
+Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
+
+**Następny krok:**
+
+1. Potwierdzić zielone CI na trzech systemach.
+2. Uruchomić prywatne instalatory testowe i próbę stagingu z rejestracją bez maila (VO-015).
+3. Sprawdzić nocną kopię.
+4. Zrobić VO-008, gdy będzie klucz odszyfrowania.
+
+**Po stronie właściciela:**
+
+- klucze podpisu aktualizacji dla obu kanałów;
+- środowisko `production-release` z wymaganym zatwierdzeniem.
+
+Dawne domeny pokazują tylko informację o zakończeniu działania usługi.
 
 ## VO-002–005 · wznowienie
 
@@ -16,13 +36,13 @@ Najpierw sprawdź prywatne przekazanie serwera i aktualne wyniki CI. Do potwierd
 
 ## Poprzedni produkt
 
-Właściciel zdecydował o usunięciu wszystkich pozostałości poprzedniego produktu z serwera, Cloudflare i repozytoriów (VO-005). Próba uruchomienia dawnej usługi z VO-001 nie będzie wykonana. Wzorce kodu pozostają dostępne w historii Git.
+Właściciel zdecydował o usunięciu wszystkich pozostałości poprzedniego produktu z serwera, Cloudflare i repozytoriów (VO-005). Zostają jego dwie domeny ze stroną informującą, że usługa zakończyła działanie. Próba uruchomienia dawnej usługi z VO-001 nie będzie wykonana. Wzorce kodu pozostają dostępne w historii Git.
 
 - **Brak materiału do etapu A** — źródła wtyczki VisioBible Remote API nie zostały odczytane. Nie zakładaj zgodności jej modelu z edytorem.
 - **Później** — VO-006, dokończenie profilu „Postaw kawę” i dopiero potem podłączenie sprawdzonego odnośnika.
 
-## Otwarta decyzja
+## Desktop
 
-Wybór technologii desktopowej nastąpi po próbach na docelowych systemach. Nie traktuj listy kandydatów w specyfikacji jako wyboru silnika.
+Silnik: Electron ([ADR-008](decyzje/008-desktop-electron.md)). Pomiary okien wyjść i mediów z §26 pozostają w etapie A5.
 
 [Plan](PLAN.md) · [Dziennik](DZIENNIK.md) · [Jak zaktualizować to przekazanie](PROCES.md)

@@ -1,0 +1,14 @@
+{
+  "app.name": "VerseOn",
+  "app.tagline": "Presentations for church services",
+  "app.channel.staging": "Test build",
+  "app.channel.production": "Stable build",
+  "app.channel.web": "Browser",
+  "lang.label": "Language",
+  "status.offline": "Working offline",
+  "status.online": "Connected",
+  "displays.title": "Displays",
+  "displays.empty": "Displays are available in the desktop app.",
+  "displays.primary": "primary",
+  "displays.count": "{count} displays"
+}

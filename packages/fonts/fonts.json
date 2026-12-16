@@ -1,0 +1,212 @@
+[
+ {
+  "id": "caveat",
+  "family": "Caveat",
+  "file": "files/caveat.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/caveat.txt"
+ },
+ {
+  "id": "climatecrisis",
+  "family": "Climate Crisis",
+  "file": "files/climatecrisis.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/climatecrisis.txt"
+ },
+ {
+  "id": "comfortaa",
+  "family": "Comfortaa",
+  "file": "files/comfortaa.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/comfortaa.txt"
+ },
+ {
+  "id": "delagothicone",
+  "family": "Dela Gothic One",
+  "file": "files/delagothicone.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/delagothicone.txt"
+ },
+ {
+  "id": "exo2",
+  "family": "Exo 2",
+  "file": "files/exo2.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/exo2.txt"
+ },
+ {
+  "id": "handjet",
+  "family": "Handjet",
+  "file": "files/handjet.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/handjet.txt"
+ },
+ {
+  "id": "jetbrainsmono",
+  "family": "JetBrains Mono",
+  "file": "files/jetbrainsmono.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/jetbrainsmono.txt"
+ },
+ {
+  "id": "jura",
+  "family": "Jura",
+  "file": "files/jura.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/jura.txt"
+ },
+ {
+  "id": "kurale",
+  "family": "Kurale",
+  "file": "files/kurale.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/kurale.txt"
+ },
+ {
+  "id": "lobster",
+  "family": "Lobster",
+  "file": "files/lobster.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/lobster.txt"
+ },
+ {
+  "id": "marckscript",
+  "family": "Marck Script",
+  "file": "files/marckscript.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/marckscript.txt"
+ },
+ {
+  "id": "merriweather",
+  "family": "Merriweather",
+  "file": "files/merriweather.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/merriweather.txt"
+ },
+ {
+  "id": "montserrat",
+  "family": "Montserrat",
+  "file": "files/montserrat.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/montserrat.txt"
+ },
+ {
+  "id": "nunito",
+  "family": "Nunito",
+  "file": "files/nunito.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/nunito.txt"
+ },
+ {
+  "id": "oswald",
+  "family": "Oswald",
+  "file": "files/oswald.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/oswald.txt"
+ },
+ {
+  "id": "pacifico",
+  "family": "Pacifico",
+  "file": "files/pacifico.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/pacifico.txt"
+ },
+ {
+  "id": "playfairdisplay",
+  "family": "Playfair Display",
+  "file": "files/playfairdisplay.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/playfairdisplay.txt"
+ },
+ {
+  "id": "poiretone",
+  "family": "Poiret One",
+  "file": "files/poiretone.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/poiretone.txt"
+ },
+ {
+  "id": "pressstart2p",
+  "family": "Press Start 2P",
+  "file": "files/pressstart2p.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/pressstart2p.txt"
+ },
+ {
+  "id": "roboto",
+  "family": "Roboto",
+  "file": "files/roboto.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/roboto.txt"
+ },
+ {
+  "id": "robotoslab",
+  "family": "Roboto Slab",
+  "file": "files/robotoslab.woff2",
+  "license": "Apache-2.0",
+  "licenseText": "licenses/robotoslab.txt"
+ },
+ {
+  "id": "rubik",
+  "family": "Rubik",
+  "file": "files/rubik.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/rubik.txt"
+ },
+ {
+  "id": "rubikbubbles",
+  "family": "Rubik Bubbles",
+  "file": "files/rubikbubbles.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/rubikbubbles.txt"
+ },
+ {
+  "id": "rubikmonoone",
+  "family": "Rubik Mono One",
+  "file": "files/rubikmonoone.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/rubikmonoone.txt"
+ },
+ {
+  "id": "ruslandisplay",
+  "family": "Ruslan Display",
+  "file": "files/ruslandisplay.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/ruslandisplay.txt"
+ },
+ {
+  "id": "russoone",
+  "family": "Russo One",
+  "file": "files/russoone.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/russoone.txt"
+ },
+ {
+  "id": "tektur",
+  "family": "Tektur",
+  "file": "files/tektur.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/tektur.txt"
+ },
+ {
+  "id": "tiny5",
+  "family": "Tiny5",
+  "file": "files/tiny5.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/tiny5.txt"
+ },
+ {
+  "id": "unbounded",
+  "family": "Unbounded",
+  "file": "files/unbounded.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/unbounded.txt"
+ },
+ {
+  "id": "yesevaone",
+  "family": "Yeseva One",
+  "file": "files/yesevaone.woff2",
+  "license": "OFL-1.1",
+  "licenseText": "licenses/yesevaone.txt"
+ }
+]

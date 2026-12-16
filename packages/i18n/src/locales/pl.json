@@ -1,0 +1,14 @@
+{
+  "app.name": "VerseOn",
+  "app.tagline": "Prezentacje podczas nabożeństw",
+  "app.channel.staging": "Wersja testowa",
+  "app.channel.production": "Wersja stabilna",
+  "app.channel.web": "Przeglądarka",
+  "lang.label": "Język",
+  "status.offline": "Praca bez internetu",
+  "status.online": "Połączono",
+  "displays.title": "Ekrany",
+  "displays.empty": "Ekrany są dostępne w aplikacji na komputer.",
+  "displays.primary": "główny",
+  "displays.count": "{count} ekr."
+}

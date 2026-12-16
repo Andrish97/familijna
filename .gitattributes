@@ -1,1 +1,2 @@
 # HTML files - use text merge driver (default)
+packages/fonts/licenses/*.txt -whitespace

@@ -33,3 +33,10 @@ __pycache__/
 
 _site_public/
 .wrangler/
+
+# VerseOn: wyniki budowania i testów
+dist/
+release/
+tests/test-results/
+tests/playwright-report/
+tests/screens/out/
