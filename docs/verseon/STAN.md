@@ -6,7 +6,7 @@
 
 ## VO-002–004 · wznowienie
 
-Na gałęzi `verseon/vo-004-infra` powstały puste indeksy zgodnie z [ADR-005](decyzje/005-wydanie.md). Nie zostały opublikowane. Najpierw otwórz prywatne przekazanie serwera i dokończ kontrolę dostępu oraz wyłączenia starych usług. Potem sprawdź izolację prywatnych testów i powrót. Bez akceptacji nie promuj wydania.
+Repozytoria noszą nazwy `verseon` i `verseon-server`. Na main są puste indeksy zgodnie z [ADR-005](decyzje/005-wydanie.md). Nie zostały opublikowane. Najpierw otwórz prywatne przekazanie serwera i dokończ kontrolę dostępu oraz wyłączenia starych usług. Potem sprawdź izolację prywatnych testów i powrót. Bez akceptacji nie promuj wydania.
 
 ## Równolegle VO-001
 

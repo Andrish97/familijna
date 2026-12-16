@@ -1,0 +1,17 @@
+name: VerseOn · kontrola strony
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 docs/verseon/sprawdz.py
+      - working-directory: tests
+        run: |
+          npm ci --ignore-scripts
+          CHROME_BIN="$(command -v google-chrome)" npm test

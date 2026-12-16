@@ -1,9 +1,8 @@
 {
-  "name": "familijna-e2e-tests",
+  "name": "verseon-tests",
   "private": true,
   "scripts": {
-    "test": "playwright test",
-    "test:unit": "node --test unit/*.test.js"
+    "test": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",

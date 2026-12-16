@@ -1,9 +1,0 @@
-import { sb } from "./supabase.js";
-import { t } from "../../translation/translation.js";
-
-// Wstępne sprawdzenie; zapis profilu nadal rozstrzyga konflikt w bazie.
-export async function ensureUsernameAvailable(username) {
-  const { data: taken, error } = await sb().rpc("username_taken", { p_username: username });
-  if (error) throw error;
-  if (taken) throw new Error(t("auth.errUsernameTaken"));
-}

@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-003–004 · repozytoria VerseOn
+
+Potwierdzono nazwy obu repozytoriów. Stare katalogi aplikacji i testów porównano z archiwalnym źródłem przed wycofaniem. Zachowano Playwright z lokalnym testem strony. Wydanie i stałe środowiska pozostają osobnym zadaniem.
+
 ## 2026-12-16 · VO-003 · porządkowanie repozytoriów
 
 Wycofano stare definicje Actions. Ich źródła zachowano w historii Git oraz w prywatnym archiwum. Zmiana nazwy repozytorium pozostaje do weryfikacji.
