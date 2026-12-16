@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-16 · VO-003 · porządkowanie repozytoriów
+
+Wycofano stare definicje Actions. Ich źródła zachowano w historii Git oraz w prywatnym archiwum. Zmiana nazwy repozytorium pozostaje do weryfikacji.
+
 ## 2026-12-16 · VO-003 · potwierdzenie domeny
 
 Właściciel potwierdził zakup verseon.app. [ADR-006](decyzje/006-domena.md) koryguje pisownię domeny i nazw technicznych. Zmiana nazw repozytoriów pozostaje osobną operacją.
