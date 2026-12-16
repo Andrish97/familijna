@@ -51,12 +51,12 @@ jobs:
           retention-days: 7
 
   db:
-    # Migracje na czystej bazie tego samego obrazu co serwer: zastosowanie, ponowienie, wycofanie błędu, wykrycie zmiany.
+    # Migracje na czystej bazie tego samego obrazu co serwer (kopia w ECR Supabase): zastosowanie, ponowienie, wycofanie błędu, wykrycie zmiany.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
       postgres:
-        image: supabase/postgres:17.6.1.136
+        image: public.ecr.aws/supabase/postgres:17.6.1.136
         env:
           POSTGRES_PASSWORD: ci-only
         ports: ['5432:5432']
