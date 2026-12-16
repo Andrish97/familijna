@@ -31,7 +31,7 @@ https://www.familijna.app
 
 ## 📌 Status projektu
 
-Projekt jest aktywnie rozwijany.  
+Projekt jest aktywnie rozwijany.
 Publiczne repozytorium służy wyłącznie do prezentacji kodu źródłowego.
 
 ## 📜 Licencja
