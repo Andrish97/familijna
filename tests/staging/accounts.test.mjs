@@ -23,6 +23,15 @@ describe('konta na stagingu', {skip: configured ? false : 'brak tokenu Access (C
     assert.equal((await login(email, pass)).status, 200, 'logowanie adresem');
   });
 
+  test('CAPTCHA wymagana, bezpośrednie logowanie i rejestracja w GoTrue zamknięte', async () => {
+    assert.equal((await fn('/auth/login', {login: username, password: pass, captcha_token: ''})).json?.error, 'captcha_required');
+    assert.equal((await fn('/auth/login', {login: username, password: pass, captcha_token: 'zly-token'})).json?.error, 'captcha_failed');
+    for (const path of ['/auth/v1/token?grant_type=password', '/auth/v1/signup', '/auth/v1/recover']) {
+      const r = await call(path, {method: 'POST', body: {email, password: pass}});
+      assert.equal(r.status, 404, path + ': ' + r.status);
+    }
+  });
+
   test('reset hasła: link /login/reset/, jednorazowy, powiadomienie o zmianie', async () => {
     const since = Date.now(), next = password();
     const r = await fn('/auth/reset', {login: email, lang: 'pl'});

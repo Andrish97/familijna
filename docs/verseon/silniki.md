@@ -64,6 +64,10 @@ Migracja `0002_konta_poczta_wsparcie.sql` zakłada konta i pocztę konta:
 
 Funkcje panelu i serwera wykonuje tylko `service_role`. Przeglądarka dostaje jawnie wymienione funkcje konta.
 
+Migracja `0003_kontakt_przez_funkcje.sql` przenosi formularz kontaktu do funkcji serwera: przeglądarka nie wywołuje już `save_form_message`.
+
+**CAPTCHA.** Logowanie hasłem, rejestracja, reset, ponowne wysłanie potwierdzenia i formularz kontaktu wymagają tokenu Cloudflare Turnstile (`captcha_token`). Funkcja sprawdza go po stronie serwera razem z nazwą hosta strony. Bezpośrednie logowanie hasłem, rejestracja i reset w GoTrue są zamknięte na bramce, a z GoTrue zostają odświeżenie sesji, weryfikacja linku, wylogowanie i konto zalogowanego. Na stagingu automaty podają testowy token Cloudflare `XXXX.DUMMY.TOKEN.XXXX`.
+
 Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkcja wysyłki dostaje je przy wdrożeniu. Linki w mailach prowadzą na strony `/login/confirm/` i `/login/reset/` z `token_hash` i `lang`. Strona sama weryfikuje token przez `verifyOtp`. Funkcje serwera i ich próba są w prywatnym repozytorium.
 
 ## Migracje bazy
@@ -92,7 +96,7 @@ Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Aplikacja ni
 
 - **Konta:** wyłącznie `ci+<przebieg>-<znacznik>@test.verseon.app`, zakładane przez testy. Serwer usuwa je przy zatrzymaniu stagingu, a przy starcie usuwa konta starsze niż godzina. Inne konta stagingu zostają.
 - **Poczta:** Auth stagingu wysyła do lokalnej skrzynki na serwerze, więc nic nie wychodzi na zewnątrz i nie są potrzebne reguły poczty w Cloudflare. Testy czytają skrzynkę przez `api-test.verseon.app/_inbox/api/v1/…`: tylko odczyt i usuwanie, za Access. Po teście usuwają swoje wiadomości.
-- **Zakres:** rejestracja z nazwą i logowanie nazwą przez funkcje kont, reset hasła linkiem `/login/reset/` (działa raz, po zmianie przychodzi powiadomienie), zmiana adresu (link tylko na nowy adres, stary dostaje powiadomienie), usunięcie konta po ponownym potwierdzeniu hasłem. Maile wysyła funkcja kont przez hak GoTrue do skrzynki stagingu. Potwierdzenie rejestracji mailem sprawdza próba funkcji w CI prywatnego repozytorium (staging ma rejestrację bez potwierdzenia, VO-015). Maile produkcyjne wychodzą dopiero po zgodzie właściciela.
+- **Zakres:** rejestracja z nazwą i logowanie nazwą przez funkcje kont z testowym tokenem CAPTCHA, odmowa bez tokenu i zamknięte bezpośrednie logowanie w GoTrue, reset hasła linkiem `/login/reset/` (działa raz, po zmianie przychodzi powiadomienie), zmiana adresu (link tylko na nowy adres, stary dostaje powiadomienie), usunięcie konta po ponownym potwierdzeniu hasłem. Maile wysyła funkcja kont przez hak GoTrue do skrzynki stagingu. Potwierdzenie rejestracji mailem sprawdza próba funkcji w CI prywatnego repozytorium (staging ma rejestrację bez potwierdzenia, VO-015). Maile produkcyjne wychodzą dopiero po zgodzie właściciela.
 
 ## Przepływ zmiany
 

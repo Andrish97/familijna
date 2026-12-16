@@ -37,14 +37,14 @@ export async function call(path, {method = 'GET', body, token, headers = {}} = {
   }
 }
 
-export async function signUp(email, pass) {
-  const r = await call('/auth/v1/signup', {method: 'POST', body: {email, password: pass}});
-  assert.equal(r.status, 200, 'rejestracja: ' + r.status + ' ' + JSON.stringify(r.json));
-  return r.json;
-}
+/** Token testowy Cloudflare Turnstile: staging przyjmuje go zamiast rozwiązanego wyzwania (tylko automaty). */
+export const CAPTCHA = 'XXXX.DUMMY.TOKEN.XXXX';
+const CAPTCHA_ROUTES = ['/auth/login', '/auth/signup', '/auth/reset', '/auth/resend', '/contact'];
 
+/** Logowanie hasłem przez funkcje kont (bezpośredni /auth/v1/token przyjmuje tylko odświeżenie sesji). */
 export async function login(email, pass) {
-  return call('/auth/v1/token?grant_type=password', {method: 'POST', body: {email, password: pass}});
+  const r = await fn('/auth/login', {login: email, password: pass});
+  return {...r, json: r.json?.session || r.json};
 }
 
 /** Czeka na wiadomość do adresu, nowszą niż `after`; zwraca {id, subject, html}. */
@@ -66,7 +66,8 @@ export async function waitMail(to, {after = 0, timeout = 30000} = {}) {
 }
 
 /** Funkcje kont stagingu (API logowania, usuwanie konta). */
-export const fn = (path, body, token) => call('/functions/v1' + path, {method: 'POST', body: body ?? {}, token});
+export const fn = (path, body, token) => call('/functions/v1' + path, {method: 'POST', token,
+  body: CAPTCHA_ROUTES.includes(path) && !('captcha_token' in (body ?? {})) ? {...body, captcha_token: CAPTCHA} : body ?? {}});
 
 /** Link z maila konta: strona stagingu /login/confirm/ albo /login/reset/ z token_hash. */
 export function siteLink(mail, path) {
