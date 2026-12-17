@@ -1,5 +1,5 @@
 import {test, expect, _electron as electron, type ElectronApplication} from '@playwright/test';
-import {mkdtempSync, rmSync} from 'node:fs';
+import {existsSync, mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
@@ -59,4 +59,23 @@ test('blokuje nawigację poza aplikację i ścieżki spoza paczki', async () => 
 
 test('dane w katalogu testowym, nie w profilu użytkownika', async () => {
   expect(await app.evaluate(({app}) => app.getPath('userData'))).toBe(userData);
+});
+
+test('lokalna baza: projekt zostaje po ponownym uruchomieniu, bez sieci i konta', async () => {
+  const win = await app.firstWindow();
+  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 1});
+  const created = await win.evaluate(() => window.verseon!.projects.create('Nabożeństwo próbne'));
+  expect(created.name).toBe('Nabożeństwo próbne');
+  await expect(win.evaluate(() => window.verseon!.projects.create('   '))).rejects.toThrow(/invalid_name/);
+  await app.close();
+  const packaged = process.env.VERSEON_APP_PATH;
+  app = await electron.launch({
+    ...(packaged ? {executablePath: packaged, args: ['--lang=pl-PL']} : {args: [appDir, '--lang=pl-PL']}),
+    env: {...process.env, VERSEON_USER_DATA: userData},
+  });
+  const again = await app.firstWindow();
+  const list = await again.evaluate(() => window.verseon!.projects.list());
+  expect(list.map(p => [p.id, p.name])).toEqual([[created.id, 'Nabożeństwo próbne']]);
+  expect(existsSync(join(userData, 'database', 'workspace.sqlite'))).toBe(true);
+  for (const d of ['assets/media', 'assets/view-assets', 'assets/protected', 'cache', 'temp', 'backups']) expect(existsSync(join(userData, d))).toBe(true);
 });

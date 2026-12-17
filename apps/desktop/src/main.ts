@@ -1,9 +1,10 @@
-import {app, BrowserWindow, ipcMain, net, protocol, screen, session, shell} from 'electron';
+import {app, BrowserWindow, dialog, ipcMain, net, protocol, screen, session, shell} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {channelConfig, type DesktopLoginResult, type DisplayInfo} from '@verseon/core';
 import {startLoopbackLogin, type LoopbackLogin} from './auth/loopback';
 import {contentType, resolveAppPath} from './protocol';
+import {Workspace} from './data/workspace';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
 const APP_ORIGIN = 'app://verseon';
@@ -96,6 +97,20 @@ app.on('second-instance', () => {
 });
 
 void app.whenReady().then(() => {
+  // Lokalne dane (§16.1) w katalogu danych kanału: bez internetu i bez konta. Błąd bazy zatrzymuje start z komunikatem.
+  let workspace: Workspace;
+  try {
+    workspace = Workspace.open(app.getPath('userData'));
+  } catch (e) {
+    dialog.showErrorBox('VerseOn', `Nie można otworzyć danych aplikacji (${(e as Error).message}).`);
+    app.exit(1);
+    return;
+  }
+  app.on('will-quit', () => workspace.close());
+  ipcMain.handle('data:info', () => ({schemaVersion: workspace.schemaVersion()}));
+  ipcMain.handle('projects:list', () => workspace.listProjects());
+  ipcMain.handle('projects:create', (_e, name: unknown) => workspace.createProject(String(name ?? '')));
+  ipcMain.handle('projects:open', (_e, id: unknown) => workspace.openProject(String(id ?? '')));
   const webRoot = join(__dirname, 'web');
   protocol.handle('app', async request => {
     const file = resolveAppPath(webRoot, request.url);

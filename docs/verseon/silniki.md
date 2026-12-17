@@ -81,6 +81,10 @@ Migracja `0003_kontakt_przez_funkcje.sql` przenosi formularz kontaktu do funkcji
 
 Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkcja wysyłki dostaje je przy wdrożeniu. Linki w mailach prowadzą na strony `/login/confirm/` i `/login/reset/` z `token_hash` i `lang`. Strona sama weryfikuje token przez `verifyOtp`. Funkcje serwera i ich próba są w prywatnym repozytorium.
 
+## Lokalna baza desktopu (VO-027)
+
+`apps/desktop/src/data`: wbudowany `node:sqlite` z Electrona (bez modułów natywnych) w katalogu danych kanału, układ z §16.1. Migracje w `migrations.ts`: kolejne wersje w transakcji z rejestrem sum SHA-256. Zastosowanej migracji nie wolno zmieniać, poprawka to kolejna wersja. Starsza aplikacja nie otworzy nowszej bazy. Interfejs dostaje `window.verseon.data()` i `projects.list/create/open`. Testy: `npm run test:unit` (`workspace.test.ts`) i `npm run test:desktop` (projekt po restarcie aplikacji). Opis w [karcie etapu C](etapy/C-fundament.md).
+
 ## Panel admina (VO-022)
 
 `apps/admin` to panel jak w poprzednim projekcie, na wspólnych stylach i komponentach:

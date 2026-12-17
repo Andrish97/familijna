@@ -68,7 +68,17 @@ export interface DesktopBridge {
   login(lang: string): Promise<DesktopLoginResult>;
   /** Anuluje trwające logowanie w przeglądarce. */
   cancelLogin(): Promise<void>;
+  /** Lokalne dane (§16.1): wersja schematu bazy SQLite w katalogu danych aplikacji. */
+  data(): Promise<{schemaVersion: number}>;
+  /** Projekty w lokalnej bazie: działają bez internetu i konta. */
+  projects: {
+    list(): Promise<LocalProject[]>;
+    create(name: string): Promise<LocalProject>;
+    open(id: string): Promise<LocalProject>;
+  };
 }
+
+export interface LocalProject {id: string; name: string; created_at: string; updated_at: string; opened_at: string | null}
 
 export type DesktopLoginResult =
   | {ok: true; session: {access_token: string; refresh_token: string; expires_in?: number; expires_at?: number}}

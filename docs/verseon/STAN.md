@@ -15,8 +15,8 @@
 
 ## Następny krok
 
-1. **Panel admina (VO-022):** kod na main w obu repozytoriach, CI zielone, staging (`exercise`) z nowymi funkcjami przeszedł. Do wykonania po kolei: operacja VPS `panel` (Caddy dla admin i admin-test), workflow Cloudflare `panels` (DNS do serwera, usunięcie Workerów panelu), „API stagingu” (panel na admin-test i test na prawdziwym API z mailami do skrzynki stagingu), produkcja: `migrate` (0005 oczekuje), `prepare`, „aplikacja web” `admin-production`.
-2. **Etap C** według [planu](PLAN.md). Pierwsze zadanie: lokalna baza SQLite z migracjami w procesie głównym desktopu (§16.1). Odbiór: czysta instalacja bez internetu i konta otwiera projekt po restarcie, a web działa niezależnie (§§16–17, 20–23). Powłoka według [ADR-009](decyzje/009-wyglad.md).
+1. **Panel admina (VO-022):** działa na stagingu (admin-test), DNS i Caddy na serwerze, testy na prawdziwym API zielone (przebieg 50123276539). Produkcja: `migrate` (0005 oczekuje, wymaga zatwierdzenia), potem `prepare` i „aplikacja web” `admin-production` z commitem działającym na admin-test.
+2. **Etap C** ([karta](etapy/C-fundament.md)): VO-027 lokalna baza SQLite z migracjami w procesie głównym desktopu jest w toku (baza, migracja 1, most `projects`, test restartu). Następnie VO-028 ekran projektów w interfejsie, VO-029 magazyn plików. Odbiór etapu: czysta instalacja bez internetu i konta otwiera projekt po restarcie, a web działa niezależnie (§§16–17, 20–23).
 
 **Po stronie właściciela:** akceptacja [ADR-011](decyzje/011-logowanie-desktop.md) (logowanie w aplikacji przez przeglądarkę systemową). Profil BuyCoffee (VO-006) właściciel przygotuje razem z przyciskiem wsparcia.
 
