@@ -79,3 +79,11 @@
   .site-doc-modal .site-doc { display: grid; gap: 10px; max-width: 760px; }
   .auth-body .site-footer { margin-top: 24px; }
 }
+@layer page {
+  /* Desktop: pasek aplikacji jest paskiem tytułu okna. Przeciąganie za wolne miejsce, kontrolki klikalne. */
+  :root[data-desktop] .app-topbar { -webkit-app-region: drag; app-region: drag; min-height: 40px; }
+  :root[data-desktop] .app-topbar :is(a, button, .ui-select, .badge) { -webkit-app-region: no-drag; app-region: no-drag; }
+  /* macOS: miejsce na przyciski okna po lewej. Windows i Linux: miejsce na systemowe przyciski po prawej. */
+  :root[data-desktop="darwin"] .app-topbar { padding-left: 80px; }
+  :root[data-desktop]:not([data-desktop="darwin"]) .app-topbar { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px); }
+}

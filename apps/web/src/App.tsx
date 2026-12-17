@@ -112,7 +112,7 @@ function Shell() {
   useEffect(() => {
     if (!bridge) return;
     void bridge.displays().then(setDisplays);
-    void bridge.info().then(setInfo);
+    void bridge.info().then(i => { setInfo(i); document.documentElement.dataset.desktop = i.platform; });
   }, [bridge]);
 
   const channel = bridge ? t(bridge.channel === 'staging' ? 'app.channel.staging' : 'app.channel.production') : t('app.channel.web');
@@ -121,8 +121,9 @@ function Shell() {
     <>
       {/* Pasek aplikacji z §3.1 specyfikacji: nawigacja i ustawienia (później cztery tryby). Ten sam w web, PWA i desktopie,
           gdzie łączy się z systemowym paskiem tytułu (ADR-009). Język i motyw są w ustawieniach (ADR-014). */}
-      <header className="topbar" data-testid="app-topbar">
-        <Brand />
+      <header className="topbar app-topbar" data-testid="app-topbar">
+        {/* Na macOS nazwa jest w systemowym pasku menu, a po lewej są przyciski okna (ADR-014). */}
+        {info?.platform !== 'darwin' && <Brand />}
         <span className="badge" data-testid="channel">{channel}</span>
         <span className="topbar-spacer" />
         <a className="btn sm" href={route === '#/ui' ? '#/' : '#/ui'} data-testid="gallery-link">{t(route === '#/ui' ? 'gallery.back' : 'gallery.open')}</a>

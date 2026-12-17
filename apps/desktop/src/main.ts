@@ -63,6 +63,11 @@ function createWindow(): BrowserWindow {
     minHeight: 580,
     backgroundColor: '#050914',
     title: config.productName,
+    // Pasek aplikacji (§3.1) jest paskiem tytułu okna (ADR-009, ADR-014): na macOS przyciski okna w lewym rogu
+    // naszego paska, a nazwa w systemowym pasku menu; na Windows i Linuksie systemowe przyciski w kolorach aplikacji.
+    ...(process.platform === 'darwin'
+      ? {titleBarStyle: 'hiddenInset' as const}
+      : {titleBarStyle: 'hidden' as const, titleBarOverlay: {color: '#050914', symbolColor: '#e8edf7', height: 40}}),
     show: false,
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'),
