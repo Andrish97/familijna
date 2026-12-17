@@ -159,4 +159,4 @@ Wszystkie progi są spełnione w kontenerze. Wynik nie przenosi się na prawdziw
 - adapterów prezentacji i OBS;
 - połączeń P2P i TURN, do których potrzebne są dwa urządzenia i serwer TURN.
 
-**Decyzja właściciela (2026-12-17):** pomiaru na sprzęcie z kilkoma monitorami nie da się teraz wykonać, bo nie ma na czym. Odkładamy go do etapu D (okna wyjść i monitory, ten sam skrypt `tests/perf/a5-electron.mjs`) oraz etapu I (P2P i TURN na dwóch urządzeniach i serwerze TURN). Porównanie z Tauri wraca tylko wtedy, gdy pomiar w etapie D nie spełni progów. Do tego czasu ADR-008 (Electron) obowiązuje bez zmian.
+**Decyzja właściciela (2026-12-17):** pomiaru na sprzęcie z kilkoma monitorami nie da się teraz wykonać, bo nie ma na czym. Odkładamy go do etapu D (okna wyjść i monitory, ten sam skrypt `tests/perf/a5-electron.mjs`) oraz etapu I (P2P i TURN na dwóch urządzeniach i serwerze TURN). Porównania z Tauri nie robimy: właściciel wybrał Electron, bo ma wszędzie ten sam Chromium, a Tauri korzysta z różnych silników WebView systemu ([ADR-008](../decyzje/008-desktop-electron.md), potwierdzone 2026-12-17). Do tego czasu ADR-008 (Electron) obowiązuje bez zmian.

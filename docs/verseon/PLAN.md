@@ -58,7 +58,7 @@ Cel: działający pokaz danych testowych na wielu ekranach (§27.5).
 | Prawy panel kart wyjść: Następnie i Teraz, stan i sterowanie | §3.1, §3.3 | zmiana podglądu nie zmienia emisji |
 | Rozdzielczości i skalowanie, blok multimediów (contain/cover/fill) | §10.3–10.4 | widok 4K i transparentny |
 
-**Próby z §26 do tego etapu:** Tauri vs Electron na sprzęcie (tylko jeśli Electron nie spełni progów A5), Fabric/renderer i pola (10+1 warstw, sprzęganie, sloty, min/max, proporcje).
+**Próby z §26 do tego etapu:** Electron na sprzęcie z kilkoma monitorami (Tauri odrzucony, [ADR-008](decyzje/008-desktop-electron.md)), Fabric/renderer i pola (10+1 warstw, sprzęganie, sloty, min/max, proporcje).
 **Odbiór (§28.1):** widok 4K i transparentny OBS, wspólna + do 10 warunkowych, jedna aktywna; pole sprzężone zachowuje właściwości, rozpięcie pozwala zmieniać osobno; dwa wyjścia z różną treścią.
 
 ## E · Biblia (§§4, 5, 19.3)
