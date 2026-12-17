@@ -7,7 +7,7 @@
 export const SITE_LANGS = ['pl', 'en', 'uk'] as const;
 export type SiteLang = (typeof SITE_LANGS)[number];
 
-export type PageId = 'home' | 'app' | 'login' | 'loginConfirm' | 'loginReset' | 'account' | 'manual' | 'privacy';
+export type PageId = 'home' | 'app' | 'login' | 'loginConfirm' | 'loginReset' | 'account' | 'manual' | 'privacy' | 'terms';
 export interface PageSpec {
   /** Adres bez tagu języka, zawsze z końcowym „/”. */
   path: string;
@@ -22,13 +22,14 @@ export interface PageSpec {
 export const PAGES: Record<PageId, PageSpec> = {
   home: {path: '/', parent: null, from: []},
   app: {path: '/app/', parent: 'home', from: [], auth: true},
-  login: {path: '/login/', parent: 'home', from: ['home', 'manual', 'privacy']},
+  login: {path: '/login/', parent: 'home', from: ['home', 'manual', 'privacy', 'terms']},
   // Jednorazowe linki z maili: nie są celem powrotu.
   loginConfirm: {path: '/login/confirm/', parent: null, from: []},
   loginReset: {path: '/login/reset/', parent: null, from: []},
   account: {path: '/account/', parent: 'app', from: ['app', 'home', 'manual', 'privacy']},
-  manual: {path: '/manual/', parent: 'home', from: ['home', 'app', 'account', 'login', 'privacy']},
-  privacy: {path: '/privacy/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual']},
+  manual: {path: '/manual/', parent: 'home', from: ['home', 'app', 'account', 'login', 'privacy', 'terms']},
+  privacy: {path: '/privacy/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'terms']},
+  terms: {path: '/terms/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'privacy']},
 };
 
 /** Dawne i skrócone adresy (bez tagu języka) → strona. Zostają na stałe, żeby stare linki działały. */
@@ -44,6 +45,8 @@ export const REDIRECTS: Record<string, PageId> = {
   '/polityka-prywatnosci/': 'privacy',
   '/prywatnosc/': 'privacy',
   '/privacy-policy/': 'privacy',
+  '/regulamin/': 'terms',
+  '/warunki/': 'terms',
 };
 
 export const MAX_RET_DEPTH = 4;

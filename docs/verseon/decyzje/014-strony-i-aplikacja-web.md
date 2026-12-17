@@ -10,12 +10,15 @@ Rozstrzygnięcie właściciela. Wzorce z poprzedniego projektu: mapa stron z pow
 
 ## Decyzja i skutki
 - **Strona główna tylko bez logowania.** Zalogowany użytkownik wchodzący na stronę główną trafia od razu do aplikacji.
-- **„Pobierz” w aplikacji.** Na górnym pasku aplikacji web przycisk „Pobierz” z dwiema opcjami: zainstaluj aplikację web albo pobierz wersję dla swojego systemu. Trzecia pozycja otwiera okno z wersjami dla innych systemów. W aplikacji desktopowej przycisku nie ma.
+- **Aplikacja bez górnego paska strony.** Pasek górny mają tylko strona główna, 404, instrukcja, polityka, regulamin i częściowo logowanie, reset i potwierdzenie (przyciski w rogach). Aplikacja ma przyciski w prawym górnym rogu: „Pobierz”, „Pomoc” (instrukcja, polityka, regulamin, kontakt) i ustawienia.
+- **Regulamin** świadczenia usług drogą elektroniczną (`/xx/terms/`) obok instrukcji i polityki: strony dostępne ze strony głównej (stopka), w aplikacjach okna.
+- **Jedna sesja** ([ADR-010](010-jedna-sesja.md)) obowiązuje także w aplikacji web: wejście zajmuje konto, konto otwarte gdzie indziej daje pytanie o przejęcie. Bez połączenia aplikacja działa dalej, a zapisy w chmurze i tak chroni baza.
+- **„Pobierz” w aplikacji.** W rogu aplikacji web przycisk „Pobierz” z dwiema opcjami: zainstaluj aplikację web albo pobierz wersję dla swojego systemu. Trzecia pozycja otwiera okno z wersjami dla innych systemów. W aplikacji desktopowej przycisku nie ma.
 - **Język i motyw.** Domyślnie język systemu albo przeglądarki i motyw automatyczny według systemu. Na stronach dla niezalogowanych przełączniki to same ikony. Po zalogowaniu, także w aplikacji web, są tylko w ustawieniach.
 - **Logowanie** ma strzałkę powrotu na stronę główną.
 - **Urządzenia.** Strona główna, instrukcja i polityka działają na każdym urządzeniu. Logowanie, konto i aplikacja tylko na komputerze albo dużym tablecie (`WindowGuard`). Panel admina tak samo.
 - **Stopka** jak w poprzednim projekcie na stronach, które nie są aplikacją: strona główna, logowanie, instrukcja, polityka, 404.
-- **Aplikacja na jednej stronie, bez przeładowań.** Przejścia w obrębie strony nie przeładowują dokumentu. W aplikacji instrukcja i polityka prywatności otwierają się w oknie. Poza aplikacją są osobnymi stronami.
+- **Aplikacja na jednej stronie, bez przeładowań.** Przejścia w obrębie strony nie przeładowują dokumentu. W aplikacji instrukcja, polityka prywatności i regulamin otwierają się w oknie. Poza aplikacją są osobnymi stronami.
 - **Okna.** W przeglądarce okna `Modal` z X, jak w całej aplikacji. W aplikacji desktopowej te same okna (instrukcja, polityka, „Pobierz”, ustawienia) otwierają się jako osobne okna Electrona (`BrowserWindow` z `parent` i `modal`) z natywnym paskiem systemu, jak główne okno ([ADR-009](009-wyglad.md)): na macOS przyciski w rogu, na Windows i Linuksie systemowe przyciski w kolorach aplikacji. Treść jest ta sama.
 
 ## Zasady UI: klawiatura ekranowa (jak w poprzednim projekcie)

@@ -452,5 +452,22 @@
   "download.mine": "Download for {os}",
   "download.systems": "Versions for other systems",
   "download.webHint": "Your browser did not offer installation. Use “Install app” or “Add to Home screen” in its menu.",
-  "app.settings": "Settings"
+  "app.settings": "Settings",
+  "nav.page.terms": "Terms of service",
+  "terms.updated": "Terms of electronic services. Effective from 17 December 2026.",
+  "help.title": "Help",
+  "terms.general.title": "1. General provisions",
+  "terms.general.body": "These terms set out the rules for using VerseOn: the verseon.app site, the browser app and the desktop app. The service provider is the creator of VerseOn, contact: contact@verseon.app.\n\nUsing VerseOn means accepting these terms and the privacy policy.",
+  "terms.services.title": "2. Services",
+  "terms.services.body": "The provider offers the following electronic services:\n- a user account\n- use of the browser and desktop apps\n- the contact form and request handling\n- the guide and app downloads\n\nThe services are free of charge.",
+  "terms.requirements.title": "3. Technical requirements",
+  "terms.requirements.body": "You need:\n- an up-to-date browser with JavaScript enabled or the desktop app (Windows, macOS, Linux)\n- a computer or a large tablet to sign in and work in the app\n- an email address to create an account\n- internet access to sign in and synchronise",
+  "terms.account.title": "4. Account",
+  "terms.account.body": "The account agreement is concluded on registration, for an indefinite period. You can terminate it at any time by deleting the account in settings. An account can be open in one place at a time.\n\nYou keep your password confidential and provide a real email address.",
+  "terms.rules.title": "5. Acceptable use",
+  "terms.rules.body": "You must not provide unlawful content, infringe copyright, overload or attack the service, or impersonate others. You are responsible for content you add to the app. The provider may block an account that breaches these terms.",
+  "terms.complaints.title": "6. Complaints",
+  "terms.complaints.body": "Complaints can be sent to contact@verseon.app or through the “Contact” button. We reply within 14 days to the address the request came from.",
+  "terms.final.title": "7. Final provisions",
+  "terms.final.body": "The provider may change these terms for important reasons, announcing it on the site at least 14 days in advance. Polish law applies to matters not covered here, in particular the Act on providing services by electronic means. Consumers keep the rights granted by the law of their country."
 }

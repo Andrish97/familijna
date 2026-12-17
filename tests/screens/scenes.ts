@@ -24,6 +24,7 @@ export const SCENES: Scene[] = [
   {id: 'home', path: '/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/core/src/nav.ts', 'packages/shared-styles/', 'packages/i18n/']},
   {id: 'manual', path: '/manual/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/i18n/']},
   {id: 'privacy', path: '/privacy/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/i18n/']},
+  {id: 'terms', path: '/terms/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/i18n/']},
   {id: 'not-found', path: '/nie-ma/', sources: ['apps/web/src/site/', 'apps/web/worker/', 'packages/core/src/nav.ts', 'packages/i18n/']},
   {id: 'start', path: '/app/', session: true, sources: ['apps/web/src/App.tsx', 'apps/web/src/Gallery.tsx', 'apps/web/src/app.css', 'packages/shared-styles/', 'packages/i18n/']},
   {

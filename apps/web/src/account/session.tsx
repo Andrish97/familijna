@@ -8,7 +8,8 @@ import {Status} from './Shell';
 import {sitePath} from '../site/nav';
 import {navigate} from '../site/router';
 
-export type Lease = 'checking' | 'held' | 'busy';
+/** offline: brak połączenia z serwerem; praca lokalna trwa, a zapisy w chmurze i tak chroni baza (ADR-010). */
+export type Lease = 'checking' | 'held' | 'busy' | 'offline';
 
 export function useLease(enabled: boolean) {
   const [state, setState] = useState<Lease>('checking');
@@ -17,6 +18,7 @@ export function useLease(enabled: boolean) {
     const c = await api.claimSession(takeover);
     if (c.ok) { setState('held'); setOther(null); return c; }
     if (c.error === 'session_active_elsewhere') { setState('busy'); setOther(c); }
+    else setState(prev => (prev === 'checking' ? 'offline' : prev));
     return c;
   }, []);
   useEffect(() => { if (enabled) void claim(); }, [enabled, claim]);

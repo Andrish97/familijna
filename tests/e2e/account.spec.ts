@@ -156,6 +156,16 @@ test('jedna sesja: konto otwarte w aplikacji, przejęcie po zalogowaniu', async 
   expect(calls.filter(c => c.path === '/rest/v1/rpc/session_claim').map(c => c.body.p_takeover)).toEqual([false, true, false]);
 });
 
+test('jedna sesja w aplikacji web: konto otwarte gdzie indziej, przejęcie w aplikacji bez przeładowania', async ({page}) => {
+  const calls = await backend(page, {busyElsewhere: true});
+  await page.addInitScript(s => localStorage.setItem('verseon.session', s), JSON.stringify({...SESSION, expires_at: 4102444800}));
+  await page.goto('/pl/app/');
+  await expect(page.getByTestId('lease-busy')).toContainText('VerseOn · Windows');
+  await page.getByTestId('lease-takeover').click();
+  await expect(page.getByTestId('app-corner')).toBeVisible();
+  expect(calls.filter(c => c.path === '/rest/v1/rpc/session_claim').map(c => c.body.p_takeover)).toEqual([false, true]);
+});
+
 test('okno kontaktu: zgłoszenie z CAPTCHA, numer i potwierdzenie mailem', async ({page}) => {
   const calls = await backend(page);
   await page.goto('/?lang=pl');

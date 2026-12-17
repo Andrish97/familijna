@@ -452,5 +452,22 @@
   "download.mine": "Pobierz dla systemu {os}",
   "download.systems": "Wersje dla innych systemów",
   "download.webHint": "Przeglądarka nie zaproponowała instalacji. Użyj w jej menu polecenia „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.",
-  "app.settings": "Ustawienia"
+  "app.settings": "Ustawienia",
+  "nav.page.terms": "Regulamin",
+  "terms.updated": "Regulamin świadczenia usług drogą elektroniczną. Obowiązuje od 17 grudnia 2026 r.",
+  "help.title": "Pomoc",
+  "terms.general.title": "1. Postanowienia ogólne",
+  "terms.general.body": "Regulamin określa zasady korzystania z VerseOn: strony verseon.app, aplikacji w przeglądarce i aplikacji na komputer. Usługodawcą jest twórca VerseOn, kontakt: contact@verseon.app.\n\nKorzystanie z VerseOn oznacza akceptację regulaminu i polityki prywatności.",
+  "terms.services.title": "2. Usługi",
+  "terms.services.body": "Usługodawca świadczy drogą elektroniczną usługi:\n- prowadzenie konta użytkownika\n- korzystanie z aplikacji w przeglądarce i na komputerze\n- formularz kontaktowy i obsługa zgłoszeń\n- udostępnianie instrukcji i aplikacji do pobrania\n\nUsługi są bezpłatne.",
+  "terms.requirements.title": "3. Wymagania techniczne",
+  "terms.requirements.body": "Do korzystania potrzebne są:\n- aktualna przeglądarka z włączonym JavaScriptem albo aplikacja na komputer (Windows, macOS, Linux)\n- komputer albo duży tablet do logowania i pracy w aplikacji\n- adres e-mail do założenia konta\n- dostęp do internetu przy logowaniu i synchronizacji",
+  "terms.account.title": "4. Konto",
+  "terms.account.body": "Umowa o prowadzenie konta zostaje zawarta z chwilą rejestracji, na czas nieokreślony. Użytkownik może ją rozwiązać w każdej chwili, usuwając konto w ustawieniach. Konto może być otwarte tylko w jednym miejscu naraz.\n\nUżytkownik dba o poufność hasła i podaje prawdziwy adres e-mail.",
+  "terms.rules.title": "5. Zasady korzystania",
+  "terms.rules.body": "Zabronione jest dostarczanie treści o charakterze bezprawnym, naruszanie praw autorskich, obciążanie lub atakowanie usługi i podszywanie się pod inne osoby. Za treści dodane do aplikacji odpowiada użytkownik. Usługodawca może zablokować konto, które narusza regulamin.",
+  "terms.complaints.title": "6. Reklamacje",
+  "terms.complaints.body": "Reklamacje można składać na contact@verseon.app albo przez przycisk „Kontakt”. Odpowiadamy w ciągu 14 dni na adres, z którego przyszło zgłoszenie.",
+  "terms.final.title": "7. Postanowienia końcowe",
+  "terms.final.body": "Usługodawca może zmienić regulamin z ważnych przyczyn, informując o tym na stronie z co najmniej 14-dniowym wyprzedzeniem. W sprawach nieuregulowanych stosuje się prawo polskie, w szczególności ustawę o świadczeniu usług drogą elektroniczną. Konsument zachowuje prawa wynikające z przepisów obowiązujących w jego kraju."
 }

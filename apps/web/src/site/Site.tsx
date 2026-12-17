@@ -22,6 +22,7 @@ export function SiteFooter() {
       <span className="cluster">
         <a className="link" href={nav.link('manual')}>{t('nav.page.manual')}</a>
         <a className="link" href={nav.link('privacy')} data-testid="privacy-link">{t('nav.page.privacy')}</a>
+        <a className="link" href={nav.link('terms')} data-testid="terms-link">{t('nav.page.terms')}</a>
         <a className="link" href="#kontakt" role="button" onClick={e => { e.preventDefault(); setContact(true); }} data-testid="contact-link">{t('contact.open')}</a>
       </span>
       <ContactDialog open={contact} onClose={() => setContact(false)} />
@@ -181,12 +182,13 @@ function Body({text}: {text: string}) {
   })}</>;
 }
 
-type Doc = 'manual' | 'privacy';
+export type Doc = 'manual' | 'privacy' | 'terms';
 const SECTIONS: Record<Doc, string[]> = {
+  terms: ['general', 'services', 'requirements', 'account', 'rules', 'complaints', 'final'],
   privacy: ['general', 'admin', 'data', 'purpose', 'processors', 'retention', 'rights', 'security', 'cookies'],
   manual: ['start', 'account', 'desktop', 'prefs', 'contact'],
 };
-const INTRO: Record<Doc, MessageKey> = {privacy: 'privacy.updated', manual: 'manual.lead'};
+const INTRO: Record<Doc, MessageKey> = {privacy: 'privacy.updated', manual: 'manual.lead', terms: 'terms.updated'};
 
 function DocContent({doc, heading = true}: {doc: Doc; heading?: boolean}) {
   const {t} = useI18n();
@@ -226,13 +228,18 @@ function DocPage({doc}: {doc: Doc}) {
 
 export const PrivacyPage = () => <DocPage doc="privacy" />;
 export const ManualPage = () => <DocPage doc="manual" />;
+export const TermsPage = () => <DocPage doc="terms" />;
 
-/** W aplikacji instrukcja i polityka w oknie, bez opuszczania aplikacji (ADR-014). Z instrukcji przejście do polityki. */
+/**
+ * W aplikacji instrukcja, polityka i regulamin w oknie, bez opuszczania aplikacji (ADR-014). Przyciski w stopce okna
+ * przełączają między dokumentami. W przeglądarce okno Modal z X; w aplikacji desktopowej będzie to osobne okno systemowe.
+ */
 export function AppDocDialog({doc, onClose, onOpen}: {doc: Doc | null; onClose: () => void; onOpen: (d: Doc) => void}) {
   const {t} = useI18n();
+  const others = (['manual', 'privacy', 'terms'] as Doc[]).filter(d => d !== doc);
   return (
     <Modal open={doc !== null} title={doc ? t(`nav.page.${doc}`) : ''} onClose={onClose} className="site-doc-modal" testId="doc-dialog"
-      actions={doc === 'manual' ? [{value: 'privacy', label: t('nav.page.privacy'), run: () => { onOpen('privacy'); return false; }}] : []}>
+      actions={others.map(d => ({value: d, label: t(`nav.page.${d}`), run: () => { onOpen(d); return false; }}))}>
       {doc && <div className="site-doc"><DocContent doc={doc} heading={false} /></div>}
     </Modal>
   );

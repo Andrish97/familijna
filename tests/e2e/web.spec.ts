@@ -3,6 +3,8 @@ import {test, expect} from '@playwright/test';
 test.beforeEach(async ({page}) => {
   // Interfejs nie łączy się z usługami zewnętrznymi bez jawnego działania użytkownika.
   await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
+  // Jedyne połączenie aplikacji po wejściu: zajęcie konta (jedna sesja, ADR-010).
+  await page.route('https://api-test.verseon.app/rest/v1/rpc/session_*', route => route.fulfill({contentType: 'application/json', body: '{"ok":true}'}));
   // Aplikacja w przeglądarce wymaga zalogowania: syntetyczna sesja.
   await page.addInitScript(() => localStorage.setItem('verseon.session', JSON.stringify({access_token: 'at', refresh_token: 'rt', expires_at: 4102444800})));
 });

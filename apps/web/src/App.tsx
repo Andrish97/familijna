@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import type {AppInfo, DisplayInfo} from '@verseon/core';
-import {Brand, DialogProvider, I18nProvider, Icon, LangSwitcher, ThemeProvider, ToastProvider, TooltipLayer, WindowGuard, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
+import {Brand, DialogProvider, I18nProvider, Icon, LangSwitcher, Menu, ThemeProvider, ToastProvider, TooltipLayer, WindowGuard, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
 import {AccountPage} from './account/AccountPage';
 import {ConfirmPage, ResetPage} from './account/LinkPages';
 import {LoginPage} from './account/LoginPage';
@@ -8,7 +8,11 @@ import {desktop} from './env';
 import {Gallery} from './Gallery';
 import {ContactDialog} from './support/ContactDialog';
 import {currentPage, useNav} from './site/nav';
-import {AppDocDialog, DownloadMenu, HomePage, ManualPage, NotFoundPage, PrivacyPage, useAppGuard} from './site/Site';
+import {AppDocDialog, DownloadMenu, HomePage, ManualPage, NotFoundPage, PrivacyPage, TermsPage, useAppGuard, type Doc} from './site/Site';
+import {AuthShell} from './account/Shell';
+import {LeaseBusy, useLease} from './account/session';
+import * as api from './account/api';
+import {sitePath} from './site/nav';
 import {navigate, useLinkInterception, useLocationHref} from './site/router';
 
 const useRoute = () => {
@@ -53,23 +57,40 @@ function Page() {
     case 'account': return <AccountPage />;
     case 'manual': return <ManualPage />;
     case 'privacy': return <PrivacyPage />;
+    case 'terms': return <TermsPage />;
     default: return <NotFoundPage />;
   }
 }
 
-/** Aplikacja: komputer albo duży tablet (WindowGuard z progiem ekranów roboczych). */
+/**
+ * Aplikacja: komputer albo duży tablet (WindowGuard z progiem ekranów roboczych).
+ * Jedna sesja na konto (ADR-010): w przeglądarce aplikacja zajmuje konto, a gdy jest otwarte gdzie indziej, pyta o przejęcie.
+ */
 function AppPage() {
+  const {t} = useI18n();
   const nav = useNav();
-  const ok = useAppGuard(!desktop());
-  // Galeria komponentów (#/ui) to narzędzie deweloperskie: sprawdzamy ją także w wąskim oknie.
+  const web = !desktop();
+  const ok = useAppGuard(web);
+  const lease = useLease(ok && web);
   if (!ok) return null;
+  if (web && lease.state === 'checking') return <AuthShell lang={false} testId="app-loading"><p className="hint">{t('auth.confirm.busy')}</p></AuthShell>;
+  if (web && lease.state === 'busy') {
+    return <AuthShell lang={false} testId="app-busy">
+      <LeaseBusy other={lease.other} onTakeover={async () => {
+        const c = await lease.claim(true);
+        if (c.error === 'reauth_required') { await api.signOut(); navigate(sitePath('login') + '?next=/app/&takeover=1', {replace: true}); }
+        return c;
+      }} />
+    </AuthShell>;
+  }
+  // Galeria komponentów (#/ui) to narzędzie deweloperskie: sprawdzamy ją także w wąskim oknie.
   return window.location.hash === '#/ui' ? <Shell /> : <WindowGuard onBack={() => navigate(nav.path('home'))}><Shell /></WindowGuard>;
 }
 
 function Shell() {
   const {lang, t} = useI18n();
   const route = useRoute();
-  const [doc, setDoc] = useState<'manual' | 'privacy' | null>(null);
+  const [doc, setDoc] = useState<Doc | null>(null);
   const [online, setOnline] = useState(navigator.onLine);
   const [displays, setDisplays] = useState<DisplayInfo[] | null>(null);
   const [info, setInfo] = useState<AppInfo | null>(null);
@@ -98,20 +119,23 @@ function Shell() {
 
   return (
     <>
-      <header className="topbar">
-        <Brand />
+      {/* Aplikacja nie ma górnego paska strony (ADR-009, ADR-014): przyciski w rogu. Język i motyw w ustawieniach. */}
+      <div className="app-corner" data-testid="app-corner">
         <span className="badge" data-testid="channel">{channel}</span>
-        <span className="topbar-spacer" />
         <a className="btn sm" href={route === '#/ui' ? '#/' : '#/ui'} data-testid="gallery-link">{t(route === '#/ui' ? 'gallery.back' : 'gallery.open')}</a>
         {!bridge && <DownloadMenu />}
-        <button type="button" className="btn sm" onClick={() => setDoc('manual')} data-testid="manual-open">{t('nav.page.manual')}</button>
-        <button type="button" className="btn sm" onClick={() => setContact(true)} data-testid="contact-link">{t('contact.open')}</button>
-        {/* Po zalogowaniu język i motyw są w ustawieniach (ADR-014). Desktop do czasu ekranu ustawień ma przełącznik języka. */}
-        <a className="btn sm" href={nav.link('account')} data-testid="account-link"><Icon name="settings" />{t('app.settings')}</a>
+        <Menu label={t('help.title')} icon="help" testId="help-menu" onSelect={id => (id === 'contact' ? setContact(true) : setDoc(id as Doc))} items={[
+          {id: 'manual', label: t('nav.page.manual'), icon: 'help'},
+          {id: 'privacy', label: t('nav.page.privacy'), icon: 'shield'},
+          {id: 'terms', label: t('nav.page.terms'), icon: 'file-doc'},
+          {id: 'contact', label: t('contact.open'), icon: 'envelope'},
+        ]} />
+        <a className="btn sm" href={nav.link('account')} data-testid="account-link" aria-label={t('app.settings')} title={t('app.settings')}><Icon name="settings" /></a>
+        {/* Desktop do czasu ekranu ustawień ma przełącznik języka. */}
         {bridge && <LangSwitcher className="lang-pick" iconOnly />}
-      </header>
+      </div>
       {route === '#/ui' ? <Gallery /> : <main className="wrap app-main">
-        <h1 className="app-title">{t('app.tagline')}</h1>
+        <h1 className="app-title"><Brand /> · {t('app.tagline')}</h1>
         <p className={online ? 'callout callout--ok' : 'callout callout--warn'} data-testid="network">
           {t(online ? 'status.online' : 'status.offline')}
         </p>

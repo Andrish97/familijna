@@ -57,6 +57,7 @@ test('powroty: polityka z instrukcji wraca do instrukcji, a instrukcja do strony
   await page.getByTestId('privacy-link').click();
   await expect(page).toHaveURL(/\/pl\/privacy\/\?ret=%2Fmanual%2F%3Fret%3D%252F$/);
   await expect(page.getByTestId('privacy-page')).toContainText('Administrator danych');
+  await expect(page.getByTestId('terms-link')).toHaveAttribute('href', /^\/pl\/terms\/\?ret=/);
   await page.getByTestId('back').click();
   await expect(page).toHaveURL(/\/pl\/manual\/\?ret=%2F$/);
   await page.getByTestId('back').click();
@@ -86,11 +87,14 @@ test('aplikacja bez przeładowań: instrukcja i polityka w oknie, „Pobierz” 
   await page.addInitScript(SESSION);
   await page.goto('/pl/app/');
   await page.evaluate(() => { (window as unknown as {marker: number}).marker = 1; });
-  await page.getByTestId('manual-open').click();
+  await page.getByTestId('help-menu').click();
+  await page.getByRole('menuitem', {name: 'Instrukcja'}).click();
   const dialog = page.getByTestId('doc-dialog');
   await expect(dialog).toContainText('Pierwsze kroki');
   await dialog.getByRole('button', {name: 'Polityka prywatności'}).click();
   await expect(dialog).toContainText('Administrator danych');
+  await dialog.getByRole('button', {name: 'Regulamin'}).click();
+  await expect(dialog).toContainText('Reklamacje');
   await page.keyboard.press('Escape');
   await page.getByTestId('download-menu').click();
   await page.getByRole('menuitem', {name: 'Wersje dla innych systemów'}).click();
