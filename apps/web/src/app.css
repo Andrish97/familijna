@@ -65,18 +65,9 @@
   .site-feature :is(h2, h3) { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 16px; }
   .site-feature .hint { margin: 0; }
   .site-feature .badge { margin-left: 6px; }
-  .site-doc { max-width: 860px; }
-  .site-back { justify-self: start; }
-  .site-doc .card { display: grid; gap: 10px; }
-  .site-doc p, .site-list { margin: 0; line-height: 1.55; }
-  .site-list { padding-left: 20px; display: grid; gap: 4px; }
-  .site-toc ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
-  .site-doc-section { display: grid; gap: 8px; scroll-margin-top: 72px; }
-  .site-doc-section h2 { margin: 8px 0 0; font-size: 17px; }
   .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 16px; }
 }
 @layer page {
-  .site-doc-modal .site-doc { display: grid; gap: 10px; max-width: 760px; }
   .auth-body .site-footer { margin-top: 24px; }
 }
 @layer page {

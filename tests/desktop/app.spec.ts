@@ -40,7 +40,7 @@ test('okno startuje z interfejsem i bezpiecznymi ustawieniami', async () => {
   expect(await win.evaluate(() => typeof (globalThis as {require?: unknown}).require)).toBe('undefined');
 });
 
-test('ustawienia i instrukcja w natywnych oknach nad głównym (jedno okno na rodzaj)', async () => {
+test('ustawienia, instrukcja i polityka w natywnych oknach nad głównym (jedno okno na rodzaj)', async () => {
   const win = await app.firstWindow();
   const [settings] = await Promise.all([app.waitForEvent('window'), win.getByTestId('settings-open').click()]);
   await expect(settings.getByTestId('tool-window-settings')).toBeVisible();
@@ -48,14 +48,17 @@ test('ustawienia i instrukcja w natywnych oknach nad głównym (jedno okno na ro
   await win.getByTestId('settings-open').click();
   await win.waitForTimeout(300);
   const [manual] = await Promise.all([app.waitForEvent('window'), win.getByTestId('manual-open').click()]);
-  await manual.getByRole('button', {name: 'Polityka prywatności'}).click();
-  await expect(manual.getByTestId('tool-window-manual')).toContainText('Administrator danych');
-  await manual.getByTestId('doc-back').click();
   await expect(manual.getByTestId('tool-window-manual')).toContainText('Pierwsze kroki');
+  // Polityka z okna ustawień: osobne natywne okno z układem instrukcji.
+  const [privacy] = await Promise.all([app.waitForEvent('window'), settings.getByTestId('privacy-open').click()]);
+  expect(privacy.url()).toBe('app://verseon/index.html?lang=pl#/okno/privacy');
+  await privacy.getByTestId('doc-ch-admin').click();
+  await expect(privacy.getByTestId('tool-window-privacy')).toContainText('Administrator danych');
   const info = await app.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows().map(w => ({parent: !!w.getParentWindow()})));
-  expect(info.filter(w => w.parent)).toHaveLength(2);
+  expect(info.filter(w => w.parent)).toHaveLength(3);
   await settings.close();
   await manual.close();
+  await privacy.close();
 });
 
 test('preload udostępnia ekrany i wersję', async () => {

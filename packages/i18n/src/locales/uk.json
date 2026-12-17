@@ -488,5 +488,8 @@
   "ws.views.empty": "Тут будуть визначення видів і їх призначення.",
   "ws.outputs": "Виходи",
   "ws.back": "Назад",
-  "ws.settings.look": "Вигляд і мова"
+  "ws.settings.look": "Вигляд і мова",
+  "doc.prev": "Попередній",
+  "doc.next": "Наступний",
+  "ws.settings.info": "Інформація"
 }

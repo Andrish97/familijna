@@ -22,9 +22,9 @@ export const DEVICES = {
 
 export const SCENES: Scene[] = [
   {id: 'home', path: '/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/core/src/nav.ts', 'packages/shared-styles/', 'packages/i18n/']},
-  {id: 'manual', path: '/manual/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/i18n/']},
-  {id: 'privacy', path: '/privacy/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/i18n/']},
-  {id: 'terms', path: '/terms/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/i18n/']},
+  {id: 'manual', path: '/manual/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},
+  {id: 'privacy', path: '/privacy/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},
+  {id: 'terms', path: '/terms/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},
   {id: 'not-found', path: '/nie-ma/', sources: ['apps/web/src/site/', 'apps/web/worker/', 'packages/core/src/nav.ts', 'packages/i18n/']},
   {id: 'start', path: '/app/', session: true, sources: ['apps/web/src/App.tsx', 'apps/web/src/Gallery.tsx', 'apps/web/src/app.css', 'packages/shared-styles/', 'packages/i18n/']},
   {
@@ -35,6 +35,29 @@ export const SCENES: Scene[] = [
     prepare: async page => {
       await page.context().setOffline(true);
       await page.getByTestId('network').filter({hasText: /offline|bez internetu|без інтернету/i}).waitFor();
+    },
+  },
+  {
+    id: 'app-settings',
+    path: '/app/',
+    session: true,
+    sources: ['apps/web/src/workspace/', 'packages/shared-ui/src/modal.tsx', 'packages/i18n/'],
+    prepare: async page => {
+      if ((page.viewportSize()?.width ?? 0) < 900) return; // telefon: aplikacja zablokowana (WindowGuard)
+      await page.getByTestId('settings-open').click();
+      await page.getByTestId('settings-dialog').waitFor();
+    },
+  },
+  {
+    id: 'app-terms',
+    path: '/app/',
+    session: true,
+    sources: ['apps/web/src/workspace/', 'apps/web/src/site/', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/'],
+    prepare: async page => {
+      if ((page.viewportSize()?.width ?? 0) < 900) return; // telefon: aplikacja zablokowana (WindowGuard)
+      await page.getByTestId('settings-open').click();
+      await page.getByTestId('terms-open').click();
+      await page.getByTestId('doc-dialog').waitFor();
     },
   },
   {

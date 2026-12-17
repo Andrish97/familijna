@@ -488,5 +488,8 @@
   "ws.views.empty": "View definitions and assignments will appear here.",
   "ws.outputs": "Outputs",
   "ws.back": "Back",
-  "ws.settings.look": "Appearance and language"
+  "ws.settings.look": "Appearance and language",
+  "doc.prev": "Previous",
+  "doc.next": "Next",
+  "ws.settings.info": "Information"
 }

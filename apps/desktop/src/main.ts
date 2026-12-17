@@ -88,15 +88,15 @@ function createWindow(): BrowserWindow {
   return win;
 }
 
-/** Ustawienia i instrukcja jako natywne okna nad głównym (jedno okno na rodzaj). Ta sama paczka, widok #/okno/<rodzaj>. */
+/** Ustawienia i dokumenty (instrukcja, polityka, regulamin) jako natywne okna nad głównym (jedno okno na rodzaj). Ta sama paczka, widok #/okno/<rodzaj>. */
 const toolWindows = new Map<ToolWindow, BrowserWindow>();
 function openToolWindow(kind: ToolWindow, lang: string) {
   const open = toolWindows.get(kind);
   if (open && !open.isDestroyed()) { open.focus(); return; }
   const win = new BrowserWindow({
     parent: mainWindow ?? undefined,
-    width: kind === 'manual' ? 860 : 640,
-    height: kind === 'manual' ? 720 : 560,
+    width: kind === 'settings' ? 640 : 1040,
+    height: kind === 'settings' ? 560 : 720,
     minWidth: 480,
     minHeight: 400,
     backgroundColor: '#050914',

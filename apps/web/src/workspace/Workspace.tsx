@@ -3,7 +3,7 @@
 // Pasek w trzech częściach:
 //   lewa   — przełącznik Plan/Historia i zwinięcie lewej kolumny (zwinięta albo za wąskie okno: zasłonka po lewej);
 //   środek — cztery tryby; w Biblii i Pieśniach dostęp do biblioteki;
-//   prawa  — widoki, ustawienia (okno), instrukcja (okno), w web także „Pobierz”.
+//   prawa  — widoki, ustawienia (okno, w nim polityka i regulamin), instrukcja „?” (okno), w web także „Pobierz”.
 // Biblioteka i widoki zastępują całą przestrzeń i mają powrót. W desktopie pasek jest paskiem tytułu okna (ADR-009).
 import {useEffect, useState, type ReactNode} from 'react';
 import type {AppInfo, DisplayInfo} from '@verseon/core';
@@ -11,7 +11,7 @@ import type {MessageKey} from '@verseon/i18n';
 import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n} from '@verseon/shared-ui';
 import {desktop} from '../env';
 import {Gallery} from '../Gallery';
-import {AppDocDialog, DocWindowBody, DownloadMenu, type Doc} from '../site/Site';
+import {AppDocDialog, DOCS, DocWindowBody, DownloadMenu, type Doc} from '../site/Site';
 import {useNav} from '../site/nav';
 import {ContactDialog} from '../support/ContactDialog';
 
@@ -102,12 +102,12 @@ export function Workspace() {
         <div className="ws-bar-part ws-bar-center">
           <ToggleGroup size="sm" value={state.mode} onChange={v => { set({mode: v as Mode}); setScreen('work'); }} testId="modes"
             options={MODES.map(m => ({value: m, label: t(`ws.mode.${m}` as MessageKey)}))} />
-          {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open"><Icon name="folder-open" />{t('ws.library')}</button>}
+          {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open"><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
         </div>
         <div className="ws-bar-part ws-bar-right">
           <span className="badge" data-testid="channel">{channel}</span>
           {!bridge && <DownloadMenu />}
-          <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open"><Icon name="display" />{t('ws.views')}</button>
+          <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open"><Icon name="display" /><span>{t('ws.views')}</span></button>
           <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('settings', lang) : setSettings(true))} data-testid="settings-open" title={t('app.settings')} aria-label={t('app.settings')}><Icon name="settings" /></button>
           <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('manual', lang) : setDoc('manual'))} data-testid="manual-open" title={t('nav.page.manual')} aria-label={t('nav.page.manual')}><Icon name="help" /></button>
         </div>
@@ -142,9 +142,9 @@ export function Workspace() {
       {!inline && <Drawer open={drawer} onClose={() => setDrawer(false)} label={t(state.left === 'plan' ? 'ws.plan' : 'ws.history')}>{leftPanel}</Drawer>}
 
       <Modal open={settings} title={t('app.settings')} onClose={() => setSettings(false)} testId="settings-dialog">
-        <SettingsBody onContact={() => { setSettings(false); setContact(true); }} onClose={() => setSettings(false)} />
+        <SettingsBody onContact={() => { setSettings(false); setContact(true); }} onDoc={d => { setSettings(false); setDoc(d); }} onClose={() => setSettings(false)} />
       </Modal>
-      <AppDocDialog doc={doc} onClose={() => setDoc(null)} onOpen={setDoc} />
+      <AppDocDialog doc={doc} onClose={() => setDoc(null)} />
       <ContactDialog open={contact} onClose={() => setContact(false)} />
     </>
   );
@@ -160,15 +160,15 @@ function FullScreen({title, onBack, children, testId}: {title: string; onBack: (
   }, [onBack]);
   return (
     <main className="wrap ws-full" data-testid={testId}>
-      <div className="cluster"><button type="button" className="btn sm" onClick={onBack} data-testid="ws-back"><Icon name="arrow-left" />{t('ws.back')}</button><h1 className="app-title">{title}</h1></div>
+      <div className="cluster"><button type="button" className="btn sm" onClick={onBack} data-testid="ws-back"><Icon name="arrow-left" /><span>{t('ws.back')}</span></button><h1 className="app-title">{title}</h1></div>
       {children}
     </main>
   );
 }
 
-/** Treść ustawień (zalążek): wygląd i język, konto, kontakt. Wspólna dla Modal i okna desktopu. */
-function SettingsBody({onContact, onClose}: {onContact: () => void; onClose: () => void}) {
-  const {t} = useI18n();
+/** Treść ustawień (zalążek): wygląd i język, konto, informacje (kontakt, polityka, regulamin). Wspólna dla Modal i okna desktopu. */
+function SettingsBody({onContact, onDoc, onClose}: {onContact: () => void; onDoc: (d: Doc) => void; onClose: () => void}) {
+  const {t, lang} = useI18n();
   const nav = useNav();
   const bridge = desktop();
   return (
@@ -177,9 +177,15 @@ function SettingsBody({onContact, onClose}: {onContact: () => void; onClose: () 
       <div className="cluster"><ThemeSwitcher /><LangSwitcher /></div>
       <h3 className="section-title">{t('account.title')}</h3>
       <div className="cluster">
-        {!bridge && <a className="btn sm" href={nav.link('account')} data-testid="account-link"><Icon name="person" />{t('account.title')}</a>}
-        <button type="button" className="btn sm" onClick={onContact} data-testid="contact-link"><Icon name="envelope" />{t('contact.open')}</button>
+        {!bridge && <a className="btn sm" href={nav.link('account')} data-testid="account-link"><Icon name="person" /><span>{t('account.title')}</span></a>}
         {!bridge && <a className="btn sm" href="#/ui" onClick={onClose} data-testid="gallery-open">{t('gallery.open')}</a>}
+      </div>
+      {/* Polityka i regulamin w aplikacji tylko tutaj; otwierają okno z układem instrukcji (w desktopie natywne). */}
+      <h3 className="section-title">{t('ws.settings.info')}</h3>
+      <div className="cluster">
+        <button type="button" className="btn sm" onClick={onContact} data-testid="contact-link"><Icon name="envelope" /><span>{t('contact.open')}</span></button>
+        <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('privacy', lang) : onDoc('privacy'))} data-testid="privacy-open"><Icon name="shield" /><span>{t('nav.page.privacy')}</span></button>
+        <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('terms', lang) : onDoc('terms'))} data-testid="terms-open"><Icon name="file-doc" /><span>{t('nav.page.terms')}</span></button>
       </div>
     </div>
   );
@@ -191,17 +197,18 @@ function SettingsBody({onContact, onClose}: {onContact: () => void; onClose: () 
  */
 export function ToolWindowPage({kind}: {kind: string}) {
   const {t} = useI18n();
-  const [doc, setDoc] = useState<Doc>('manual');
   const [contact, setContact] = useState(false);
   const bridge = desktop();
+  const doc = (DOCS as string[]).includes(kind) ? kind as Doc : null;
   useEffect(() => { if (bridge) document.documentElement.dataset.desktop = bridge.platform; }, [bridge]);
-  const title = kind === 'settings' ? t('app.settings') : t(`nav.page.${doc}`);
+  const title = doc ? t(`nav.page.${doc}`) : t('app.settings');
   useEffect(() => { document.title = `${title} · VerseOn`; }, [title]);
   return (
     <>
       <header className="topbar app-topbar" data-testid="tool-window-bar"><span className="topbar-title">{title}</span></header>
-      <main className="wrap ws-full" data-testid={`tool-window-${kind}`}>
-        {kind === 'settings' ? <SettingsBody onContact={() => setContact(true)} onClose={() => window.close()} /> : <DocWindowBody doc={doc} onOpen={setDoc} />}
+      <main className="wrap ws-full tool-window" data-testid={`tool-window-${kind}`}>
+        {doc ? <DocWindowBody doc={doc} />
+          : <SettingsBody onContact={() => setContact(true)} onDoc={d => void bridge?.openWindow(d, document.documentElement.lang)} onClose={() => window.close()} />}
       </main>
       <ContactDialog open={contact} onClose={() => setContact(false)} />
     </>

@@ -48,6 +48,8 @@
     overscroll-behavior: none; /* gasi biały bounce */
     transition: opacity var(--dur-slow) ease-in;
   }
+  /* Korzeń aplikacji React przedłuża kolumnę body: stopka (.footer, margin-top: auto) stoi na dole każdej krótkiej strony. */
+  #root { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
   html[data-page-redirect] body { opacity: 0; pointer-events: none; }
   /* Strony aplikacji ze szkieletem: tło i pasek z logo od pierwszego
      wyświetlenia (sekcje paska i kroki [data-skel-step] mają własne

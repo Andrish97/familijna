@@ -15,7 +15,7 @@ export interface ModalAction {
 interface Props {
   open: boolean; title: string; text?: string; children?: ReactNode; actions?: ModalAction[];
   /** Wynik: value przycisku albo null (X, Escape, tło). */ onClose: (value: string | null) => void;
-  closable?: boolean; sheet?: boolean | 'fit'; className?: string; testId?: string;
+  closable?: boolean; sheet?: boolean | 'fit'; size?: 'doc'; className?: string; testId?: string;
 }
 
 /**
@@ -23,7 +23,7 @@ interface Props {
  * okno bez X (closable=false) zostaje. Fokus wchodzi do okna, krąży w nim i wraca do przycisku, który je otworzył.
  * sheet: na telefonie i w wąskim oknie arkusz od dołu (style: :root[data-sheet] .modal--sheet.sheet-active).
  */
-export function Modal({open, title, text, children, actions = [], onClose, closable = true, sheet = false, className = '', testId}: Props) {
+export function Modal({open, title, text, children, actions = [], onClose, closable = true, sheet = false, size, className = '', testId}: Props) {
   const {t} = useI18n();
   const [shown, setShown] = useState(open);
   const [closing, setClosing] = useState(false);
@@ -136,7 +136,7 @@ export function Modal({open, title, text, children, actions = [], onClose, closa
     <div ref={overlay} className={cls} data-testid={testId}
       onPointerDown={e => { pressed.current = e.target === e.currentTarget; }}
       onClick={e => { if (e.target === e.currentTarget && pressed.current) dismiss(); pressed.current = false; }}>
-      <div className={'modal uni-modal' + (className ? ' ' + className : '')} role="dialog" aria-modal="true" aria-labelledby={id + 't'} aria-describedby={text ? id + 's' : undefined}>
+      <div className={'modal uni-modal' + (size ? ' modal--' + size : '') + (className ? ' ' + className : '')} role="dialog" aria-modal="true" aria-labelledby={id + 't'} aria-describedby={text ? id + 's' : undefined}>
         {sheetMode && <div className="sheet-handle" aria-hidden="true" onClick={dismiss} />}
         {sheetMode ? (
           <>

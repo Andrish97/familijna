@@ -488,5 +488,8 @@
   "ws.views.empty": "Tu będą definicje widoków i ich przypisania.",
   "ws.outputs": "Wyjścia",
   "ws.back": "Wróć",
-  "ws.settings.look": "Wygląd i język"
+  "ws.settings.look": "Wygląd i język",
+  "doc.prev": "Poprzedni",
+  "doc.next": "Następny",
+  "ws.settings.info": "Informacje"
 }

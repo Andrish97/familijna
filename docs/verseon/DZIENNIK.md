@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · regulamin i polityka w układzie instrukcji
+
+Polecenie właściciela: regulamin i polityka mają wyglądać jak instrukcja, a strefa bez logowania używa stron, aplikacja tylko okien. Układ instrukcji z poprzedniego projektu trafił do `shared-ui` (`DocLayout`) i `shared-styles` (`.doc-*`): spis rozdziałów, jeden rozdział naraz, poprzedni i następny, szuflada na telefonie. Na stronach polityka i regulamin są tylko w stopce, a instrukcja na pasku. W aplikacji polityka i regulamin są w oknie Ustawień („Informacje”), a w desktopie mają natywne okna. Przy okazji z kroku 6b: stopka stoi na dole każdej krótkiej strony (`#root` jako kolumna), a pasek strony na telefonie mieści się w jednym wierszu (napisy przycisków chowają się do ikon). Zrzuty obejrzane (desktop i telefon, trzy języki), e2e 32/32, desktop 6/6. Zapis w [ADR-014](decyzje/014-strony-i-aplikacja-web.md).
+
 ## 2026-12-17 · przegląd właściciela i przekazanie
 
 Właściciel znalazł błędy na stagingu: panel admina zwraca 502 i łamie CSP, logowanie jest krzywe, stopka nie trzyma się dołu, przyciski się powtarzają, okno kontaktu się przewija, brak stref bezpiecznych i blokady telefonu. Zapisane jako krok 6 w STAN.md. Do specyfikacji (prywatne repo) dopisano tryb jednego przekładu w Biblii i tryb jednego tłumaczenia pieśni. Powiadomienia panelu odłożone na gałęzie WIP. Nauka: każdą zmianę wyglądu oglądać na zrzutach (desktop i telefon) przed commitem.
