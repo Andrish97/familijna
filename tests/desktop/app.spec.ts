@@ -25,7 +25,9 @@ test.afterAll(async () => {
 
 test('okno startuje z interfejsem i bezpiecznymi ustawieniami', async () => {
   const win = await app.firstWindow();
-  await expect(win.locator('.brand')).toHaveText('VerseOn');
+  // Na macOS nazwa jest w systemowym pasku menu, a pasek aplikacji nie pokazuje znaku (ADR-014).
+  if (process.platform === 'darwin') await expect(win.getByTestId('app-topbar').locator('.brand')).toHaveCount(0);
+  else await expect(win.locator('.brand')).toHaveText('VerseOn');
   await expect(win.getByTestId('channel')).toHaveText(/Wersja testowa|Wersja stabilna/);
   expect(win.url()).toBe('app://verseon/index.html');
   const prefs = await app.evaluate(({BrowserWindow}) => {
@@ -36,6 +38,24 @@ test('okno startuje z interfejsem i bezpiecznymi ustawieniami', async () => {
   });
   expect(prefs).toEqual({contextIsolation: true, sandbox: true, nodeIntegration: false});
   expect(await win.evaluate(() => typeof (globalThis as {require?: unknown}).require)).toBe('undefined');
+});
+
+test('ustawienia i instrukcja w natywnych oknach nad głównym (jedno okno na rodzaj)', async () => {
+  const win = await app.firstWindow();
+  const [settings] = await Promise.all([app.waitForEvent('window'), win.getByTestId('settings-open').click()]);
+  await expect(settings.getByTestId('tool-window-settings')).toBeVisible();
+  expect(settings.url()).toBe('app://verseon/index.html?lang=pl#/okno/settings');
+  await win.getByTestId('settings-open').click();
+  await win.waitForTimeout(300);
+  const [manual] = await Promise.all([app.waitForEvent('window'), win.getByTestId('manual-open').click()]);
+  await manual.getByRole('button', {name: 'Polityka prywatności'}).click();
+  await expect(manual.getByTestId('tool-window-manual')).toContainText('Administrator danych');
+  await manual.getByTestId('doc-back').click();
+  await expect(manual.getByTestId('tool-window-manual')).toContainText('Pierwsze kroki');
+  const info = await app.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows().map(w => ({parent: !!w.getParentWindow()})));
+  expect(info.filter(w => w.parent)).toHaveLength(2);
+  await settings.close();
+  await manual.close();
 });
 
 test('preload udostępnia ekrany i wersję', async () => {

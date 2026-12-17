@@ -36,6 +36,13 @@ export function I18nProvider({children, lang: fixed}: {children: ReactNode; lang
     setLangState(next);
   }, [fixed]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  // Zmiana w innym oknie tej samej aplikacji (okno ustawień desktopu, inna karta).
+  useEffect(() => {
+    if (fixed) return;
+    const onStorage = (e: StorageEvent) => { if (e.key === LANG_STORAGE_KEY && e.newValue) setLangState(normalizeLang(e.newValue)); };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [fixed]);
   const value = useMemo<I18n>(() => ({lang, setLang, t: (key, params) => translate(lang, key, params)}), [lang, setLang]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

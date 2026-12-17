@@ -1,7 +1,7 @@
 import {app, BrowserWindow, dialog, ipcMain, net, protocol, screen, session, shell} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {channelConfig, type DesktopLoginResult, type DisplayInfo} from '@verseon/core';
+import {channelConfig, TOOL_WINDOWS, type DesktopLoginResult, type DisplayInfo, type ToolWindow} from '@verseon/core';
 import {startLoopbackLogin, type LoopbackLogin} from './auth/loopback';
 import {contentType, resolveAppPath} from './protocol';
 import {Workspace} from './data/workspace';
@@ -55,6 +55,20 @@ async function browserLogin(lang: string): Promise<DesktopLoginResult> {
   }
 }
 
+/** Pasek aplikacji jest paskiem tytułu okna (ADR-009, ADR-014): macOS przyciski w lewym rogu, Windows i Linux nakładka systemowa. */
+const titleBar = () => (process.platform === 'darwin'
+  ? {titleBarStyle: 'hiddenInset' as const}
+  : {titleBarStyle: 'hidden' as const, titleBarOverlay: {color: '#050914', symbolColor: '#e8edf7', height: 40}});
+const webPreferences = () => ({
+  preload: join(__dirname, 'preload.cjs'),
+  contextIsolation: true,
+  sandbox: true,
+  nodeIntegration: false,
+  webSecurity: true,
+  spellcheck: false,
+});
+
+let mainWindow: BrowserWindow | null = null;
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1280,
@@ -63,24 +77,38 @@ function createWindow(): BrowserWindow {
     minHeight: 580,
     backgroundColor: '#050914',
     title: config.productName,
-    // Pasek aplikacji (§3.1) jest paskiem tytułu okna (ADR-009, ADR-014): na macOS przyciski okna w lewym rogu
-    // naszego paska, a nazwa w systemowym pasku menu; na Windows i Linuksie systemowe przyciski w kolorach aplikacji.
-    ...(process.platform === 'darwin'
-      ? {titleBarStyle: 'hiddenInset' as const}
-      : {titleBarStyle: 'hidden' as const, titleBarOverlay: {color: '#050914', symbolColor: '#e8edf7', height: 40}}),
+    ...titleBar(),
     show: false,
-    webPreferences: {
-      preload: join(__dirname, 'preload.cjs'),
-      contextIsolation: true,
-      sandbox: true,
-      nodeIntegration: false,
-      webSecurity: true,
-      spellcheck: false,
-    },
+    webPreferences: webPreferences(),
   });
+  mainWindow = win;
+  win.on('closed', () => { if (mainWindow === win) mainWindow = null; });
   win.once('ready-to-show', () => win.show());
   void win.loadURL(`${APP_ORIGIN}/index.html`);
   return win;
+}
+
+/** Ustawienia i instrukcja jako natywne okna nad głównym (jedno okno na rodzaj). Ta sama paczka, widok #/okno/<rodzaj>. */
+const toolWindows = new Map<ToolWindow, BrowserWindow>();
+function openToolWindow(kind: ToolWindow, lang: string) {
+  const open = toolWindows.get(kind);
+  if (open && !open.isDestroyed()) { open.focus(); return; }
+  const win = new BrowserWindow({
+    parent: mainWindow ?? undefined,
+    width: kind === 'manual' ? 860 : 640,
+    height: kind === 'manual' ? 720 : 560,
+    minWidth: 480,
+    minHeight: 400,
+    backgroundColor: '#050914',
+    title: config.productName,
+    ...titleBar(),
+    show: false,
+    webPreferences: webPreferences(),
+  });
+  toolWindows.set(kind, win);
+  win.on('closed', () => toolWindows.delete(kind));
+  win.once('ready-to-show', () => win.show());
+  void win.loadURL(`${APP_ORIGIN}/index.html?lang=${['pl', 'en', 'uk'].includes(lang) ? lang : 'pl'}#/okno/${kind}`);
 }
 
 app.on('web-contents-created', (_event, contents) => {
@@ -126,6 +154,10 @@ void app.whenReady().then(() => {
   });
   session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ipcMain.handle('displays:list', () => listDisplays());
+  ipcMain.handle('window:open', (_e, kind: unknown, lang: unknown) => {
+    if (!(TOOL_WINDOWS as readonly string[]).includes(String(kind))) throw new Error('Nieznane okno');
+    openToolWindow(kind as ToolWindow, String(lang || 'pl'));
+  });
   ipcMain.handle('auth:browser-login', (_e, lang: unknown) => browserLogin(String(lang || 'pl')));
   ipcMain.handle('auth:browser-cancel', () => { pending?.cancel(); });
   ipcMain.handle('app:info', () => ({channel: config.channel, version: app.getVersion(), platform: process.platform}));

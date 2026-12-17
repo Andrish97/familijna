@@ -230,28 +230,32 @@ export const PrivacyPage = () => <DocPage doc="privacy" />;
 export const ManualPage = () => <DocPage doc="manual" />;
 export const TermsPage = () => <DocPage doc="terms" />;
 
-/**
- * W aplikacji instrukcja w oknie (ADR-014). Na górze okna instrukcji przejście do polityki i regulaminu, a z nich powrót
- * do instrukcji. W przeglądarce okno Modal z X; w aplikacji desktopowej będzie to osobne okno systemowe.
- */
-export function AppDocDialog({doc, onClose, onOpen}: {doc: Doc | null; onClose: () => void; onOpen: (d: Doc) => void}) {
+/** Treść okna instrukcji: na górze przejście do polityki i regulaminu, z nich powrót do instrukcji. Wspólna dla Modal i okna desktopu. */
+export function DocWindowBody({doc, onOpen}: {doc: Doc; onOpen: (d: Doc) => void}) {
   const {t} = useI18n();
   const [fromManual, setFromManual] = useState(false);
-  useEffect(() => { if (doc === 'manual' || doc === null) setFromManual(false); }, [doc]);
   const go = (d: Doc) => { setFromManual(doc === 'manual'); onOpen(d); };
   return (
+    <div className="site-doc">
+      <div className="cluster" data-testid="doc-nav">
+        {doc === 'manual'
+          ? <>
+              <button type="button" className="btn sm" onClick={() => go('privacy')}><Icon name="shield" />{t('nav.page.privacy')}</button>
+              <button type="button" className="btn sm" onClick={() => go('terms')}><Icon name="file-doc" />{t('nav.page.terms')}</button>
+            </>
+          : fromManual && <button type="button" className="btn sm" onClick={() => { setFromManual(false); onOpen('manual'); }} data-testid="doc-back"><Icon name="arrow-left" />{t('nav.page.manual')}</button>}
+      </div>
+      <DocContent doc={doc} heading={false} />
+    </div>
+  );
+}
+
+/** W aplikacji web instrukcja w oknie Modal z X (ADR-014). W desktopie ta sama treść w natywnym oknie (workspace/ToolWindow). */
+export function AppDocDialog({doc, onClose, onOpen}: {doc: Doc | null; onClose: () => void; onOpen: (d: Doc) => void}) {
+  const {t} = useI18n();
+  return (
     <Modal open={doc !== null} title={doc ? t(`nav.page.${doc}`) : ''} onClose={onClose} className="site-doc-modal" testId="doc-dialog">
-      {doc && <div className="site-doc">
-        <div className="cluster" data-testid="doc-nav">
-          {doc === 'manual'
-            ? <>
-                <button type="button" className="btn sm" onClick={() => go('privacy')}><Icon name="shield" />{t('nav.page.privacy')}</button>
-                <button type="button" className="btn sm" onClick={() => go('terms')}><Icon name="file-doc" />{t('nav.page.terms')}</button>
-              </>
-            : fromManual && <button type="button" className="btn sm" onClick={() => onOpen('manual')} data-testid="doc-back"><Icon name="arrow-left" />{t('nav.page.manual')}</button>}
-        </div>
-        <DocContent doc={doc} heading={false} />
-      </div>}
+      {doc && <DocWindowBody doc={doc} onOpen={onOpen} />}
     </Modal>
   );
 }

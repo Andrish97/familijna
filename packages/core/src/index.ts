@@ -68,6 +68,8 @@ export interface DesktopBridge {
   login(lang: string): Promise<DesktopLoginResult>;
   /** Anuluje trwające logowanie w przeglądarce. */
   cancelLogin(): Promise<void>;
+  /** Okno narzędziowe (ustawienia, instrukcja) jako natywne okno systemowe nad głównym (ADR-014). */
+  openWindow(kind: ToolWindow, lang: string): Promise<void>;
   /** Lokalne dane (§16.1): wersja schematu bazy SQLite w katalogu danych aplikacji. */
   data(): Promise<{schemaVersion: number}>;
   /** Projekty w lokalnej bazie: działają bez internetu i konta. */
@@ -77,6 +79,9 @@ export interface DesktopBridge {
     open(id: string): Promise<LocalProject>;
   };
 }
+
+export const TOOL_WINDOWS = ['settings', 'manual'] as const;
+export type ToolWindow = (typeof TOOL_WINDOWS)[number];
 
 export interface LocalProject {id: string; name: string; created_at: string; updated_at: string; opened_at: string | null}
 

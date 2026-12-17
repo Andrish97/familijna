@@ -9,7 +9,7 @@ import {desktop} from './env';
 import {currentPage, sitePath, useNav} from './site/nav';
 import {navigate, useLinkInterception, useLocationHref} from './site/router';
 import {HomePage, ManualPage, NotFoundPage, PrivacyPage, TermsPage, useAppGuard} from './site/Site';
-import {Workspace} from './workspace/Workspace';
+import {ToolWindowPage, Workspace} from './workspace/Workspace';
 
 export function App() {
   return (
@@ -32,6 +32,9 @@ function Page() {
   useLinkInterception();
   useDeviceAttributes();
   const page = currentPage();
+  // Natywne okno desktopu (ustawienia, instrukcja): ta sama paczka, widok z #/okno/<rodzaj>.
+  const tool = /^#\/okno\/(settings|manual)$/.exec(window.location.hash)?.[1];
+  if (desktop() && tool) return <ToolWindowPage kind={tool} />;
   // Aplikacja desktopowa startuje z app://verseon/index.html: korzeń to od razu aplikacja.
   if (desktop() && page === 'home') return <Workspace />;
   switch (page) {
