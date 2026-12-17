@@ -15,7 +15,7 @@
 
 ## Następny krok
 
-1. **Panel admina (VO-022, zamknięte w kodzie):** `apps/admin` ze skrzynką, zgłoszeniami, odpowiedziami bez kolejki, załącznikami, ustawieniami maili i logami, migracja 0005. Wdrożenie: staging (admin-test) z testem na prawdziwym API, potem produkcja (migracja 0005 i panel). Stan wdrożenia w [dzienniku](DZIENNIK.md).
+1. **Panel admina (VO-022):** kod na main w obu repozytoriach, CI zielone, staging (`exercise`) z nowymi funkcjami przeszedł. Do wykonania po kolei: operacja VPS `panel` (Caddy dla admin i admin-test), workflow Cloudflare `panels` (DNS do serwera, usunięcie Workerów panelu), „API stagingu” (panel na admin-test i test na prawdziwym API z mailami do skrzynki stagingu), produkcja: `migrate` (0005 oczekuje), `prepare`, „aplikacja web” `admin-production`.
 2. **Etap C** według [planu](PLAN.md). Pierwsze zadanie: lokalna baza SQLite z migracjami w procesie głównym desktopu (§16.1). Odbiór: czysta instalacja bez internetu i konta otwiera projekt po restarcie, a web działa niezależnie (§§16–17, 20–23). Powłoka według [ADR-009](decyzje/009-wyglad.md).
 
 **Po stronie właściciela:** akceptacja [ADR-011](decyzje/011-logowanie-desktop.md) (logowanie w aplikacji przez przeglądarkę systemową). Profil BuyCoffee (VO-006) właściciel przygotuje razem z przyciskiem wsparcia.
