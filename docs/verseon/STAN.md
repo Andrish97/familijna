@@ -22,6 +22,33 @@ Panel admina (VO-022) działa na produkcji od 2026-12-17 (admin.verseon.app, mig
 3. **Strona główna, polityka, instrukcja i aplikacja web** według [ADR-014](decyzje/014-strony-i-aplikacja-web.md) zrobione w kodzie (pl, en, uk). Następnie: staging, „testy stagingu”, a produkcja po zgodzie właściciela. Do zrobienia: natywne okna w aplikacji desktopowej (instrukcja, polityka, „Pobierz”, ustawienia jako okna Electrona) i adresy instalatorów przy pierwszym wydaniu.
 4. **Etap C** ([karta](etapy/C-fundament.md)): VO-027 lokalna baza na main (CI zielone na trzech systemach), dalej VO-028 ekran projektów, VO-029 magazyn plików.
 
+### Uwagi właściciela z 2026-12-17 (lista kontrolna)
+
+Każda uwaga zostaje tu do odbioru. Zasady stron i aplikacji: [ADR-014](decyzje/014-strony-i-aplikacja-web.md).
+
+| # | Uwaga | Stan |
+|---|---|---|
+| 1 | Silnik testów osobno od wdrażania, testy punktowe, wdrożenie bez powtórki testów | zrobione ([ADR-013](decyzje/013-silnik-testow.md)), do potwierdzenia pierwszym przebiegiem „testów stagingu” |
+| 2 | 404 i przekierowania z tagami języka i powrotami, test e2e | zrobione w kodzie, czeka na staging |
+| 3 | Strona główna, instrukcja, polityka, regulamin: na razie zalążki, pełna tylko 404; mechanizmy działają | zrobione w kodzie, treści do rozbudowy |
+| 4 | Strona główna tylko bez logowania, zalogowany od razu w aplikacji | zrobione |
+| 5 | „Pobierz” w aplikacji: aplikacja web albo wersja dla systemu, okno z innymi systemami | zrobione, adresy instalatorów przy wydaniu |
+| 6 | Język i motyw: ikony dla niezalogowanych, po zalogowaniu w ustawieniach (także web); domyślnie język systemu i motyw auto | zrobione w web; desktop do ekranu ustawień ma ikonę języka |
+| 7 | Strzałka powrotu na stronę główną w logowaniu | zrobione |
+| 8 | Strona główna na każdym urządzeniu, logowanie, aplikacja i panel tylko komputer albo duży tablet | zrobione w web; panel admina do zrobienia |
+| 9 | Klawiatura ekranowa jak w poprzednim projekcie, wpisana w zasady UI | zrobione (`shared-ui/src/keyboard.ts`, README stylów) |
+| 10 | Stopka jak w poprzednim projekcie na stronach poza aplikacją | zrobione |
+| 11 | Aplikacja na jednej stronie bez przeładowań; instrukcja, polityka i regulamin w aplikacji jako okna | zrobione w web |
+| 12 | Okna: w web `Modal` z X, w desktopie natywne okna systemowe | web zrobione; desktop do zrobienia |
+| 13 | Aplikacja ma pasek z §3.1 (nawigacja, ustawienia), ten sam w web, PWA i desktopie; web i desktop różnią się jak najmniej | zrobione |
+| 14 | Jedna sesja i przejęcie także w aplikacji | zrobione w web; desktop razem z logowaniem w desktopie |
+| 15 | Logowanie w desktopie w oknie aplikacji z prawdziwą stroną (ADR-011 odrzucona) | do zrobienia, nowy ADR |
+| 16 | Usunąć zbędne workflow i ich przebiegi; zasada na przyszłość | zrobione, zasada w CLAUDE.md obu repo |
+| 17 | Kolejka operacji serwera, żeby wdrożenia się nie wykluczały | zrobione w kodzie, wrapper zsynchronizuje VPS `check` |
+| 18 | PWA strony (bez powiadomień) i PWA panelu admina z powiadomieniami jak w poprzednim projekcie | manifest strony jest; reszta do zrobienia |
+| 19 | Etap C: VO-028 ekran projektów, VO-029 magazyn plików | do zrobienia |
+| 20 | Profil BuyCoffee z przyciskiem wsparcia | później, po stronie właściciela |
+
 **Po stronie właściciela:** Profil BuyCoffee (VO-006) właściciel przygotuje razem z przyciskiem wsparcia.
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).

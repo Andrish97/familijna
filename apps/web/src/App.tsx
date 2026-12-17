@@ -119,23 +119,26 @@ function Shell() {
 
   return (
     <>
-      {/* Aplikacja nie ma górnego paska strony (ADR-009, ADR-014): przyciski w rogu. Język i motyw w ustawieniach. */}
-      <div className="app-corner" data-testid="app-corner">
+      {/* Pasek aplikacji z §3.1 specyfikacji: nawigacja i ustawienia (później cztery tryby). Ten sam w web, PWA i desktopie,
+          gdzie łączy się z systemowym paskiem tytułu (ADR-009). Język i motyw są w ustawieniach (ADR-014). */}
+      <header className="topbar" data-testid="app-topbar">
+        <Brand />
         <span className="badge" data-testid="channel">{channel}</span>
+        <span className="topbar-spacer" />
         <a className="btn sm" href={route === '#/ui' ? '#/' : '#/ui'} data-testid="gallery-link">{t(route === '#/ui' ? 'gallery.back' : 'gallery.open')}</a>
         {!bridge && <DownloadMenu />}
-        <Menu label={t('help.title')} icon="help" testId="help-menu" onSelect={id => (id === 'contact' ? setContact(true) : setDoc(id as Doc))} items={[
+        <Menu label={t('help.title')} text={t('help.title')} icon="help" testId="help-menu" onSelect={id => (id === 'contact' ? setContact(true) : setDoc(id as Doc))} items={[
           {id: 'manual', label: t('nav.page.manual'), icon: 'help'},
           {id: 'privacy', label: t('nav.page.privacy'), icon: 'shield'},
           {id: 'terms', label: t('nav.page.terms'), icon: 'file-doc'},
           {id: 'contact', label: t('contact.open'), icon: 'envelope'},
         ]} />
-        <a className="btn sm" href={nav.link('account')} data-testid="account-link" aria-label={t('app.settings')} title={t('app.settings')}><Icon name="settings" /></a>
+        <a className="btn sm" href={nav.link('account')} data-testid="account-link"><Icon name="settings" />{t('app.settings')}</a>
         {/* Desktop do czasu ekranu ustawień ma przełącznik języka. */}
         {bridge && <LangSwitcher className="lang-pick" iconOnly />}
-      </div>
+      </header>
       {route === '#/ui' ? <Gallery /> : <main className="wrap app-main">
-        <h1 className="app-title"><Brand /> · {t('app.tagline')}</h1>
+        <h1 className="app-title">{t('app.tagline')}</h1>
         <p className={online ? 'callout callout--ok' : 'callout callout--warn'} data-testid="network">
           {t(online ? 'status.online' : 'status.offline')}
         </p>

@@ -79,8 +79,3 @@
   .site-doc-modal .site-doc { display: grid; gap: 10px; max-width: 760px; }
   .auth-body .site-footer { margin-top: 24px; }
 }
-@layer page {
-  /* Aplikacja bez górnego paska: przyciski w prawym górnym rogu nad treścią. */
-  .app-corner { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 6px; z-index: var(--z-float, 20); }
-  .app-main { padding-top: 52px; }
-}

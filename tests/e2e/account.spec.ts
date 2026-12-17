@@ -162,7 +162,7 @@ test('jedna sesja w aplikacji web: konto otwarte gdzie indziej, przejęcie w apl
   await page.goto('/pl/app/');
   await expect(page.getByTestId('lease-busy')).toContainText('VerseOn · Windows');
   await page.getByTestId('lease-takeover').click();
-  await expect(page.getByTestId('app-corner')).toBeVisible();
+  await expect(page.getByTestId('app-topbar')).toBeVisible();
   expect(calls.filter(c => c.path === '/rest/v1/rpc/session_claim').map(c => c.body.p_takeover)).toEqual([false, true]);
 });
 
