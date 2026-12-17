@@ -1,6 +1,6 @@
 // Konta i maile konta na prawdziwym stagingu: rejestracja, logowanie nazwą, reset hasła,
 // zmiana adresu, usunięcie konta. Maile wysyła funkcja kont (hak GoTrue) do skrzynki stagingu.
-// Uruchamia prywatny workflow „VerseOn · API stagingu”; lokalnie bez tokenu Access testy są pomijane.
+// Uruchamia prywatny workflow „VerseOn · testy stagingu”; lokalnie bez tokenu Access testy są pomijane.
 import assert from 'node:assert/strict';
 import {after, describe, test} from 'node:test';
 import {call, ciEmail, configured, deleteMails, fn, login, password, RUN, siteLink, verify, waitMail} from './lib.mjs';

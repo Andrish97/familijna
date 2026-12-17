@@ -1,5 +1,7 @@
 name: VerseOn · CI
-# Kontrola każdej zmiany: dokumentacja, lint, typy, testy jednostkowe, build, e2e, zrzuty i smoke desktopu na 3 systemach.
+# Kontrola każdej zmiany: dokumentacja zawsze, a lint, typy, testy jednostkowe, build, e2e, zrzuty, migracje i smoke desktopu
+# na 3 systemach tylko wtedy, gdy zmiana ich dotyczy (tests/changes.mjs, ADR-013). Commit, który przeszedł CI na gałęzi,
+# nie jest testowany drugi raz po przewinięciu main. Wdrożenia sprawdzają wynik CI commita i nie powtarzają testów.
 # Publiczne CI nie publikuje instalatorów (§25.2): testowe paczki powstają w prywatnym verseon-server.
 on:
   push:
@@ -11,7 +13,46 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      web: ${{ steps.plan.outputs.web }}
+      db: ${{ steps.plan.outputs.db }}
+      desktop: ${{ steps.plan.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: python3 docs/verseon/sprawdz.py
+      - name: Wybór zestawów
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Ten sam commit z udanym CI na innej gałęzi: nic do powtórzenia.
+          done=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/verseon-ci.yml/runs?head_sha=$GITHUB_SHA&status=success&per_page=20" \
+            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID)] | length")
+          if [ "$done" -gt 0 ]; then
+            echo "VO OK commit $GITHUB_SHA przeszedł już CI, bez powtórzenia"
+            printf 'web=false\ndb=false\ndesktop=false\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT" = pull_request ]; then base=$PR_BASE
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then base=$BEFORE
+          else base=$(git merge-base origin/main HEAD); fi
+          git cat-file -e "$base^{commit}" 2>/dev/null || base=
+          node tests/changes.mjs --base "$base" --github
   web:
+    needs: plan
+    if: needs.plan.outputs.web == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -25,7 +66,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: python3 docs/verseon/sprawdz.py
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
@@ -51,6 +91,8 @@ jobs:
           retention-days: 7
 
   db:
+    needs: plan
+    if: needs.plan.outputs.db == 'true'
     # Migracje na czystej bazie tego samego obrazu co serwer (kopia w ECR Supabase): zastosowanie, ponowienie, wycofanie błędu, wykrycie zmiany.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -84,6 +126,8 @@ jobs:
           VERSEON_TEST_PSQL: psql -X -qAt -v ON_ERROR_STOP=1 -h 127.0.0.1 -U supabase_admin -d postgres
         run: python3 -m unittest -v infra/test_migrate.py
   desktop:
+    needs: plan
+    if: needs.plan.outputs.desktop == 'true'
     strategy:
       fail-fast: false
       matrix:

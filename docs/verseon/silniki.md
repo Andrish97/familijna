@@ -35,6 +35,7 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `npm run package -w @verseon/desktop -- --dir` | Spakowana aplikacja bez instalatora. Ścieżkę pliku podaje `node apps/desktop/scripts/packaged-path.mjs`, a `VERSEON_APP_PATH` uruchamia na niej ten sam smoke |
 | `npm run package:desktop` | Instalatory bieżącego systemu: NSIS (Windows x64, arm64), DMG i ZIP (macOS x64, arm64), AppImage i deb (Linux x64) |
 | `npm run check` | Lint, typy, testy jednostkowe, build web i panelu, e2e |
+| `node tests/changes.mjs --base <ref>` | Silnik testów: które zestawy (`web`, `db`, `desktop`, `konta`, `panel`, `strona`) dotyczą zmian od `<ref>` ([ADR-013](decyzje/013-silnik-testow.md)) |
 | `node tests/perf/a5-electron.mjs [n]` | Pomiar A5 po `build:desktop` (na Linuksie pod `xvfb-run`): start, pamięć, dwa okna wyjść, opóźnienie zmiany treści, luki klatek. Wynik JSON |
 
 Sceny zrzutów opisuje `tests/screens/scenes.ts`: identyfikator, adres i pliki źródłowe. Nowy widok lub okno dostaje nową scenę. Dane w testach są wyłącznie syntetyczne.
@@ -97,7 +98,7 @@ Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkc
 
 Migracja `0005_panel_admina.sql` dodaje funkcje kosza z plikami (`get_trash_attachments`, `cleanup_trash`), zgłoszenia z załącznikami (`get_report`, `get_report_attachments`, `get_attachment`) i stronicowane logi (`mail_logs_page`), wyłącznie dla `service_role`. Test w CI `db`. API panelu, dostęp przez Access i wdrożenie opisuje prywatne repozytorium serwera.
 
-**Testy:** na prawdziwym stagingu, nie na atrapie. `tests/staging/admin.spec.mjs` (Playwright, konfiguracja `tests/staging/playwright.config.mjs`) otwiera admin-test z tokenem Access przebiegu. Test wysyła zgłoszenie z formularza, odpowiada z panelu z załącznikiem, sprawdza mail w skrzynce stagingu i pobranie pliku. Potem usuwa wiadomości przez kosz, zapisuje i przywraca ustawienia oraz filtruje logi. Zrzuty trafiają do `tests/staging/out`, a w workflow do artefaktu. Adres testu to `panel-<przebieg>@test.verseon.app`, bo panel ukrywa adresy `ci+…`. Uruchamia go prywatny workflow „VerseOn · API stagingu” po testach kont. Ścieżkę poczty przychodzącej z załącznikami sprawdza próba funkcji w CI serwera.
+**Testy:** na prawdziwym stagingu, nie na atrapie. `tests/staging/admin.spec.mjs` (Playwright, konfiguracja `tests/staging/playwright.config.mjs`) otwiera admin-test z tokenem Access przebiegu. Test wysyła zgłoszenie z formularza, odpowiada z panelu z załącznikiem, sprawdza mail w skrzynce stagingu i pobranie pliku. Potem usuwa wiadomości przez kosz, zapisuje i przywraca ustawienia oraz filtruje logi. Zrzuty trafiają do `tests/staging/out`, a w workflow do artefaktu. Adres testu to `panel-<przebieg>@test.verseon.app`, bo panel ukrywa adresy `ci+…`. Uruchamia go prywatny workflow „VerseOn · testy stagingu” (zestaw `panel`) na wersji panelu wdrożonej na admin-test. Ścieżkę poczty przychodzącej z załącznikami sprawdza próba funkcji w CI serwera.
 
 ## Migracje bazy
 
@@ -113,15 +114,28 @@ Staging dostaje migracje z main przy każdym starcie. Produkcja dostaje je tylko
 
 Aplikację web wdraża prywatny workflow „VerseOn · aplikacja web” z wybranego ref tego repozytorium:
 
-1. **staging**: build `apps/web` i wdrożenie na test.verseon.app (za Access), potem automatyczna próba wersji, nagłówków i ścieżek;
-2. **produkcja**: verseon.app, tylko ten sam commit, który działa na stagingu, i tylko po zgodzie właściciela;
+1. **staging**: wymaga zielonego CI commita, build `apps/web`, wdrożenie na test.verseon.app (za Access) i sprawdzenie, że działa nowa wersja;
+2. **produkcja**: verseon.app, tylko ten sam commit, który działa na stagingu, z udanymi testami stagingu tego commita i tylko po zgodzie właściciela;
 3. **powrót**: poprzednia wersja jednym uruchomieniem.
+
+Wdrożenie nie uruchamia testów ([ADR-013](decyzje/013-silnik-testow.md)). Nagłówki, ścieżki i odmowę bez Access sprawdza zestaw `strona` silnika testów.
 
 Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Paczka używa ścieżek od korzenia (`base: '/'`): strony kont mają własne adresy (`/login/`, `/login/confirm/`, `/login/reset/`, `/account/`), które Worker obsługuje awaryjnie przez `index.html`, a Electron serwuje paczkę pod `app://verseon/`. CSP dopuszcza Turnstile (`challenges.cloudflare.com`) i API obu środowisk.
 
+## Silnik testów
+
+Testy działają osobno od wdrożeń ([ADR-013](decyzje/013-silnik-testow.md)), punktowo, dla tego, co się zmieniło:
+
+| Gdzie | Zestawy | Kiedy |
+|---|---|---|
+| CI publiczne | `web`, `db`, `desktop` (dokumentacja zawsze) | każdy push, zestawy według `tests/changes.mjs`; commit z udanym CI na innej gałęzi nie jest testowany drugi raz |
+| „VerseOn · testy stagingu” (prywatne) | `api`, `konta`, `panel`, `strona` | ręcznie z `ref` i `suites` (`auto`, `all` albo lista) oraz co noc z main (`auto`) |
+
+W trybie `auto` zestawy stagingu wynikają ze zmian od ostatniego udanego przebiegu w obu repozytoriach. Stos stagingu startuje tylko dla `api`, `konta` i `panel`. Testy nie wdrażają: `panel` i `strona` sprawdzają commit, który działa na admin-test i test.verseon.app. W trybie `auto` inna wersja na stagingu oznacza przebieg bez wyniku, a przy jawnym wyborze błąd. Udany przebieg zostawia artefakt `testy-<sha>` (30 dni). Wdrożenie produkcji go wymaga i nie powtarza testów.
+
 ## Testy na stagingu
 
-`tests/staging` uruchamia prywatny workflow „VerseOn · API stagingu” po starcie stagingu, ręcznie i co noc, z main tego repozytorium. Workflow tworzy token Access ważny przez czas przebiegu i po przebiegu go usuwa. Lokalnie, bez tokenu, testy są pomijane.
+`tests/staging` uruchamia prywatny workflow „VerseOn · testy stagingu” (zestawy `konta` i `panel`) z testowanego commita tego repozytorium. Migracje i teksty staging dostaje zawsze z main. Workflow tworzy token Access ważny przez czas przebiegu i po przebiegu go usuwa. Lokalnie, bez tokenu, testy są pomijane.
 
 - **Konta:** wyłącznie `ci+<przebieg>-<znacznik>@test.verseon.app`, zakładane przez testy. Serwer usuwa je przy zatrzymaniu stagingu, a przy starcie usuwa konta starsze niż godzina. Inne konta stagingu zostają.
 - **Poczta:** Auth stagingu wysyła do lokalnej skrzynki na serwerze, więc nic nie wychodzi na zewnątrz i nie są potrzebne reguły poczty w Cloudflare. Testy czytają skrzynkę przez `api-test.verseon.app/_inbox/api/v1/…`: tylko odczyt i usuwanie, za Access. Po teście usuwają swoje wiadomości.
@@ -131,16 +145,16 @@ Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Paczka używ
 
 1. Gałąź robocza, `npm run check`, testy migracji, gdy zmienia się schemat.
 2. CI zielone, scalenie do main.
-3. Staging: migracje przy najbliższym starcie, wdrożenie web, testy na API stagingu.
-4. Zgoda właściciela, potem produkcja: migracja, wdrożenie web, wydanie desktopu z tagu.
+3. Staging: migracje przy najbliższym starcie, wdrożenie web i panelu, „testy stagingu” dla tego commita.
+4. Zgoda właściciela, potem produkcja: migracja, wdrożenie web i panelu (bez ponownych testów), wydanie desktopu z tagu.
 
 Instrukcja operacji serwera i Cloudflare leży w prywatnym repozytorium serwera.
 
 ## CI
 
-`VerseOn · CI` działa przy każdym pushu na main i gałęzie `claude/**` oraz przy pull requestach:
+`VerseOn · CI` działa przy każdym pushu na main i gałęzie `claude/**` oraz przy pull requestach. Zadanie **plan** sprawdza dokumentację i wybiera zestawy (`tests/changes.mjs`, baza: poprzedni commit main, rozgałęzienie od main albo baza pull requestu):
 
-- **web** — kontrola dokumentacji, lint, typy, testy jednostkowe, build, e2e i zrzuty zmienionych scen jako artefakt;
+- **web** — lint, typy, testy jednostkowe, build, e2e i zrzuty zmienionych scen jako artefakt;
 - **db** — migracje na czystej bazie tego samego obrazu Postgres co serwer: zastosowanie, ponowienie, wycofanie błędnej migracji, wykrycie zmiany pliku;
 - **desktop** — Ubuntu, Windows i macOS: build, smoke z buildu, `--dir` i smoke spakowanej aplikacji.
 

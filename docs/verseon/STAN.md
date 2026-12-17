@@ -17,7 +17,7 @@
 
 Panel admina (VO-022) działa na produkcji od 2026-12-17 (admin.verseon.app, migracja 0005, testy na prawdziwym API stagingu zielone). Polecenia właściciela z 2026-12-17, w tej kolejności:
 
-1. **Silnik testów osobno od wdrażania (jak w poprzednim projekcie).** Testy uruchamiane osobno i punktowo, dla tego, co się zmieniło. Wdrożenie nie powtarza testów, które przeszły dla tego commita. Dziś „aplikacja web” i „API stagingu” robią próby przy każdym wdrożeniu: wyciągnąć je do osobnego silnika testów, a wdrożenie oprzeć na wyniku testów commita.
+1. **Silnik testów osobno od wdrażania** ([ADR-013](decyzje/013-silnik-testow.md)): CI wybiera zestawy według zmian i nie powtarza commita sprawdzonego na gałęzi, „testy stagingu” są osobnym workflow z wynikiem `testy-<sha>`, a wdrożenie tylko sprawdza wynik commita. Do potwierdzenia pierwszym przebiegiem testów stagingu.
 2. **Strona 404 i przekierowania** jak w poprzednim projekcie: tagi języka w adresach i mapa przekierowań (wzorzec w historii repozytoriów, rewizja `eeb2337f` strony i Worker strony). Stron jest mniej, ale powroty i przekierowania mają działać tak samo.
 3. **Strona główna (index):** informacje o systemie, pobranie aplikacji, otwarcie aplikacji web po zalogowaniu. Do tego **polityka prywatności** i **instrukcja**.
 4. **Etap C** ([karta](etapy/C-fundament.md)): VO-027 lokalna baza na main (CI zielone na trzech systemach), dalej VO-028 ekran projektów, VO-029 magazyn plików.

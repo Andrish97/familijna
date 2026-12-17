@@ -1,6 +1,6 @@
 /* global fetch, AbortSignal, setTimeout */
 // Testy na prawdziwym stagingu (api-test.verseon.app za Cloudflare Access).
-// Token Access przebiegu tworzy prywatny workflow „VerseOn · API stagingu” (CI_ACCESS_ID/SECRET).
+// Token Access przebiegu tworzy prywatny workflow „VerseOn · testy stagingu” (CI_ACCESS_ID/SECRET).
 // Konta: wyłącznie ci+<przebieg>-<znacznik>@test.verseon.app. Serwer usuwa je przy starcie
 // (starsze niż godzina) i przy zatrzymaniu stagingu. Poczta nie wychodzi poza serwer: Auth
 // wysyła do lokalnej skrzynki stagingu, a testy czytają ją przez /_inbox (za Access).

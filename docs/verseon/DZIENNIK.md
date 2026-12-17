@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · silnik testów osobno od wdrażania
+
+Według wzorca poprzedniego projektu ([ADR-013](decyzje/013-silnik-testow.md)): publiczne CI uruchamia zestawy `web`, `db` i `desktop` tylko dla zmian, które ich dotyczą (`tests/changes.mjs`), i pomija commit sprawdzony już na gałęzi. Prywatny workflow „VerseOn · testy stagingu” zastąpił „API stagingu”: wybiera zestawy `api`, `konta`, `panel`, `strona` według zmian, nie wdraża i zostawia wynik `testy-<sha>`. Wdrożenie web i panelu sprawdza CI commita, a produkcja także wynik testów stagingu, potem tylko wersję.
+
 ## 2026-12-17 · VO-008 · próba odtworzenia kopii
 
 Właściciel nie miał klucza prywatnego do kopii, więc powstała nowa para kluczy. Klucz prywatny zostaje na serwerze (decyzja właściciela). Nowa kopia odszyfrowana i zaimportowana do jednorazowej bazy bez sieci: 53 tabele i wersja schematu 4, tak samo jak w produkcji. Kopie zaszyfrowane dawnym kluczem są nie do odczytu. Szczegóły w prywatnym dzienniku.

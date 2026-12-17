@@ -1,5 +1,5 @@
 // Panel admina na prawdziwym stagingu (admin-test.verseon.app za Access, prawdziwe API i skrzynka stagingu).
-// Uruchamia prywatny workflow „VerseOn · API stagingu” z tokenem Access przebiegu. Zrzuty: tests/staging/out.
+// Uruchamia prywatny workflow „VerseOn · testy stagingu” z tokenem Access przebiegu. Zrzuty: tests/staging/out.
 import {defineConfig, devices} from '@playwright/test';
 
 const {CI_ACCESS_ID: id, CI_ACCESS_SECRET: secret} = process.env;
