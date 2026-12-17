@@ -61,7 +61,7 @@ test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
   expect(mail.Text).toContain('Odpowiedź z panelu ' + RUN);
   expect(mail.HTML).toContain('Reply to this message');
   // Pobranie załącznika krótkotrwałym linkiem z panelu (prawdziwy plik z zasobnika Storage, sesja Access przeglądarki).
-  const sent = await (await page.request.get('/api/messages?filter=sent')).json();
+  const sent = await (await page.request.get('/api/messages?filter=sent&excluded=1')).json();
   const out = sent.rows.find(r => r.to_email === author);
   expect(out?.attachments).toBe(1);
   const detail = await (await page.request.get('/api/messages/detail?id=' + out.id)).json();
