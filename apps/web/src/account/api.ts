@@ -112,7 +112,7 @@ export const resetPassword = (loginName: string, lang: string, captcha: string) 
   fn<{sent?: boolean; next_allowed_at?: string}>('/auth/reset', {login: loginName, lang, captcha_token: captcha});
 export const resendConfirmation = (email: string, lang: string, captcha: string) => fn('/auth/resend', {email, lang, captcha_token: captcha});
 export const contact = (body: {email?: string; subject: string; body: string; lang: string}, captcha: string, token?: string) =>
-  fn<{ticket_number?: string}>('/contact', {...body, captcha_token: captcha}, token);
+  fn<{ticket_number?: string; confirmation?: boolean}>('/contact', {...body, captcha_token: captcha}, token);
 
 /** Ponowne potwierdzenie hasłem: świeża sesja na operacje wrażliwe (hasło, usunięcie konta). */
 export async function reauth(password: string) {

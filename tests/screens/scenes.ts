@@ -29,4 +29,15 @@ export const SCENES: Scene[] = [
       await page.getByTestId('network').filter({hasText: /offline|bez internetu|без інтернету/i}).waitFor();
     },
   },
+  {
+    id: 'contact',
+    path: './',
+    sources: ['apps/web/src/support/', 'packages/shared-ui/src/modal.tsx', 'packages/i18n/'],
+    prepare: async page => {
+      await page.route('https://challenges.cloudflare.com/**', r => r.fulfill({contentType: 'text/javascript', body: 'window.turnstile={render(){return "w"},reset(){},remove(){}}'}));
+      await page.route('https://api-test.verseon.app/**', r => r.fulfill({status: 401, contentType: 'application/json', body: '{}'}));
+      await page.getByTestId('contact-link').click();
+      await page.getByTestId('contact-dialog').waitFor();
+    },
+  },
 ];

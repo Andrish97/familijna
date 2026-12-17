@@ -6,6 +6,7 @@ import {ConfirmPage, ResetPage} from './account/LinkPages';
 import {LoginPage} from './account/LoginPage';
 import {desktop} from './env';
 import {Gallery} from './Gallery';
+import {ContactDialog} from './support/ContactDialog';
 
 const useRoute = () => {
   const [hash, setHash] = useState(window.location.hash);
@@ -49,6 +50,7 @@ function Shell() {
   const [online, setOnline] = useState(navigator.onLine);
   const [displays, setDisplays] = useState<DisplayInfo[] | null>(null);
   const [info, setInfo] = useState<AppInfo | null>(null);
+  const [contact, setContact] = useState(false);
   const bridge = desktop();
   useEffect(() => consoleWarning(lang), [lang]);
 
@@ -77,6 +79,7 @@ function Shell() {
         <span className="badge" data-testid="channel">{channel}</span>
         <span className="topbar-spacer" />
         <a className="btn sm" href={route === '#/ui' ? '#/' : '#/ui'} data-testid="gallery-link">{t(route === '#/ui' ? 'gallery.back' : 'gallery.open')}</a>
+        <button type="button" className="btn sm" onClick={() => setContact(true)} data-testid="contact-link">{t('contact.open')}</button>
         <a className="btn sm" href="/account/" data-testid="account-link">{t('account.title')}</a>
         <LangSwitcher className="lang-pick" />
       </header>
@@ -104,6 +107,7 @@ function Shell() {
         </section>
         {info && <p className="hint app-version" data-testid="version">v{info.version} · {info.platform}</p>}
       </main>}
+      <ContactDialog open={contact} onClose={() => setContact(false)} />
     </>
   );
 }

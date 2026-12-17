@@ -30,6 +30,9 @@ async function backend(page: Page, {busyElsewhere = false} = {}) {
       case 'POST /functions/v1/auth/reauth':
         return body.password === 'Dobre-haslo-1' ? json({ok: true, session: SESSION}) : json({ok: false, error: 'invalid_credentials'}, 400);
       case 'POST /functions/v1/delete-account': return json({ok: true});
+      case 'POST /functions/v1/contact':
+        if (body.captcha_token !== 'tok') return json({ok: false, error: 'captcha_required'}, 400);
+        return json({ok: true, ticket_number: 'TICKET-2026-0007', confirmation: true});
       case 'POST /auth/v1/verify': return String(body.token_hash).startsWith('a') ? json(SESSION) : json({error_code: 'otp_expired'}, 403);
       case 'POST /auth/v1/logout': return route.fulfill({status: 204});
       case 'GET /auth/v1/user': return json({id: 'u1', email: state.email, new_email: state.newEmail});
@@ -151,4 +154,25 @@ test('jedna sesja: konto otwarte w aplikacji, przejęcie po zalogowaniu', async 
   await expect(page).toHaveURL(/\/account\/$/);
   await expect(page.getByTestId('account-page')).toBeVisible();
   expect(calls.filter(c => c.path === '/rest/v1/rpc/session_claim').map(c => c.body.p_takeover)).toEqual([false, true, false]);
+});
+
+test('okno kontaktu: zgłoszenie z CAPTCHA, numer i potwierdzenie mailem', async ({page}) => {
+  const calls = await backend(page);
+  await page.goto('/?lang=pl');
+  await page.getByTestId('contact-link').click();
+  const dialog = page.getByTestId('contact-dialog');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('contact-email').fill('anna@example.com');
+  await page.getByTestId('contact-subject').fill('Pytanie');
+  await page.getByTestId('contact-body').fill('Krótko');
+  await dialog.getByRole('button', {name: 'Wyślij'}).click();
+  await expect(dialog.locator('[role=alert]')).toBeVisible();
+  await page.getByTestId('contact-body').fill('Jak dodać drugi ekran wyjścia?');
+  await expect.poll(() => page.evaluate(() => (window as unknown as {__ts: {action: string}[]}).__ts.at(-1)?.action)).toBe('contact');
+  await dialog.getByRole('button', {name: 'Wyślij'}).click();
+  await expect(page.getByTestId('contact-sent')).toContainText('TICKET-2026-0007');
+  await expect(page.getByTestId('contact-sent')).toContainText('anna@example.com');
+  const sent = calls.filter(c => c.path === '/functions/v1/contact');
+  expect(sent).toHaveLength(1);
+  expect(sent[0]?.body).toMatchObject({email: 'anna@example.com', subject: 'Pytanie', lang: 'pl', captcha_token: 'tok'});
 });
