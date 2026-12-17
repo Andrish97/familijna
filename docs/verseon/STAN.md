@@ -2,7 +2,7 @@
 
 **VerseOn** · `verseon.app` · identyfikator `verseon` · [ADR-006](decyzje/006-domena.md)
 
-**Etap 0 zamknięty** z ograniczeniami opisanymi w [karcie](etapy/00-przejscie.md). **Baza pracy (B) wykonana** poza VO-008 i trzema zaległościami VO-022 (niżej), zob. [kartę bazy](etapy/01-baza.md). **Następny etap: A** (audyty i prototypy, [plan](PLAN.md)).
+**Etap 0 zamknięty** z ograniczeniami opisanymi w [karcie](etapy/00-przejscie.md). **Baza pracy (B) wykonana** poza VO-008 i trzema zaległościami VO-022 (niżej), zob. [kartę bazy](etapy/01-baza.md). **Etap A zamknięty** z ograniczeniami ([karta](etapy/A-audyty.md)): pomiary na sprzęcie odłożone do etapów D i I. **Następny etap: C** (fundament, [plan](PLAN.md)).
 
 ## Co działa
 
@@ -16,7 +16,7 @@
 ## Następny krok
 
 1. Zaległości VO-022: Brevo działa i domena verseon.app jest uwierzytelniona (DKIM, DMARC), maile konta w produkcji wychodzą. Zakładki panelu admina: ustawienia maili i skrzynka (wzór `mailbox.js` w historii serwera, `401428d3:admin-panel/`). Odpowiedzi z panelu wysyłane od razu, bez kolejki (polecenie właściciela). Wdrożenie web na produkcję (strona kontaktu i logowania) po zgodzie właściciela. Kanał aktualizacji desktopu zostaje w etapie K (VO-014).
-2. Etap A ([karta](etapy/A-audyty.md)): A1–A4 zrobione (VO-023–025, do sprawdzenia; w A3 bez odczytu formatu Makietki), A5 w toku: okna wyjść zmierzone w kontenerze (progi spełnione). Brakuje pomiaru na sprzęcie z dwoma monitorami, porównania z Tauri oraz P2P i TURN.
+2. Etap C według [planu](PLAN.md): czysta instalacja desktopowa bez internetu i konta otwiera projekt po restarcie, web działa niezależnie (§§16–17, 20–23). Przed startem potrzebna decyzja o powłoce okna z [ADR-009](decyzje/009-wyglad.md).
 
 **Po stronie właściciela:** wybór wzorca numeracji ([ADR-012](decyzje/012-wzorzec-numeracji.md)), decyzja o powłoce okna z ADR-009 (pasek tytułu albo bez niego, dopiero przed etapem C), klucz odszyfrowania kopii albo zgoda na nowy klucz (VO-008), uzupełnienie profilu BuyCoffee i link (VO-006), akceptacja ADR-011.
 

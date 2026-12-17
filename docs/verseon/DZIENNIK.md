@@ -2,6 +2,16 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · etap A · audyty i prototypy (VO-023–026)
+
+- **A1–A2:** inwentaryzacja komponentów i usług. W paczce aplikacji tylko React (MIT) i kod własny, `npm audit` bez podatności.
+- **A3:** model ujęć wtyczki VisioBible Remote API wobec widoków. Bierzemy model i mechanizmy, wygląd jak w całej aplikacji.
+- **A4:** konwerter pieśni 23/23 testów, mapy numeracji 6 polskich przekładów spójne ([ADR-012](decyzje/012-wzorzec-numeracji.md), wybór wzorca czeka na właściciela).
+- **A5:** Electron z dwoma oknami wyjść w kontenerze spełnia progi (start 250–322 ms, 708–719 MB, p95 zmiany treści 35 ms, 0 % luk klatek). Pomiar na sprzęcie, Tauri, P2P i TURN odłożone do etapów D i I, bo nie ma sprzętu.
+- **Brevo:** po przeładowaniu produkcji klucz przyjęty, domena verseon.app uwierzytelniona.
+
+Etap A zamknięty z ograniczeniami opisanymi w [karcie](etapy/A-audyty.md).
+
 ## 2026-12-17 · VO-022 · kontakt, poczta wsparcia, logowanie w aplikacji, produkcja
 
 - **Okno kontaktu** w aplikacji web: zgłoszenie z CAPTCHA, numer i potwierdzenie mailem (`authEmail.contactConfirm.*`). Odpowiedź na potwierdzenie trafia na contact@.

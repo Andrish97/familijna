@@ -2,6 +2,8 @@
 
 [Stan](../STAN.md) · [Plan](../PLAN.md) · [Inwentaryzacja archiwum](01-inwentaryzacja.md) · [Silniki pracy](../silniki.md) · [Szablon próby](../szablony/proba.md)
 
+**Etap A zamknięty 2026-12-17 z ograniczeniami:** A1–A4 do sprawdzenia przez właściciela, A5 zmierzone tylko w kontenerze, pomiary sprzętowe odłożone do etapów D i I.
+
 Cel z §26 specyfikacji 1.6: przed etapem C wiedzieć, co z wspólnych komponentów i usług zostaje, jak edytor i konwerter pasują do widoków oraz jak zachowuje się silnik desktopowy z oknami wyjść i połączeniami. Ograniczenia zapisujemy przed wyborem.
 
 | ID | Zakres | Stan |
@@ -9,7 +11,7 @@ Cel z §26 specyfikacji 1.6: przed etapem C wiedzieć, co z wspólnych komponent
 | VO-023 | A1–A2 · inwentaryzacja komponentów i usług: zależności, licencja, test, decyzja | do sprawdzenia (2026-12-17) |
 | VO-024 | A3 · model edytora Makietki i wtyczki VisioBible Remote API wobec widoków | do sprawdzenia (2026-12-17): wtyczka przejrzana, Makietka bez odczytu formatu |
 | VO-025 | A4 · konwerter i mapowania wersetów na legalnych próbkach | do sprawdzenia (2026-12-17): konwerter 23/23, mapy numeracji spójne |
-| VO-026 | A5 · Electron, adaptery prezentacji, P2P i TURN według szablonu próby | w toku: okna wyjść zmierzone w kontenerze, Tauri, P2P i TURN bez pomiaru |
+| VO-026 | A5 · Electron, adaptery prezentacji, P2P i TURN według szablonu próby | zamknięte z ograniczeniem: pomiar w kontenerze, sprzęt odłożony (decyzja właściciela 2026-12-17) |
 
 ## A1–A2 · komponenty i usługi (VO-023)
 
@@ -157,4 +159,4 @@ Wszystkie progi są spełnione w kontenerze. Wynik nie przenosi się na prawdziw
 - adapterów prezentacji i OBS;
 - połączeń P2P i TURN, do których potrzebne są dwa urządzenia i serwer TURN.
 
-Następna próba: ten sam skrypt na komputerze właściciela z dwoma monitorami (Electron) i wariant Tauri. Pomiar WebRTC między dwoma oknami lokalnie, potem przez TURN, gdy powstanie serwer w etapie I. Do tego czasu ADR-008 bez zmian.
+**Decyzja właściciela (2026-12-17):** pomiaru na sprzęcie z kilkoma monitorami nie da się teraz wykonać, bo nie ma na czym. Odkładamy go do etapu D (okna wyjść i monitory, ten sam skrypt `tests/perf/a5-electron.mjs`) oraz etapu I (P2P i TURN na dwóch urządzeniach i serwerze TURN). Porównanie z Tauri wraca tylko wtedy, gdy pomiar w etapie D nie spełni progów. Do tego czasu ADR-008 (Electron) obowiązuje bez zmian.
