@@ -1,0 +1,66 @@
+# Zasady UI · elementy uniwersalne
+
+Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-styles` (README z zasadami warstw), komponenty w `packages/shared-ui`, podgląd w galerii `#/ui` aplikacji web. Decyzje: [ADR-009](decyzje/009-wyglad.md) (wygląd), [ADR-014](decyzje/014-strony-i-aplikacja-web.md) (strony i aplikacja).
+
+## Zasady ogólne
+
+- Wygląd tylko ze standardowych klas i komponentów. Bez własnych wariantów i bez atrybutu `style` (CSP `style-src 'self'`). Arkusz aplikacji w `@layer page` układa elementy, ale ich nie przerysowuje.
+- **Każdy przycisk ma jedno miejsce.** Ta sama czynność nie powtarza się na jednym ekranie (np. „Zaloguj się” tylko na pasku górnym).
+- **Strefa bez logowania używa stron, aplikacja tylko okien.** Strona główna, instrukcja, polityka, regulamin i 404 to strony z adresem. W aplikacji wszystko poza przestrzenią roboczą otwiera się w oknie (w desktopie w natywnym oknie).
+- Teksty tylko z `@verseon/i18n` w trzech językach. Marka zawsze „VerseOn” (komponent `Brand`).
+- Każdą zmianę wyglądu sprawdzamy na zrzutach (`npm run screens -- --scenes=… --lang=all`, komputer i telefon) przed commitem. Nowy widok albo okno to nowa scena w `tests/screens/scenes.ts`.
+
+## Paski
+
+| Element | Kiedy | Jak |
+|---|---|---|
+| Pasek strony (`.topbar`) | Strony bez logowania | Znak (link do strony głównej), „Wstecz” obok znaku, gdy strona ma powrót (`?ret=`), po prawej instrukcja, „Zaloguj się”, motyw i język jako ikony. Na telefonie napisy przycisków (`.btn-label`) chowają się do ikon, pasek ma jeden wiersz |
+| Rogi stron kont (`.auth-corner`) | Logowanie, reset, potwierdzenie, konto | Lewy róg: „Strona główna” albo powrót do aplikacji. Prawy róg: „?”, motyw, język |
+| Pasek aplikacji (`.app-topbar`, `.ws-bar`) | Przestrzeń robocza | Trzy części: plan/historia i zwijanie kolumny; cztery tryby i biblioteka; widoki, „Pobierz” (tylko web), ustawienia, „?”. W desktopie to pasek tytułu okna |
+
+## Przyciski i kontrolki
+
+| Element | Kiedy | Jak |
+|---|---|---|
+| `Button` / `.btn` | Każda czynność | Ikona i napis: `<Icon/><span>napis</span>` (odstęp daje styl). Warianty: `gold` (główna czynność ekranu, jedna), `danger` (usuwanie), `plain` (w tekście). Rozmiary `sm`, `xs`. `busy` w trakcie zapisu |
+| `.btn.icon` | Przycisk z samą ikoną | Zawsze `aria-label` i `title` |
+| `Menu` | Kilka czynności pod jednym przyciskiem | Np. „Pobierz”: aplikacja web, wersja dla systemu, inne systemy |
+| `Select` | Wybór jednej wartości z listy | `iconOnly` na pasku górnym (motyw, język) |
+| `ToggleGroup` | 2–5 wzajemnie wykluczających się opcji widocznych naraz | Np. Plan/Historia, status zgłoszeń |
+| `Tabs`, `TabsCard`, `tabFromUrl` | Przełączanie sekcji jednego ekranu | Zakładka w adresie (`param`), np. panel admina |
+| `Field`, `.inp` | Pole formularza | Etykieta, podpowiedź i błąd powiązane przez `aria` |
+| `SearchField` | Filtrowanie listy | X czyści, Escape czyści |
+| `Checkbox` | Włącz/wyłącz z opisem | |
+| `EmptyState` | Pusta lista albo widok w przygotowaniu | |
+
+## Okna i warstwy
+
+| Element | Kiedy | Jak |
+|---|---|---|
+| `Modal` | Każde okno w aplikacji i na stronie | X i Escape zamykają, fokus w oknie. Szerokości: domyślna, `.modal--medium`, `.modal--narrow`, `size="doc"` dla dokumentów. `sheet`: na telefonie arkusz od dołu z przyciskami u góry |
+| `DialogProvider`, `useDialogs` | Potwierdzenie albo informacja wywołana z kodu | `await confirm({...})` |
+| `ToastProvider`, `useToast` | Krótki wynik czynności | Znika po 3 s, błąd zostaje do kliknięcia |
+| `Drawer` | Panel z boku nad treścią | Lewa kolumna aplikacji przy wąskim oknie |
+| `.drawer` (szuflada układu) | Spis lub panel, który na wąskim ekranie się chowa | Na komputerze stoi w układzie, ≤ 980 px wysuwa się z lewej |
+| `TooltipLayer` | Podpowiedzi z `title` | Raz na aplikację |
+| Okna natywne (desktop) | Ustawienia, instrukcja, polityka, regulamin | `bridge.openWindow(rodzaj)`, ta sama treść co `Modal` w web |
+
+## Dokumenty
+
+`DocLayout` (style `.doc-*`) dla instrukcji, polityki i regulaminu, na stronie i w oknie. Spis rozdziałów z boku, jeden rozdział naraz, karty „Poprzedni / Następny”. Na wąskim ekranie spis jest szufladą z paskiem „Spis treści”. Na stronie rozdział jest w adresie (`?ch=`). „?” otwiera rozdział dla bieżącego miejsca (pole `manual` w mapie stron `packages/core/src/nav.ts`). Miejsca: instrukcja na pasku strony i pod „?” w aplikacji; polityka i regulamin w stopce strony i w oknie Ustawień aplikacji („Informacje”).
+
+## Stopka
+
+`SiteFooter` (`.footer`) na stronach bez logowania i na stronach kont przed zalogowaniem: tekst, polityka, regulamin, kontakt. Stoi na dole każdej krótkiej strony (korzeń `#root` przedłuża kolumnę `body`). Aplikacja nie ma stopki.
+
+## Urządzenia
+
+- **Blokady (`WindowGuard`, `BlockingScreen`).** Logowanie, konto, aplikacja i panel admina działają tylko na komputerze albo dużym tablecie. Na telefonie, przy za małym oknie albo po obrocie pojawia się pełnoekranowa blokada z „Wróć”. Na telefonie działają strona główna, 404, instrukcja, polityka, regulamin i (w przyszłości) strona podłączania pilotów.
+- **Strefy bezpieczne.** Strony mają `viewport-fit=cover`. Pasek, stopka, okna i szuflady biorą odstępy z `env(safe-area-inset-*)` przez `--page-pad-left`, `--page-pad-right` i `--safe-bottom`. Nowy element przy krawędzi ekranu używa tych zmiennych.
+- **Klawiatura ekranowa.** Zasłania stronę, nie zmienia układu (`interactive-widget=resizes-visual`). Aktywne pole przesuwa się 12 px nad klawiaturę tylko wtedy, gdy byłoby zasłonięte (`installKeyboard`, `--keyboard-h`, `data-keyboard`).
+- Atrybuty `<html>` dla stylów: `data-device`, `data-input`, `data-compact`, `data-sheet`, `data-keyboard` (`useDeviceAttributes`).
+
+## Motyw, język, znak
+
+- `ThemeSwitcher`, `LangSwitcher`: dla niezalogowanych same ikony na pasku, po zalogowaniu w ustawieniach.
+- `Brand`: znak słowny „VerseOn”. `Icon`: ikony z `packages/shared-styles/icons` (spis w `icons.json`), `animated` dla ikon z ruchomymi częściami.

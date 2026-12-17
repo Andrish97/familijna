@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · krok 6d: zasady UI w jednym dokumencie
+
+[`ui.md`](ui.md) opisuje każdy element uniwersalny (paski, przyciski i kontrolki, okna, dokumenty, stopka, blokady urządzeń, strefy bezpieczne, klawiatura ekranowa, motyw i język): jak i kiedy używać. README stylów odsyła do niego.
+
 ## 2026-12-17 · VO-022 · krok 6c: telefon
 
 Na telefonie działają strona główna, 404, instrukcja, polityka i regulamin (zrzuty obejrzane). Logowanie, konto i aplikacja miały już blokadę `WindowGuard`. Panel admina jej nie miał, choć wymaga tego ADR-014: dodana. Strona podłączania pilotów jeszcze nie istnieje.

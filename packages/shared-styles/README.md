@@ -13,6 +13,8 @@ Arkusz aplikacji umieszczaj w `@layer page`. Nie nadpisuj tokenów na `:root`. P
 
 ## Zasady UI
 
+Pełny opis elementów uniwersalnych: [docs/verseon/ui.md](../../docs/verseon/ui.md). Skrót:
+
 - Wygląd zawsze ze standardowych klas i komponentów `shared-ui`, bez własnych wariantów.
 - **Klawiatura ekranowa** ([ADR-014](../../docs/verseon/decyzje/014-strony-i-aplikacja-web.md)): klawiatura zasłania stronę, nie zmienia układu (`interactive-widget=resizes-visual`). Z VirtualKeyboard API aktywne pole przesuwa się płynnie 12 px nad klawiaturę tylko wtedy, gdy byłoby zasłonięte. `--keyboard-h` i `data-keyboard` na `<html>`. Kod w `shared-ui/src/keyboard.ts`.
 - **Strefy bezpieczne:** strona ma `viewport-fit=cover`; pasek, stopka, okna i szuflady biorą odstępy z `env(safe-area-inset-*)` (`--page-pad-*`, `--safe-bottom`). Nowy element przy krawędzi ekranu używa tych zmiennych.

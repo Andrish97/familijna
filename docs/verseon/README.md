@@ -14,6 +14,7 @@ VerseOn służy do przygotowania i prowadzenia prezentacji podczas nabożeństw.
 | Jak przygotować środowisko do dalszego programowania? | [Baza pracy](etapy/01-baza.md) |
 | Co wynika z audytów i prototypów? | [Etap A](etapy/A-audyty.md) |
 | Jak budować, testować i wydawać? | [Silniki pracy](silniki.md) |
+| Jak wyglądają i kiedy używać elementów interfejsu? | [Zasady UI](ui.md) |
 | Dlaczego przyjęliśmy takie rozwiązanie? | [Rejestr decyzji](decyzje/README.md) |
 | Jak utrzymać spójność między zadaniami? | [Zasady pracy](PROCES.md) |
 | Co zweryfikowano i kiedy? | [Dziennik](DZIENNIK.md) |
