@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · desktop i wydajność
+
+Desktop: ustawienia i instrukcja jako natywne okna nad głównym, pasek aplikacji jako pasek tytułu (macOS bez znaku, Windows i Linux ze znakiem). Wydajność według poprzedniego projektu ([ADR-015](decyzje/015-wydajnosc.md)): wejście paczki 454 → 333 kB (127 → 98 kB gzip), słowniki osobno, service worker, budżet w CI. Staging `f2a46fb`; testy stagingu w trybie `auto` same wybrały zestawy według 25 zmian od poprzedniego wyniku, zielone.
+
 ## 2026-12-17 · VO-022 · staging i pierwszy przebieg silnika testów
 
 Commit `f3fa8e1` (strony, Worker strony, przestrzeń robocza aplikacji) na test.verseon.app i admin-test. Wdrożenia sprawdziły tylko CI commita i wersję. „Testy stagingu” w trybie `auto` (bez wcześniejszego wyniku, więc wszystkie zestawy): API, konta i maile, panel w przeglądarce na prawdziwym API, strona z przekierowaniami i 404, zielone. Wynik `testy-<sha>` zapisany. Usunięto przebiegi czterech nieużywanych workflow. Kolejka operacji serwera działa od synchronizacji wrappera.
