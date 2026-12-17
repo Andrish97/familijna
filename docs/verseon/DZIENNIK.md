@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · przegląd właściciela i przekazanie
+
+Właściciel znalazł błędy na stagingu: panel admina zwraca 502 i łamie CSP, logowanie jest krzywe, stopka nie trzyma się dołu, przyciski się powtarzają, okno kontaktu się przewija, brak stref bezpiecznych i blokady telefonu. Zapisane jako krok 6 w STAN.md. Do specyfikacji (prywatne repo) dopisano tryb jednego przekładu w Biblii i tryb jednego tłumaczenia pieśni. Powiadomienia panelu odłożone na gałęzie WIP. Nauka: każdą zmianę wyglądu oglądać na zrzutach (desktop i telefon) przed commitem.
+
 ## 2026-12-17 · VO-022 · desktop i wydajność
 
 Desktop: ustawienia i instrukcja jako natywne okna nad głównym, pasek aplikacji jako pasek tytułu (macOS bez znaku, Windows i Linux ze znakiem). Wydajność według poprzedniego projektu ([ADR-015](decyzje/015-wydajnosc.md)): wejście paczki 454 → 333 kB (127 → 98 kB gzip), słowniki osobno, service worker, budżet w CI. Staging `f2a46fb`; testy stagingu w trybie `auto` same wybrały zestawy według 25 zmian od poprzedniego wyniku, zielone.
