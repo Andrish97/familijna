@@ -25,6 +25,18 @@ Propozycja do akceptacji przed etapem C:
 - **Wejście do modułów z bocznej szyny ikon** (plan, Biblia, pieśni, biblioteka, edytor widoków, ustawienia), z podpowiedzią i skrótem klawiszowym. Szyna jest też miejscem przeciągania okna.
 - **Skala:** elementy mniejsze niż w galerii web, docelowe wymiary ustalamy na makiecie głównego ekranu operatora.
 
+## Układ ekranu operatora (polecenie właściciela 2026-12-17)
+Zastępuje propozycję bocznej szyny ikon jako głównego wejścia do modułów.
+
+- **Lewa kolumna: widoki wyświetlania na bieżąco.** Podgląd tego, co teraz idzie na wyjścia (ekrany, projektor, OBS).
+- **Środek: przełącznik poczwórny i 4 widoki robocze.** Jeden przełącznik z czterema pozycjami zmienia widok w środku. Które 4 widoki: do potwierdzenia przez właściciela (propozycja: Biblia, Pieśni, Ogłoszenia, Multimedia, §§5–8).
+- **Prawa kolumna: plany.** Przy węższym oknie plany chowają się pod przycisk i otwierają nad treścią.
+- **Pozostałe moduły** (np. biblioteka, ustawienia, menedżer widoków) są schowane pod przyciskami i otwierają się na całe okno.
+- **Edytor widoku** jest częścią menedżera widoków, a nie osobnym modułem.
+- **Widoki wyświetlania to nie to samo co menedżer widoków.** Widoki wyświetlania (lewa kolumna) pokazują bieżącą emisję na wyjściach. Menedżer widoków to miejsce, w którym tworzy się i edytuje układy (szablony) widoków.
+
+Do potwierdzenia: pasek tytułu okna (bez paska albo systemowy) i lista 4 widoków w środku.
+
 ## Pasek systemu (macOS, Windows)
 - **macOS:** pasek menu u góry ekranu (z jabłkiem) jest zawsze i należy do systemu, nie do okna. Według wytycznych Apple aplikacja daje w nim menu: VerseOn (O programie, Ustawienia ⌘,, Ukryj, Zakończ ⌘Q), Edycja (wytnij, kopiuj, wklej; bez niej nie działają skróty w polach), Widok, Okno, Pomoc. Tam dokładamy wejścia do modułów ze skrótami ⌘1…⌘6. Pasek tytułu okna można schować, a przyciski okna zostają w rogu.
 - **Windows i Linux:** nie ma wspólnego paska menu. Każde okno ma pasek tytułu z przyciskami zminimalizuj, maksymalizuj, zamknij. Wytyczne Microsoft pozwalają na własny pasek, jeśli przyciski zostają systemowe (z układami przyciągania), jest miejsce do przeciągania i widać nazwę. Electron daje to przez `titleBarOverlay`. Menu w oknie jest opcjonalne.
