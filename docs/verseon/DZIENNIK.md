@@ -2,6 +2,14 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · kontakt, poczta wsparcia, logowanie w aplikacji, produkcja
+
+- **Okno kontaktu** w aplikacji web: zgłoszenie z CAPTCHA, numer i potwierdzenie mailem (`authEmail.contactConfirm.*`). Odpowiedź na potwierdzenie trafia na contact@.
+- **Poczta wsparcia** jak w poprzednim projekcie: Worker Email Routing parsuje MIME i od razu wysyła wiadomość do funkcji `/inbound`, która dopina odpowiedź do zgłoszenia tylko od jego autora. Kod i próba w prywatnym repozytorium (functions 12/12). Wdrożenie Workera czeka na publiczny `api.verseon.app`.
+- **Logowanie w aplikacji desktopowej** przez przeglądarkę systemową i powrót na 127.0.0.1 ([ADR-011](decyzje/011-logowanie-desktop.md), proponowana). Testy jednostkowe, e2e i smoke Electrona zielone.
+- **CI:** zadanie `db` było czerwone od 0004 (brak `auth.jwt()` w czystym obrazie). Dodano zaślepkę, [CI](https://github.com/Andrish97/verseon/actions/runs/49997012214) zielone.
+- **Produkcja (zgoda właściciela):** migracje 0002–0004 nałożone po świeżej kopii. Poczta konta i jedna sesja włączone. Rejestracja w produkcji nadal zamknięta. Szczegóły w prywatnym dzienniku.
+
 ## 2026-12-17 · VO-022 · CAPTCHA, strony kont, jedna sesja; zamknięcie etapów 0 i B
 
 Logowanie, rejestracja, reset i formularz kontaktu wymagają tokenu Turnstile. Bezpośrednie logowanie hasłem w GoTrue jest zamknięte na bramce. Na stagingu działa prawdziwy widżet „VerseOn”. Strony `/login/`, `/login/confirm/`, `/login/reset/` i `/account/` są wdrożone na test.verseon.app. Migracje 0003 (kontakt przez funkcję) i 0004 (jedna sesja, [ADR-010](decyzje/010-jedna-sesja.md)) są nałożone na stagingu. Próba funkcji w CI (11 testów), e2e stron kont z atrapą API (24 testy razem z galerią) i próba kont na stagingu są zielone. Panel boczny galerii wysuwa się teraz nad treścią na każdej szerokości. Etap 0 zamknięty z ograniczeniami w karcie, baza pracy wykonana poza VO-008.
