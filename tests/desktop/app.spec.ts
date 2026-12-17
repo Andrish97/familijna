@@ -45,6 +45,7 @@ test('preload udostępnia ekrany i wersję', async () => {
   const displays = await win.evaluate(() => window.verseon!.displays());
   expect(displays.length).toBeGreaterThan(0);
   expect(displays.filter(d => d.primary)).toHaveLength(1);
+  expect(await win.evaluate(() => [typeof window.verseon!.login, typeof window.verseon!.cancelLogin])).toEqual(['function', 'function']);
 });
 
 test('blokuje nawigację poza aplikację i ścieżki spoza paczki', async () => {

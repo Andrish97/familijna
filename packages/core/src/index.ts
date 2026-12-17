@@ -64,4 +64,12 @@ export interface DesktopBridge {
   platform: string;
   info(): Promise<AppInfo>;
   displays(): Promise<DisplayInfo[]>;
+  /** Logowanie przez stronę w przeglądarce systemowej (127.0.0.1, RFC 8252). Zwraca nową sesję GoTrue. */
+  login(lang: string): Promise<DesktopLoginResult>;
+  /** Anuluje trwające logowanie w przeglądarce. */
+  cancelLogin(): Promise<void>;
 }
+
+export type DesktopLoginResult =
+  | {ok: true; session: {access_token: string; refresh_token: string; expires_in?: number; expires_at?: number}}
+  | {ok: false; error: 'login_timeout' | 'login_cancelled' | 'login_busy' | 'network' | 'invalid_session'};

@@ -22,7 +22,7 @@ export function AuthShell({children, wide = false, testId, lang = true}: {childr
 
 const KNOWN = ['invalid_credentials', 'email_not_confirmed', 'rate_limited', 'captcha_required', 'captcha_failed', 'captcha_unavailable',
   'user_already_exists', 'username_taken', 'username_invalid', 'weak_password', 'signup_disabled', 'unknown_user', 'invalid_email',
-  'network', 'invalid_session', 'rate_limited_email', 'invalid_body'];
+  'network', 'invalid_session', 'rate_limited_email', 'invalid_body', 'login_timeout', 'login_cancelled', 'login_busy'];
 /** Komunikat dla kodu błędu z API; nieznany kod daje komunikat ogólny. */
 export function errorKey(code: string | undefined): MessageKey {
   return (KNOWN.includes(code || '') ? `auth.err.${code}` : 'auth.err.generic') as MessageKey;

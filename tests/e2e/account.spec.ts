@@ -176,3 +176,17 @@ test('okno kontaktu: zgłoszenie z CAPTCHA, numer i potwierdzenie mailem', async
   expect(sent).toHaveLength(1);
   expect(sent[0]?.body).toMatchObject({email: 'anna@example.com', subject: 'Pytanie', lang: 'pl', captcha_token: 'tok'});
 });
+
+test('logowanie dla aplikacji desktopowej: sesja wraca na 127.0.0.1 i nie zostaje w przeglądarce', async ({page}) => {
+  await backend(page);
+  const state = 'S'.repeat(43);
+  let back = '';
+  await page.route('http://127.0.0.1:40123/**', r => { back = r.request().url(); return r.fulfill({contentType: 'text/html', body: '<p>ok</p>'}); });
+  await page.goto(`/login/?desktop=40123&state=${state}&lang=pl`);
+  await page.getByTestId('login-name').fill('jan');
+  await page.getByTestId('password').fill('Dobre-haslo-1');
+  await page.getByTestId('submit').click();
+  await expect.poll(() => back).toContain(`http://127.0.0.1:40123/callback?state=${state}`);
+  expect(page.url()).toContain('#refresh_token=rt');
+  expect(await page.evaluate(() => localStorage.getItem('verseon.session'))).toBeNull();
+});

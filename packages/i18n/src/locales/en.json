@@ -226,5 +226,12 @@
   "contact.submit": "Send",
   "contact.sent": "Request {ticket} saved. We sent a confirmation to {email}.",
   "contact.sentNoMail": "Request {ticket} saved. We could not send a confirmation, but we will reply to the given address.",
-  "contact.signedInAs": "We will reply to your account address: {email}."
+  "contact.signedInAs": "We will reply to your account address: {email}.",
+  "auth.desktop.intro": "Sign-in opens in your browser. After signing in, return to the app.",
+  "auth.desktop.open": "Sign in with browser",
+  "auth.desktop.waiting": "Waiting for sign-in in the browser…",
+  "auth.desktop.handoff": "Signed in. Handing over to the VerseOn app…",
+  "auth.err.login_timeout": "Sign-in timed out. Please try again.",
+  "auth.err.login_cancelled": "Sign-in cancelled.",
+  "auth.err.login_busy": "Browser sign-in is already in progress."
 }

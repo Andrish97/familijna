@@ -226,5 +226,12 @@
   "contact.submit": "Wyślij",
   "contact.sent": "Zgłoszenie {ticket} zapisane. Potwierdzenie wysłaliśmy na {email}.",
   "contact.sentNoMail": "Zgłoszenie {ticket} zapisane. Potwierdzenia nie udało się wysłać, ale odpowiemy na podany adres.",
-  "contact.signedInAs": "Odpowiemy na adres konta: {email}."
+  "contact.signedInAs": "Odpowiemy na adres konta: {email}.",
+  "auth.desktop.intro": "Logowanie otworzy się w przeglądarce. Po zalogowaniu wróć do aplikacji.",
+  "auth.desktop.open": "Zaloguj w przeglądarce",
+  "auth.desktop.waiting": "Czekam na logowanie w przeglądarce…",
+  "auth.desktop.handoff": "Zalogowano. Przekazuję logowanie do aplikacji VerseOn…",
+  "auth.err.login_timeout": "Minął czas na logowanie. Spróbuj ponownie.",
+  "auth.err.login_cancelled": "Logowanie anulowane.",
+  "auth.err.login_busy": "Logowanie w przeglądarce już trwa."
 }

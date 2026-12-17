@@ -70,6 +70,10 @@ Migracja `0003_kontakt_przez_funkcje.sql` przenosi formularz kontaktu do funkcji
 
 **Jedna sesja.** Migracja `0004_jedna_sesja.sql` według [ADR-010](decyzje/010-jedna-sesja.md): `session_claim`, `session_heartbeat`, `session_release`, `session_is_holder()` w politykach zapisu i hak tokenu GoTrue `custom_access_token_hook`. Interfejs zajmuje konto po wejściu, pyta o przejęcie i co minutę daje znak życia.
 
+**Kontakt.** Przycisk „Kontakt” otwiera okno zgłoszenia (`apps/web/src/support/ContactDialog.tsx`): temat, treść, adres (bez sesji) i CAPTCHA. Funkcja serwera zapisuje zgłoszenie i wysyła autorowi potwierdzenie z numerem (`authEmail.contactConfirm.*`). Odpowiedź na potwierdzenie trafia na contact@ i wraca do zgłoszenia przez Worker poczty (prywatne repozytorium). Test: e2e „okno kontaktu”, scena zrzutów `contact`.
+
+**Logowanie w aplikacji desktopowej** ([ADR-011](decyzje/011-logowanie-desktop.md)). Pod `app://verseon` strona logowania pokazuje przycisk „Zaloguj w przeglądarce”. Proces główny (`apps/desktop/src/auth/loopback.ts`) słucha na 127.0.0.1 na losowym porcie, otwiera `/login/?desktop=<port>&state=<stan>` w przeglądarce systemowej i po powrocie wymienia refresh token na nową sesję. Most: `login(lang)`, `cancelLogin()`. Testy: `loopback.test.ts`, e2e „logowanie dla aplikacji desktopowej”, smoke Electrona.
+
 **CAPTCHA.** Logowanie hasłem, rejestracja, reset, ponowne wysłanie potwierdzenia i formularz kontaktu wymagają tokenu Cloudflare Turnstile (`captcha_token`). Funkcja sprawdza go po stronie serwera razem z nazwą hosta strony. Bezpośrednie logowanie hasłem, rejestracja i reset w GoTrue są zamknięte na bramce, a z GoTrue zostają odświeżenie sesji, weryfikacja linku, wylogowanie i konto zalogowanego. Na stagingu automaty podają testowy token Cloudflare `XXXX.DUMMY.TOKEN.XXXX`.
 
 Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkcja wysyłki dostaje je przy wdrożeniu. Linki w mailach prowadzą na strony `/login/confirm/` i `/login/reset/` z `token_hash` i `lang`. Strona sama weryfikuje token przez `verifyOtp`. Funkcje serwera i ich próba są w prywatnym repozytorium.
