@@ -1,6 +1,6 @@
 # ADR-011 · Logowanie w aplikacji desktopowej przez przeglądarkę systemową
 
-Data 2026-12-17 · Status: **Proponowana** · Decyduje: właściciel · VO-022 · §16 specyfikacji · powiązane: [ADR-008](008-desktop-electron.md), [ADR-010](010-jedna-sesja.md)
+Data 2026-12-17 · Status: **Odrzucona** (właściciel, 2026-12-17) · Decyduje: właściciel · VO-022 · §16 specyfikacji · powiązane: [ADR-008](008-desktop-electron.md), [ADR-010](010-jedna-sesja.md)
 
 ## Problem i ograniczenia
 Logowanie hasłem wymaga tokenu Cloudflare Turnstile. Widżet nie działa pod `app://verseon`, bo Turnstile przyjmuje tylko domeny widżetu (`verseon.app`, `test.verseon.app`). Aplikacja musi jednak dostać sesję konta.
@@ -17,3 +17,7 @@ Aplikacja słucha na `127.0.0.1` na losowym porcie i otwiera stronę `/login/?de
 
 ## Weryfikacja i powrót do tematu
 Testy: `loopback.test.ts` (zły stan, limit czasu, anulowanie), e2e „logowanie dla aplikacji desktopowej” (powrót na 127.0.0.1, brak sesji w przeglądarce), smoke Electrona (most `login`). Pełna próba z prawdziwym kontem wymaga publicznego `api.verseon.app`. Do tematu wracamy, gdy przeglądarki zaczną blokować przejście ze strony https na `127.0.0.1` (Private Network Access) albo gdy Turnstile zacznie wspierać aplikacje natywne.
+
+## Odrzucenie
+
+Właściciel nie przyjął logowania przez przeglądarkę systemową (2026-12-17). Do przygotowania nowy ADR. Kierunek: okno logowania w samej aplikacji, które ładuje prawdziwą stronę `https://verseon.app/login/` (Turnstile działa na domenie widżetu). Okno ma osobną sesję, bez mostu `verseon` i bez dostępu do Node. Proces główny przejmuje sesję wąskim kanałem i od razu ją odświeża. Kod z `apps/desktop/src/auth/loopback.ts` zostaje do czasu nowej decyzji, ale aplikacja nie powinna go pokazywać jako docelowego logowania.

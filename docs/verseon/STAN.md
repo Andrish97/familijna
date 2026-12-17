@@ -11,7 +11,7 @@
 - **Konta (VO-022):** logowanie nazwą albo adresem z CAPTCHA, rejestracja, reset, zmiana adresu, usunięcie konta, maile konta w trzech językach, jedna sesja na konto ([ADR-010](decyzje/010-jedna-sesja.md)), strony `/login/` i `/account/`, motyw. W produkcji poczta konta i jedna sesja są włączone od 17 grudnia, a rejestracja pozostaje zamknięta.
 - **Wsparcie:** okno „Kontakt” z potwierdzeniem mailem, panel admina ze skrzynką i ustawieniami maili. Poczta na contact@verseon.app trafia przez Email Routing i Worker do funkcji `/inbound` i do bazy (od 17 grudnia w produkcji).
 - **Publiczne API produkcji:** `api.verseon.app` przez bramkę serwera, tylko dozwolone ścieżki.
-- **Aplikacja desktopowa:** logowanie przez przeglądarkę systemową ([ADR-011](decyzje/011-logowanie-desktop.md), proponowana).
+- **Aplikacja desktopowa:** logowanie przez przeglądarkę systemową odrzucone przez właściciela ([ADR-011](decyzje/011-logowanie-desktop.md)). Do zrobienia: okno logowania w aplikacji z prawdziwą stroną verseon.app/login (nowy ADR).
 
 ## Następny krok
 
@@ -22,7 +22,7 @@ Panel admina (VO-022) działa na produkcji od 2026-12-17 (admin.verseon.app, mig
 3. **Strona główna (index):** informacje o systemie, pobranie aplikacji, otwarcie aplikacji web po zalogowaniu. Do tego **polityka prywatności** i **instrukcja**.
 4. **Etap C** ([karta](etapy/C-fundament.md)): VO-027 lokalna baza na main (CI zielone na trzech systemach), dalej VO-028 ekran projektów, VO-029 magazyn plików.
 
-**Po stronie właściciela:** akceptacja [ADR-011](decyzje/011-logowanie-desktop.md) (logowanie w aplikacji przez przeglądarkę systemową). Profil BuyCoffee (VO-006) właściciel przygotuje razem z przyciskiem wsparcia.
+**Po stronie właściciela:** Profil BuyCoffee (VO-006) właściciel przygotuje razem z przyciskiem wsparcia.
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
 
