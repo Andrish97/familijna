@@ -1,15 +1,52 @@
-import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, WindowGuard, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
-import {AccountPage} from './account/AccountPage';
-import {ConfirmPage, ResetPage} from './account/LinkPages';
-import {LoginPage} from './account/LoginPage';
-import {AuthShell} from './account/Shell';
-import {LeaseBusy, useLease} from './account/session';
-import * as api from './account/api';
+import {lazy, Suspense, useEffect, type ComponentType} from 'react';
+import {DialogProvider, I18nProvider, ThemeProvider, ToastProvider, TooltipLayer, useDeviceAttributes} from '@verseon/shared-ui';
+import type {PageId} from '@verseon/core';
 import {desktop} from './env';
-import {currentPage, sitePath, useNav} from './site/nav';
-import {navigate, useLinkInterception, useLocationHref} from './site/router';
-import {HomePage, ManualPage, NotFoundPage, PrivacyPage, TermsPage, useAppGuard} from './site/Site';
-import {ToolWindowPage, Workspace} from './workspace/Workspace';
+import {currentPage} from './site/nav';
+import {useLinkInterception, useLocationHref} from './site/router';
+
+// Podział kodu (wydajność, jak w poprzednim projekcie): strony publiczne, konto i aplikacja to osobne części paczki.
+// Wspólne moduły Vite pobiera równolegle (modulepreload), a po pokazaniu strony w tle pobieramy część,
+// do której użytkownik najpewniej przejdzie: strona główna → logowanie → aplikacja.
+const parts = {
+  site: () => import('./site/Site'),
+  login: () => import('./account/LoginPage'),
+  links: () => import('./account/LinkPages'),
+  account: () => import('./account/AccountPage'),
+  app: () => import('./workspace/AppPage'),
+  workspace: () => import('./workspace/Workspace'),
+};
+const part = <M, K extends keyof M>(load: () => Promise<M>, name: K) =>
+  lazy(async () => ({default: (await load())[name] as unknown as ComponentType}));
+const HomePage = part(parts.site, 'HomePage');
+const ManualPage = part(parts.site, 'ManualPage');
+const PrivacyPage = part(parts.site, 'PrivacyPage');
+const TermsPage = part(parts.site, 'TermsPage');
+const NotFoundPage = part(parts.site, 'NotFoundPage');
+const LoginPage = part(parts.login, 'LoginPage');
+const ConfirmPage = part(parts.links, 'ConfirmPage');
+const ResetPage = part(parts.links, 'ResetPage');
+const AccountPage = part(parts.account, 'AccountPage');
+const AppPage = part(parts.app, 'AppPage');
+const Workspace = part(parts.workspace, 'Workspace');
+const ToolWindowPage = lazy(async () => {
+  const {ToolWindowPage: Tool} = await parts.workspace();
+  const kind = /^#\/okno\/(settings|manual)$/.exec(window.location.hash)?.[1] ?? 'manual';
+  return {default: () => <Tool kind={kind} />};
+});
+
+/** Co pobrać w tle po pokazaniu strony. */
+const NEXT: Partial<Record<PageId, (keyof typeof parts)[]>> = {
+  home: ['login', 'app'], manual: ['login'], privacy: ['login'], terms: ['login'], login: ['app'], account: ['app'], app: ['account'],
+};
+function usePrefetch(page: PageId | null) {
+  useEffect(() => {
+    const next = page ? NEXT[page] : undefined;
+    if (!next) return;
+    const idle = (window as {requestIdleCallback?: (cb: () => void) => number}).requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
+    idle(() => { for (const key of next) void parts[key]().catch(() => {}); });
+  }, [page]);
+}
 
 export function App() {
   return (
@@ -17,7 +54,7 @@ export function App() {
       <ThemeProvider>
         <DialogProvider>
           <ToastProvider>
-            <Page />
+            <Suspense fallback={null}><Page /></Suspense>
             <TooltipLayer />
           </ToastProvider>
         </DialogProvider>
@@ -32,9 +69,9 @@ function Page() {
   useLinkInterception();
   useDeviceAttributes();
   const page = currentPage();
+  usePrefetch(page);
   // Natywne okno desktopu (ustawienia, instrukcja): ta sama paczka, widok z #/okno/<rodzaj>.
-  const tool = /^#\/okno\/(settings|manual)$/.exec(window.location.hash)?.[1];
-  if (desktop() && tool) return <ToolWindowPage kind={tool} />;
+  if (desktop() && /^#\/okno\/(settings|manual)$/.test(window.location.hash)) return <ToolWindowPage />;
   // Aplikacja desktopowa startuje z app://verseon/index.html: korzeń to od razu aplikacja.
   if (desktop() && page === 'home') return <Workspace />;
   switch (page) {
@@ -49,29 +86,4 @@ function Page() {
     case 'terms': return <TermsPage />;
     default: return <NotFoundPage />;
   }
-}
-
-/**
- * Aplikacja: komputer albo duży tablet (WindowGuard z progiem ekranów roboczych).
- * Jedna sesja na konto (ADR-010): w przeglądarce aplikacja zajmuje konto, a gdy jest otwarte gdzie indziej, pyta o przejęcie.
- */
-function AppPage() {
-  const {t} = useI18n();
-  const nav = useNav();
-  const web = !desktop();
-  const ok = useAppGuard(web);
-  const lease = useLease(ok && web);
-  if (!ok) return null;
-  if (web && lease.state === 'checking') return <AuthShell lang={false} testId="app-loading"><p className="hint">{t('auth.confirm.busy')}</p></AuthShell>;
-  if (web && lease.state === 'busy') {
-    return <AuthShell lang={false} testId="app-busy">
-      <LeaseBusy other={lease.other} onTakeover={async () => {
-        const c = await lease.claim(true);
-        if (c.error === 'reauth_required') { await api.signOut(); navigate(sitePath('login') + '?next=/app/&takeover=1', {replace: true}); }
-        return c;
-      }} />
-    </AuthShell>;
-  }
-  // Galeria komponentów (#/ui) to narzędzie deweloperskie: sprawdzamy ją także w wąskim oknie.
-  return window.location.hash === '#/ui' ? <Workspace /> : <WindowGuard onBack={() => navigate(nav.path('home'))}><Workspace /></WindowGuard>;
 }

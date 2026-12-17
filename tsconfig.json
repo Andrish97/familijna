@@ -15,5 +15,5 @@
     "noUncheckedIndexedAccess": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["packages/*/src", "apps/*/src", "apps/*/worker", "apps/*/*.config.ts", "tests/**/*.ts", "vitest.config.ts"]
+  "include": ["packages/*/src", "apps/*/src", "apps/*/worker", "apps/*/*.config.ts", "apps/web/sw-plugin.ts", "tests/**/*.ts", "vitest.config.ts"]
 }

@@ -22,6 +22,8 @@ test('interfejs startuje bez konta i bez usług', async ({page}) => {
 
 test('pokazuje pracę bez internetu', async ({page, context}) => {
   await page.goto('/pl/app/');
+  // Część aplikacji pobiera się osobno (ADR-015): offline dopiero po jej pokazaniu.
+  await expect(page.getByTestId('network')).toHaveText('Połączono');
   await context.setOffline(true);
   await expect(page.getByTestId('network')).toHaveText('Praca bez internetu');
   await context.setOffline(false);

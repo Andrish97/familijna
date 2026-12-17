@@ -71,6 +71,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:unit
       - run: npm run build:web && npm run build:admin
+      - name: Budżet rozmiaru paczki
+        run: node tests/budget.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: Zrzuty zmienionych scen

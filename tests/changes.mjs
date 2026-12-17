@@ -17,7 +17,7 @@ const RULES = {
   strona: f => /^(apps\/web|packages)\//.test(f) || /^(package(-lock)?\.json|tests\/(site-server\.mjs|e2e\/routes\.spec\.ts))$/.test(f),
 };
 // Zmiana silnika testów albo CI uruchamia wszystko.
-const ALL = f => /^(tests\/changes\.mjs|\.github\/workflows\/verseon-ci\.yml)$/.test(f);
+const ALL = f => /^(tests\/(changes|budget)\.mjs|\.github\/workflows\/verseon-ci\.yml)$/.test(f);
 
 const arg = name => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : ''; };
 const git = (...a) => execFileSync('git', a, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();

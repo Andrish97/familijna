@@ -1,5 +1,5 @@
 import {createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode} from 'react';
-import {LANG_LABELS, LANGS, normalizeLang, translate, type Lang, type MessageKey} from '@verseon/i18n';
+import {LANG_LABELS, LANGS, isLangLoaded, loadLang, normalizeLang, translate, type Lang, type MessageKey} from '@verseon/i18n';
 import {Select} from './select';
 
 export const LANG_STORAGE_KEY = 'verseon.lang';
@@ -23,7 +23,14 @@ export function initialLang(): Lang {
 }
 
 export function I18nProvider({children, lang: fixed}: {children: ReactNode; lang?: Lang}) {
-  const [lang, setLangState] = useState<Lang>(() => fixed ?? initialLang());
+  const [lang, setLangInner] = useState<Lang>(() => fixed ?? initialLang());
+  // Słownik języka pobierany osobno: do czasu pobrania nic nie pokazujemy (zwykle krócej niż start Reacta).
+  const [ready, setReady] = useState(() => isLangLoaded(lang));
+  const setLangState = useCallback((next: Lang) => {
+    if (isLangLoaded(next)) { setLangInner(next); setReady(true); return; }
+    void loadLang(next).then(() => { setLangInner(next); setReady(true); }, () => { setLangInner(next); setReady(true); });
+  }, []);
+  useEffect(() => { if (!ready) setLangState(lang); }, [ready, lang, setLangState]);
   const setLang = useCallback((next: Lang) => {
     try { localStorage.setItem(LANG_STORAGE_KEY, next); } catch { /* tryb prywatny */ }
     // Adres z tagiem języka: ta sama strona pod adresem w nowym języku (mapa stron, przekierowania Workera).
@@ -34,7 +41,7 @@ export function I18nProvider({children, lang: fixed}: {children: ReactNode; lang
       window.dispatchEvent(new Event('verseon:navigate'));
     }
     setLangState(next);
-  }, [fixed]);
+  }, [fixed, setLangState]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   // Zmiana w innym oknie tej samej aplikacji (okno ustawień desktopu, inna karta).
   useEffect(() => {
@@ -42,9 +49,9 @@ export function I18nProvider({children, lang: fixed}: {children: ReactNode; lang
     const onStorage = (e: StorageEvent) => { if (e.key === LANG_STORAGE_KEY && e.newValue) setLangState(normalizeLang(e.newValue)); };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [fixed]);
+  }, [fixed, setLangState]);
   const value = useMemo<I18n>(() => ({lang, setLang, t: (key, params) => translate(lang, key, params)}), [lang, setLang]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={value}>{ready ? children : null}</Ctx.Provider>;
 }
 
 export function useI18n(): I18n {

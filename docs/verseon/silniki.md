@@ -35,6 +35,7 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `npm run package -w @verseon/desktop -- --dir` | Spakowana aplikacja bez instalatora. Ścieżkę pliku podaje `node apps/desktop/scripts/packaged-path.mjs`, a `VERSEON_APP_PATH` uruchamia na niej ten sam smoke |
 | `npm run package:desktop` | Instalatory bieżącego systemu: NSIS (Windows x64, arm64), DMG i ZIP (macOS x64, arm64), AppImage i deb (Linux x64) |
 | `npm run check` | Lint, typy, testy jednostkowe, build web i panelu, e2e |
+| `node tests/budget.mjs` | Budżet rozmiaru paczki web po buildzie (gzip wejścia, CSS, największej leniwej części), [ADR-015](decyzje/015-wydajnosc.md) |
 | `node tests/changes.mjs --base <ref>` | Silnik testów: które zestawy (`web`, `db`, `desktop`, `konta`, `panel`, `strona`) dotyczą zmian od `<ref>` ([ADR-013](decyzje/013-silnik-testow.md)) |
 | `node tests/perf/a5-electron.mjs [n]` | Pomiar A5 po `build:desktop` (na Linuksie pod `xvfb-run`): start, pamięć, dwa okna wyjść, opóźnienie zmiany treści, luki klatek. Wynik JSON |
 
@@ -119,6 +120,10 @@ Jedna mapa stron w `packages/core/src/nav.ts`, jak `nav-map` poprzedniego projek
 - **Strony:** strona główna tylko bez logowania (zalogowany trafia do `/xx/app/`), instrukcja, polityka prywatności, regulamin, 404, ze stopką. Aplikacja (`apps/web/src/workspace/Workspace.tsx`) ma pasek z §3.1 w trzech częściach: plan/historia i zwijanie lewej kolumny (zasłonka poniżej 1200 px), cztery tryby z biblioteką w Biblii i Pieśniach, widoki, ustawienia (okno) i instrukcja (okno z przejściem do polityki i regulaminu). Biblioteka i widoki zastępują przestrzeń i mają powrót. W web także „Pobierz”. W desktopie pasek jest paskiem tytułu okna, a ustawienia i instrukcja otwierają się jako natywne okna (`window.verseon.openWindow`, kanał `window:open`, okno nad głównym, jedno na rodzaj, widok `#/okno/<rodzaj>` tej samej paczki). Treść okien (`SettingsBody`, `DocWindowBody`) jest wspólna z oknami `Modal` w web. Zmiana języka i motywu w oknie ustawień przechodzi do głównego okna zdarzeniem `storage`. Test: smoke Electrona „ustawienia i instrukcja w natywnych oknach”. Wejście do aplikacji web zajmuje konto (jedna sesja, przejęcie jak w ustawieniach konta). Logowanie ze strzałką na stronę główną. Logowanie, konto i aplikacja tylko na komputerze albo dużym tablecie (`WindowGuard`). W aplikacji instrukcja i polityka otwierają się w oknie, a „Pobierz” daje aplikację web (manifest) albo instalator systemu. Adresy instalatorów (`DOWNLOADS` w `site/Site.tsx`) pojawią się przy pierwszym wydaniu.
 - **Teksty:** klucze `home.*`, `manual.*`, `privacy.*`, `terms.*`, `help.*`, `notFound.*`, `download.*`, `nav.page.*` w `@verseon/i18n`.
 - **Testy:** `packages/core/src/nav.test.ts` (mapa) i e2e `tests/e2e/routes.spec.ts` (przekierowania, 404, powroty, aplikacja bez przeładowań). Sceny zrzutów `home`, `manual`, `privacy`, `terms`, `not-found`.
+
+## Wydajność (ADR-015)
+
+Podział kodu na części z pobieraniem w tle następnego kroku (`apps/web/src/App.tsx`), słowniki en i uk osobno (`loadLang` w `@verseon/i18n`, start w `main.tsx`), service worker z plikami wydania (`apps/web/sw-plugin.ts`, rejestracja tylko na https) i budżet rozmiaru w CI.
 
 ## Wdrażanie aplikacji web
 
