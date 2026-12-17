@@ -10,12 +10,13 @@
     "typecheck": "tsc -p tsconfig.json",
     "test:unit": "vitest run",
     "build:web": "npm run build -w @verseon/web",
+    "build:admin": "npm run build -w @verseon/admin",
     "build:desktop": "npm run build:web && npm run build -w @verseon/desktop",
     "test:e2e": "playwright test --config tests/playwright.config.ts --project=site --project=web",
     "screens": "node tests/screens/run.mjs",
     "test:desktop": "playwright test --config tests/desktop/playwright.config.ts",
     "package:desktop": "npm run package -w @verseon/desktop",
-    "check": "npm run lint && npm run typecheck && npm run test:unit && npm run build:web && npm run test:e2e"
+    "check": "npm run lint && npm run typecheck && npm run test:unit && npm run build:web && npm run build:admin && npm run test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

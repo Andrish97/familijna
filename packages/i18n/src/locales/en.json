@@ -217,6 +217,8 @@
   "authEmail.contactConfirm.ignore": "If you did not send this request, you can ignore this message.",
   "authEmail.contactConfirm.copyHint": "Link not working? Copy and paste it into your browser:",
   "authEmail.contactConfirm.footer": "Automatic message. A reply with the request number goes to VerseOn support.",
+  "authEmail.adminReply.subtitle": "Support",
+  "authEmail.adminReply.footer": "Reply to this message to continue your request. Keep the ticket number in the subject.",
   "contact.open": "Contact",
   "contact.title": "Write to us",
   "contact.intro": "Describe your question or problem. We will reply by email.",

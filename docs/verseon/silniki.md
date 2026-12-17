@@ -14,6 +14,7 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `packages/i18n` | Języki pl, en, uk, wybór języka, parametry `{nazwa}` i kontrola brakujących kluczy |
 | `packages/core` | Kanały (adresy API i strony), typy mostu desktopowego |
 | `apps/web` | Interfejs React + Vite, wspólny dla przeglądarki i desktopu. Ścisła polityka CSP |
+| `apps/admin` | Panel admina (admin.verseon.app, admin-test) na `shared-ui`: skrzynka wsparcia, ustawienia maili, logi. API pod `/api/*` tego samego hosta |
 | `apps/desktop` | Proces główny i preload Electron, protokół `app://verseon`, weryfikacja podpisu aktualizacji, konfiguracja instalatorów |
 | `tests/` | Playwright: `e2e` (strona i interfejs), `screens` (zrzuty), `desktop` (smoke Electron). `staging` (node:test, bez zależności): konta i maile konta na prawdziwym stagingu |
 | `infra/migrations` | Wersjonowane migracje bazy (`NNNN_nazwa.sql`) i silnik `infra/migrate.py` |
@@ -26,13 +27,14 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `npm run lint` · `npm run typecheck` | ESLint i TypeScript w trybie ścisłym dla całej przestrzeni |
 | `npm run test:unit` | Vitest: pliki `*.test.ts` obok kodu |
 | `npm run build:web` | Build interfejsu do `apps/web/dist` |
+| `npm run build:admin` | Build panelu admina do `apps/admin/dist` |
 | `npm run test:e2e` | Playwright: pusta strona i interfejs na `vite preview`. Zewnętrzne adresy są blokowane |
 | `npm run screens -- --changed` | Zrzuty scen, których źródła zmieniły się względem `origin/main` (także niezatwierdzone). `--all`, `--scenes=a,b`, `--lang=pl`, `--devices=desktop`. Galeria: `tests/screens/out/index.html` |
 | `npm run build:desktop` | Build interfejsu i procesu Electron do `apps/desktop/dist`. Kanał z `VERSEON_CHANNEL` (`staging` domyślnie, `production`) |
 | `npm run test:desktop` | Smoke Electron: okno, ustawienia izolacji, most, ekrany, blokada nawigacji i ścieżek, osobny katalog danych. Na Linuksie bez ekranu: `xvfb-run -a` |
 | `npm run package -w @verseon/desktop -- --dir` | Spakowana aplikacja bez instalatora. Ścieżkę pliku podaje `node apps/desktop/scripts/packaged-path.mjs`, a `VERSEON_APP_PATH` uruchamia na niej ten sam smoke |
 | `npm run package:desktop` | Instalatory bieżącego systemu: NSIS (Windows x64, arm64), DMG i ZIP (macOS x64, arm64), AppImage i deb (Linux x64) |
-| `npm run check` | Lint, typy, testy jednostkowe, build i e2e |
+| `npm run check` | Lint, typy, testy jednostkowe, build web i panelu, e2e |
 | `node tests/perf/a5-electron.mjs [n]` | Pomiar A5 po `build:desktop` (na Linuksie pod `xvfb-run`): start, pamięć, dwa okna wyjść, opóźnienie zmiany treści, luki klatek. Wynik JSON |
 
 Sceny zrzutów opisuje `tests/screens/scenes.ts`: identyfikator, adres i pliki źródłowe. Nowy widok lub okno dostaje nową scenę. Dane w testach są wyłącznie syntetyczne.
@@ -78,6 +80,20 @@ Migracja `0003_kontakt_przez_funkcje.sql` przenosi formularz kontaktu do funkcji
 **CAPTCHA.** Logowanie hasłem, rejestracja, reset, ponowne wysłanie potwierdzenia i formularz kontaktu wymagają tokenu Cloudflare Turnstile (`captcha_token`). Funkcja sprawdza go po stronie serwera razem z nazwą hosta strony. Bezpośrednie logowanie hasłem, rejestracja i reset w GoTrue są zamknięte na bramce, a z GoTrue zostają odświeżenie sesji, weryfikacja linku, wylogowanie i konto zalogowanego. Na stagingu automaty podają testowy token Cloudflare `XXXX.DUMMY.TOKEN.XXXX`.
 
 Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkcja wysyłki dostaje je przy wdrożeniu. Linki w mailach prowadzą na strony `/login/confirm/` i `/login/reset/` z `token_hash` i `lang`. Strona sama weryfikuje token przez `verifyOtp`. Funkcje serwera i ich próba są w prywatnym repozytorium.
+
+## Panel admina (VO-022)
+
+`apps/admin` to panel jak w poprzednim projekcie, na wspólnych stylach i komponentach:
+
+- **Skrzynka:** odebrane, nieprzeczytane, wysłane, zgłoszenia (numer, stan, filtr), kosz z opróżnianiem i automatycznym usuwaniem po 30 dniach, rozmowa zgłoszenia, przypisanie do zgłoszenia, szukanie.
+- **Odpowiedź:** wychodzi od razu przez funkcję serwera i tych samych dostawców co maile konta, bez kolejki. Numer zgłoszenia trafia do tematu, nadawca i `Reply-To` to skrzynka wsparcia, stopka w języku zgłoszenia (`authEmail.adminReply.*`). W zgłoszeniu tylko na adres autora. Zapis w wysłanych przez `save_outbound_message`.
+- **Załączniki:** prywatny zasobnik Storage `message-attachments`, do 10 MB na plik. Poczta przychodząca zapisuje załączniki razem z wiadomością. Podgląd i pobranie linkiem ważnym 5 minut. HTML maila wyświetla ramka bez skryptów.
+- **Ustawienia maili:** kolejność i aktywność dostawców, limit dzienny i licznik użycia, blokady czasowe maili. Bez kolejki i crona.
+- **Logi:** `mail_function_logs` z filtrem poziomu i doczytywaniem starszych wpisów.
+
+Migracja `0005_panel_admina.sql` dodaje funkcje kosza z plikami (`get_trash_attachments`, `cleanup_trash`), zgłoszenia z załącznikami (`get_report`, `get_report_attachments`, `get_attachment`) i stronicowane logi (`mail_logs_page`), wyłącznie dla `service_role`. Test w CI `db`. API panelu, dostęp przez Access i wdrożenie opisuje prywatne repozytorium serwera.
+
+**Testy:** na prawdziwym stagingu, nie na atrapie. `tests/staging/admin.spec.mjs` (Playwright, konfiguracja `tests/staging/playwright.config.mjs`) otwiera admin-test z tokenem Access przebiegu. Test wysyła zgłoszenie z formularza, odpowiada z panelu z załącznikiem, sprawdza mail w skrzynce stagingu i pobranie pliku. Potem usuwa wiadomości przez kosz, zapisuje i przywraca ustawienia oraz filtruje logi. Zrzuty trafiają do `tests/staging/out`, a w workflow do artefaktu. Adres testu to `panel-<przebieg>@test.verseon.app`, bo panel ukrywa adresy `ci+…`. Uruchamia go prywatny workflow „VerseOn · API stagingu” po testach kont. Ścieżkę poczty przychodzącej z załącznikami sprawdza próba funkcji w CI serwera.
 
 ## Migracje bazy
 

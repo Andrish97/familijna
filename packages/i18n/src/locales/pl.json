@@ -217,6 +217,8 @@
   "authEmail.contactConfirm.ignore": "Jeśli to nie Ty wysłałeś zgłoszenie, zignoruj tę wiadomość.",
   "authEmail.contactConfirm.copyHint": "Link nie działa? Skopiuj i wklej do przeglądarki:",
   "authEmail.contactConfirm.footer": "Wiadomość automatyczna. Odpowiedź z numerem zgłoszenia trafi do wsparcia VerseOn.",
+  "authEmail.adminReply.subtitle": "Wsparcie",
+  "authEmail.adminReply.footer": "Odpowiedz na tę wiadomość, żeby kontynuować zgłoszenie. Zostaw numer zgłoszenia w temacie.",
   "contact.open": "Kontakt",
   "contact.title": "Napisz do nas",
   "contact.intro": "Opisz pytanie albo problem. Odpowiemy mailem.",

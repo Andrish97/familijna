@@ -9,16 +9,16 @@
 - **Fundament:** przestrzeń robocza, `shared-ui` z galerią `#/ui`, Electron, testy jednostkowe, e2e i zrzuty, wydania i prywatne instalatory na trzech systemach.
 - **Środowiska:** staging na żądanie za Access, produkcja z nocnymi kopiami w osobnym zasobniku, migracje z rejestrem (produkcja w wersji 0004 od 17 grudnia), wdrażanie strony z powrotem.
 - **Konta (VO-022):** logowanie nazwą albo adresem z CAPTCHA, rejestracja, reset, zmiana adresu, usunięcie konta, maile konta w trzech językach, jedna sesja na konto ([ADR-010](decyzje/010-jedna-sesja.md)), strony `/login/` i `/account/`, motyw. W produkcji poczta konta i jedna sesja są włączone od 17 grudnia, a rejestracja pozostaje zamknięta.
-- **Wsparcie:** okno „Kontakt” z potwierdzeniem mailem. Poczta na contact@verseon.app trafia przez Email Routing i Worker do funkcji `/inbound` i do bazy (od 17 grudnia w produkcji).
+- **Wsparcie:** okno „Kontakt” z potwierdzeniem mailem, panel admina ze skrzynką i ustawieniami maili. Poczta na contact@verseon.app trafia przez Email Routing i Worker do funkcji `/inbound` i do bazy (od 17 grudnia w produkcji).
 - **Publiczne API produkcji:** `api.verseon.app` przez bramkę serwera, tylko dozwolone ścieżki.
 - **Aplikacja desktopowa:** logowanie przez przeglądarkę systemową ([ADR-011](decyzje/011-logowanie-desktop.md), proponowana).
 
 ## Następny krok
 
-1. Zaległości VO-022: Brevo działa i domena verseon.app jest uwierzytelniona (DKIM, DMARC), maile konta w produkcji wychodzą. Zakładki panelu admina: ustawienia maili i skrzynka (wzór `mailbox.js` w historii serwera, `401428d3:admin-panel/`). Odpowiedzi z panelu wysyłane od razu, bez kolejki (polecenie właściciela). Wdrożenie web na produkcję (strona kontaktu i logowania) po zgodzie właściciela. Kanał aktualizacji desktopu zostaje w etapie K (VO-014).
-2. Etap C według [planu](PLAN.md): czysta instalacja desktopowa bez internetu i konta otwiera projekt po restarcie, web działa niezależnie (§§16–17, 20–23).. Powłoka: [ADR-009](decyzje/009-wyglad.md) (górny pasek z §3.1 zamiast systemowego).
+1. **Panel admina (VO-022, zamknięte w kodzie):** `apps/admin` ze skrzynką, zgłoszeniami, odpowiedziami bez kolejki, załącznikami, ustawieniami maili i logami, migracja 0005. Wdrożenie: staging (admin-test) z testem na prawdziwym API, potem produkcja (migracja 0005 i panel). Stan wdrożenia w [dzienniku](DZIENNIK.md).
+2. **Etap C** według [planu](PLAN.md). Pierwsze zadanie: lokalna baza SQLite z migracjami w procesie głównym desktopu (§16.1). Odbiór: czysta instalacja bez internetu i konta otwiera projekt po restarcie, a web działa niezależnie (§§16–17, 20–23). Powłoka według [ADR-009](decyzje/009-wyglad.md).
 
-**Po stronie właściciela:** uzupełnienie profilu BuyCoffee i link (VO-006), akceptacja ADR-011.
+**Po stronie właściciela:** akceptacja [ADR-011](decyzje/011-logowanie-desktop.md) (logowanie w aplikacji przez przeglądarkę systemową). Profil BuyCoffee (VO-006) właściciel przygotuje razem z przyciskiem wsparcia.
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
 

@@ -40,3 +40,5 @@ release/
 tests/test-results/
 tests/playwright-report/
 tests/screens/out/
+tests/staging/out/
+tests/staging/test-results/

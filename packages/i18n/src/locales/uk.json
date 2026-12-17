@@ -217,6 +217,8 @@
   "authEmail.contactConfirm.ignore": "Якщо ви не надсилали звернення, проігноруйте цей лист.",
   "authEmail.contactConfirm.copyHint": "Посилання не працює? Скопіюйте та вставте його в браузер:",
   "authEmail.contactConfirm.footer": "Автоматичний лист. Відповідь із номером звернення потрапить до підтримки VerseOn.",
+  "authEmail.adminReply.subtitle": "Підтримка",
+  "authEmail.adminReply.footer": "Відповідайте на цей лист, щоб продовжити звернення. Залиште номер звернення в темі.",
   "contact.open": "Контакт",
   "contact.title": "Напишіть нам",
   "contact.intro": "Опишіть питання або проблему. Ми відповімо електронною поштою.",

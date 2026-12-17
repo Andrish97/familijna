@@ -423,6 +423,12 @@
     column-gap: .4em;
     transition: filter var(--dur-fast) ease, transform var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
   }
+  /* Ikona z napisem (Button z shared-ui: <svg class="ico"><span>): odstęp przez column-gap. */
+  .btn:has(> svg.ico + span) { display: inline-flex; align-items: center; justify-content: center; }
+  /* Ikona przed napisem w zakładce i w etykiecie listy wyboru. */
+  .tab-label > svg.ico + span { margin-inline-start: .4em; }
+  .ui-select-label > svg.ico { margin-inline-end: .4em; }
+  .ui-select-label { display: inline-flex; align-items: center; }
   /* Android (zgłoszenie 2026-10-23): filter/transform na przycisku z ikoną dają
      artefakty przezroczystości — tylko mysz; na dotyku naciśnięcie = obwódka. */
   @media (hover: hover) and (pointer: fine) {

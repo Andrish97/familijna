@@ -76,6 +76,36 @@ class Database(unittest.TestCase):
             (pathlib.Path(d) / good).write_text("CREATE TABLE verseon.mig_ok (id bigint);", encoding="utf-8")
             self.assertEqual(run("check", "--dir", d), 1)  # zmiana zastosowanego pliku
         db.run("DROP TABLE verseon.mig_ok; DELETE FROM verseon.schema_migrations WHERE version > %d;" % n)
+        self.mailbox(db)
+
+    def mailbox(self, db):
+        """0005: kosz z plikami, zgłoszenie z załącznikami, logi z poziomem i stronami."""
+        q = lambda sql: db.run(sql).strip()  # noqa: E731
+        q("DELETE FROM public.messages; DELETE FROM public.mail_function_logs;")
+        old = q("SELECT id FROM public.save_inbound_message('a@example.org', 'stara', 'treść')")
+        new = q("SELECT id FROM public.save_inbound_message('b@example.org', 'nowa', 'treść')")
+        q(f"SELECT public.save_attachment('{old}', 'a.pdf', 'application/pdf', 10, 'message-attachments/x/a.pdf')")
+        q(f"SELECT public.save_attachment('{new}', 'b.png', 'image/png', 10, 'message-attachments/y/b.png')")
+        q(f"SELECT public.trash_message('{old}'); SELECT public.trash_message('{new}');")
+        q(f"UPDATE public.messages SET deleted_at = now() - interval '40 days' WHERE id = '{old}'")
+        self.assertEqual(q("SELECT string_agg(storage_path, ',') FROM public.get_trash_attachments(30)"), "message-attachments/x/a.pdf")
+        self.assertEqual(q("SELECT public.cleanup_trash(30)"), "1")
+        self.assertEqual(q("SELECT count(*) FROM public.get_trash_attachments(0)"), "1")
+        self.assertEqual(q("SELECT public.cleanup_trash()"), "1")
+        self.assertEqual(q("SELECT count(*) FROM public.message_attachments"), "0")
+        rep = q("SELECT id FROM public.create_report('Temat', 'pl')")
+        msg = q(f"SELECT id FROM public.save_inbound_message('c@example.org', 'x', 'y', NULL, (SELECT ticket_number FROM public.reports WHERE id = '{rep}'))")
+        q(f"SELECT public.save_attachment('{msg}', 'c.txt', 'text/plain', 3, 'message-attachments/z/c.txt')")
+        self.assertEqual(q(f"SELECT author_email FROM public.get_report('{rep}')"), "c@example.org")
+        self.assertEqual(q(f"SELECT filename FROM public.get_report_attachments('{rep}')"), "c.txt")
+        for i in range(5):
+            q(f"SELECT public.mail_log_write('send-email', '{'error' if i % 2 else 'info'}', 'e', 'a', 'x@example.org', 'brevo', 's', NULL)")
+        ids = q("SELECT string_agg(id::text, ',') FROM public.mail_logs_page('info', NULL, 2)").split(",")
+        self.assertEqual(len(ids), 2)
+        self.assertEqual(q(f"SELECT count(*) FROM public.mail_logs_page('info', {min(map(int, ids))}, 10)"), "1")
+        self.assertEqual(q("SELECT count(*) FROM public.mail_logs_page(NULL, NULL, 10)"), "5")
+        self.assertEqual(q("SELECT has_function_privilege('anon', 'public.cleanup_trash(integer)', 'execute')"), "f")
+        q("DELETE FROM public.messages; DELETE FROM public.reports; DELETE FROM public.mail_function_logs;")
 
 
 if __name__ == "__main__":

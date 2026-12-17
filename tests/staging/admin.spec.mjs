@@ -1,0 +1,114 @@
+/* global setTimeout, Buffer */
+// Panel admina na prawdziwym stagingu: prawdziwe zgłoszenie z formularza, odpowiedź z panelu z załącznikiem wysłana
+// od razu (bez kolejki) do skrzynki stagingu, kosz, ustawienia maili i logi. Adres testu panel-<przebieg>@test.verseon.app
+// (nie ci+…, bo te panel ukrywa). Poczta stagingu nie wychodzi poza serwer.
+import {expect, test} from '@playwright/test';
+import {RUN, call, configured, deleteMails, fn} from './lib.mjs';
+
+const OUT = process.env.STAGING_SHOTS || 'tests/staging/out';
+const author = `panel-${RUN}@test.verseon.app`;
+const mails = [];
+test.skip(!configured, 'brak tokenu Access (CI_ACCESS_ID/SECRET)');
+test.afterAll(() => deleteMails(mails));
+
+async function mailbox(to, ticket) {
+  for (let i = 0; i < 30; i++) {
+    const r = await call('/_inbox/api/v1/search?query=' + encodeURIComponent(`to:"${to}"`));
+    const hit = (r.json?.messages || []).find(m => m.Subject.includes(ticket) && m.Subject.includes('Re:'));
+    if (hit) return (await call('/_inbox/api/v1/message/' + encodeURIComponent(hit.ID))).json;
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  throw new Error('Brak odpowiedzi w skrzynce stagingu');
+}
+
+test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
+  const form = await fn('/contact', {email: author, subject: 'Panel ' + RUN, body: 'Zgłoszenie testowe panelu admina ' + RUN, lang: 'en'});
+  expect(form.json?.ok, JSON.stringify(form.json)).toBe(true);
+  const ticket = form.json.ticket_number;
+  await page.goto('/');
+  await expect(page.getByTestId('env')).toHaveText('staging');
+  await page.getByTestId('mail-search').locator('input').fill(author);
+  const row = page.getByTestId('message-row').filter({hasText: ticket});
+  await expect(row).toHaveCount(1);
+  await expect(row).toHaveClass(/unread/);
+  await row.click();
+  await expect(page.getByTestId('message-pane')).toContainText('Zgłoszenie testowe panelu admina ' + RUN);
+  await page.screenshot({path: `${OUT}/skrzynka.png`});
+  await page.locator('.mail-ticket').first().click();
+  const rep = page.getByTestId('report-pane');
+  await expect(rep).toContainText(ticket);
+  await rep.getByTestId('report-reply').click();
+  await expect(page.getByTestId('compose-to')).toHaveValue(author);
+  await page.getByTestId('compose-body').fill('Odpowiedź z panelu ' + RUN);
+  await page.getByTestId('compose-file').setInputFiles({name: 'notatka ż.txt', mimeType: 'text/plain', buffer: Buffer.from('plik ' + RUN)});
+  await expect(page.getByTestId('compose-pane')).toContainText('notatka ż.txt');
+  await page.screenshot({path: `${OUT}/odpowiedz.png`});
+  await page.getByTestId('compose-send').click();
+  await expect(page.getByTestId('toast')).toContainText('Wysłano (inbox)');
+  await expect(page.getByTestId('thread-message')).toHaveCount(2);
+  await expect(page.getByTestId('thread-message').last().getByTestId('attachment')).toContainText('notatka ż.txt');
+  await page.screenshot({path: `${OUT}/zgloszenie.png`});
+  // Prawdziwy mail w skrzynce stagingu: numer w temacie, Reply-To i nadawca contact-test@, załącznik, stopka po angielsku.
+  const mail = await mailbox(author, ticket);
+  mails.push(mail.ID);
+  expect(mail.ReplyTo?.[0]?.Address).toBe('contact-test@verseon.app');
+  expect(mail.From?.Address).toBe('contact-test@verseon.app');
+  expect(mail.Attachments?.map(a => a.FileName)).toEqual(['notatka ż.txt']);
+  expect(mail.Text).toContain('Odpowiedź z panelu ' + RUN);
+  expect(mail.HTML).toContain('Reply to this message');
+  // Pobranie załącznika krótkotrwałym linkiem z panelu (prawdziwy plik z zasobnika Storage).
+  const [download] = await Promise.all([page.waitForEvent('download'),
+    page.getByTestId('thread-message').last().getByRole('button', {name: 'Pobierz notatka ż.txt'}).click()]);
+  const chunks = [];
+  for await (const c of await download.createReadStream()) chunks.push(c);
+  expect(Buffer.concat(chunks).toString()).toBe('plik ' + RUN);
+  await rep.getByTestId('report-toggle').click();
+  await expect(rep).toContainText('zamknięte');
+  // Kosz: wiadomości testu do kosza i usunięcie na zawsze (z plikami).
+  for (const folder of ['inbox', 'sent']) {
+    await page.getByTestId('folder-' + folder).click();
+    await page.getByTestId('mail-search').locator('input').fill(author);
+    const mine = page.getByTestId('message-row').filter({hasText: author});
+    while (await mine.count()) {
+      await mine.first().click();
+      await page.getByTestId('trash').click();
+      await expect(page.getByTestId('toast')).toContainText('kosza');
+    }
+  }
+  await page.getByTestId('folder-trash').click();
+  await page.getByTestId('mail-search').locator('input').fill(author);
+  const trashed = page.getByTestId('message-row').filter({hasText: author});
+  await expect(trashed).toHaveCount(2);
+  while (await trashed.count()) {
+    await trashed.first().click();
+    await page.getByTestId('delete').click();
+    await page.getByTestId('dialog').getByRole('button', {name: 'Usuń'}).click();
+    await expect(page.getByTestId('toast')).toContainText('Usunięto');
+  }
+});
+
+test('ustawienia maili: dostawcy, licznik i zapis', async ({page}) => {
+  await page.goto('/?tab=settings');
+  const inbox = page.getByTestId('provider-inbox');
+  await expect(inbox).toContainText('gotowy');
+  await expect(inbox).toContainText(/dziś \d+ \/ \d+/);
+  await page.screenshot({path: `${OUT}/ustawienia.png`, fullPage: true});
+  const limit = page.getByLabel('Limit dzienny ZeptoMail');
+  const before = await limit.inputValue();
+  await limit.fill(String(Number(before) + 1));
+  await page.getByTestId('settings-save').click();
+  await expect(page.getByTestId('toast')).toContainText('Zapisano');
+  await page.reload();
+  await expect(page.getByLabel('Limit dzienny ZeptoMail')).toHaveValue(String(Number(before) + 1));
+  await page.getByLabel('Limit dzienny ZeptoMail').fill(before);
+  await page.getByTestId('settings-save').click();
+  await expect(page.getByTestId('toast')).toContainText('Zapisano');
+});
+
+test('logi: wpisy wysyłek, filtr poziomu', async ({page}) => {
+  await page.goto('/?tab=logs');
+  await expect(page.getByTestId('log-row').first()).toBeVisible();
+  await page.getByTestId('log-level').getByText('Info').click();
+  await expect(page.locator('[data-testid="log-row"]:not([data-level="info"])')).toHaveCount(0);
+  await page.screenshot({path: `${OUT}/logi.png`});
+});
