@@ -19,13 +19,13 @@ Panel admina (VO-022) działa na produkcji od 2026-12-17. Polecenia i uwagi wła
 
 | Krok | Zakres (uwagi właściciela) | Stan |
 |---|---|---|
-| 1 | Silnik testów osobno od wdrażania, testy punktowe, wdrożenie bez powtórki testów. Kolejka operacji serwera. Usuwanie nieużywanych workflow z przebiegami | zrobione na main, kolejka po VPS `check` |
+| 1 | Silnik testów osobno od wdrażania, testy punktowe, wdrożenie bez powtórki testów. Kolejka operacji serwera. Usuwanie nieużywanych workflow z przebiegami | zrobione na main |
 | 2 | Strony i aplikacja web: tagi języka, przekierowania, 404 (pełna); strona główna tylko bez logowania, instrukcja, polityka, regulamin jako zalążki ze stopką; ikony języka i motywu dla niezalogowanych, po zalogowaniu w ustawieniach; strzałka w logowaniu; logowanie i aplikacja tylko komputer albo duży tablet; klawiatura ekranowa w zasadach UI; jedna strona bez przeładowań; jedna sesja z przejęciem; pasek aplikacji w trzech częściach (plan/historia i zwijanie kolumny, cztery tryby i biblioteka, widoki, ustawienia, instrukcja), ustawienia i instrukcja w oknach, biblioteka i widoki na całą przestrzeń z powrotem; „Pobierz” w web | zrobione w kodzie (zalążki z działającymi mechanizmami) |
-| 3 | Staging: web z Workerem strony i panel z main, „testy stagingu” `auto` (pierwszy przebieg potwierdza krok 1 i 2) | następny |
-| 4 | Desktop: pasek aplikacji jako pasek tytułu (zrobione w kodzie: macOS bez znaku, Windows i Linux ze znakiem), ustawienia i instrukcja jako natywne okna systemowe; web i desktop różnią się jak najmniej | do zrobienia |
+| 3 | Staging: web z Workerem strony i panel z main, „testy stagingu” `auto` (pierwszy przebieg potwierdza krok 1 i 2) | zrobione: commit `f3fa8e1` na test.verseon.app i admin-test, testy stagingu zielone we wszystkich zestawach |
+| 4 (następny) | Desktop: pasek aplikacji jako pasek tytułu (zrobione w kodzie: macOS bez znaku, Windows i Linux ze znakiem), ustawienia i instrukcja jako natywne okna systemowe; web i desktop różnią się jak najmniej | do zrobienia |
 | 5 | Panel admina: tylko komputer albo duży tablet, PWA z powiadomieniami jak w poprzednim projekcie (Web Push). PWA strony bez powiadomień (manifest jest, brakuje service workera) | do zrobienia |
 | 6 | Logowanie w desktopie w oknie aplikacji z prawdziwą stroną (nowy ADR w miejsce odrzuconej ADR-011), jedna sesja w desktopie | do zrobienia |
-| 7 | Produkcja kroków 2–6 po zgodzie właściciela | czeka |
+| 7 | Produkcja kroków 2–6 po zgodzie właściciela. Commit `f3fa8e1` jest gotowy do produkcji (staging i testy zielone) | czeka na zgodę |
 | 8 | Etap C ([karta](etapy/C-fundament.md)): VO-028 ekran projektów, VO-029 magazyn plików | do zrobienia |
 | później | Adresy instalatorów przy pierwszym wydaniu; pełne treści stron; profil BuyCoffee z przyciskiem wsparcia (właściciel) | |
 

@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · staging i pierwszy przebieg silnika testów
+
+Commit `f3fa8e1` (strony, Worker strony, przestrzeń robocza aplikacji) na test.verseon.app i admin-test. Wdrożenia sprawdziły tylko CI commita i wersję. „Testy stagingu” w trybie `auto` (bez wcześniejszego wyniku, więc wszystkie zestawy): API, konta i maile, panel w przeglądarce na prawdziwym API, strona z przekierowaniami i 404, zielone. Wynik `testy-<sha>` zapisany. Usunięto przebiegi czterech nieużywanych workflow. Kolejka operacji serwera działa od synchronizacji wrappera.
+
 ## 2026-12-17 · VO-022 · adresy z tagiem języka, 404, strona główna i aplikacja web
 
 Jak w poprzednim projekcie: jedna mapa stron z powrotami `?ret=` i mapą dawnych adresów, Worker strony z przekierowaniami na `/pl/`, `/en/`, `/uk/` i stroną 404 z kodem 404. Strona główna (tylko bez logowania), instrukcja i polityka prywatności w trzech językach, stopka stron publicznych. Aplikacja web po zalogowaniu działa bez przeładowań, z „Pobierz” i oknami instrukcji i polityki. Zasady właściciela w [ADR-014](decyzje/014-strony-i-aplikacja-web.md), w tym klawiatura ekranowa w zasadach UI. E2e 30/30 lokalnie.
