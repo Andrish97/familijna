@@ -18,8 +18,8 @@ Właściciel ocenił zrzuty galerii komponentów i szkice ikony. Wybrał wariant
 - **Ikony z animacją:** 7 ikon z ruchomymi częściami z archiwum (menu, rozwijanie, hasło, zapis, kopiuj, powiel, kawa). `Icon animated`; stan daje rodzic: `aria-expanded`, `aria-pressed`, `aria-busy`, `data-icon-state="saved"`. Para nad kawą rusza się tylko w widocznym obszarze i bez `prefers-reduced-motion`.
 - **Okno desktopu:** najmniejszy rozmiar 980 × 580, tak samo jak próg kontroli okna (`WindowGuard`).
 
-## Do rozstrzygnięcia: powłoka aplikacji
-Propozycja do akceptacji przed etapem C:
+## Powłoka aplikacji (pierwotna propozycja, zastąpiona niżej)
+Propozycja z 16 grudnia:
 
 - **Bez górnego paska w aplikacji roboczej.** W Electron ukryć natywny pasek tytułu. Na macOS `titleBarStyle: 'hiddenInset'`: przyciski okna zostają w rogu naszego okna. Na Windows i Linuksie `titleBarOverlay`: systemowe przyciski w kolorach aplikacji. Pasek górny zostaje tylko na stronach web (logowanie, konto).
 - **Wejście do modułów z bocznej szyny ikon** (plan, Biblia, pieśni, biblioteka, edytor widoków, ustawienia), z podpowiedzią i skrótem klawiszowym. Szyna jest też miejscem przeciągania okna.
@@ -34,7 +34,9 @@ Obowiązuje §3.1 specyfikacji (główny widok roboczy) i §2.3 (moduły). Bez w
 - **Moduły** (§2.3): Wyświetlanie (powyższy widok), Zasoby, Widoki (definicje, przypisania, edytor graficzny), Piloty, Synchronizacja, Ustawienia.
 - Zaznaczenie przygotowuje podgląd, Enter wyświetla (§3.1, §3.2).
 
-Propozycja bocznej szyny ikon jest wycofana, bo specyfikacja kładzie nawigację i tryby w górnym pasku. Do decyzji właściciela zostaje tylko, czy systemowy pasek tytułu okna zastąpić tym górnym paskiem (przyciski okna w rogu, przeciąganie za pasek).
+Propozycja bocznej szyny ikon jest wycofana, bo specyfikacja kładzie nawigację i tryby w górnym pasku.
+
+**Decyzja właściciela 2026-12-17:** systemowy pasek tytułu okna zastępuje górny pasek aplikacji z §3.1. Na macOS `titleBarStyle: 'hiddenInset'` (przyciski okna w lewym rogu paska), na Windows i Linuksie `titleBarOverlay` (systemowe przyciski w kolorach aplikacji). Okno przeciąga się za wolne miejsce górnego paska. Okna wyjść bez paska, na pełnym ekranie.
 
 ## Pasek systemu (macOS, Windows)
 - **macOS:** pasek menu u góry ekranu (z jabłkiem) jest zawsze i należy do systemu, nie do okna. Według wytycznych Apple aplikacja daje w nim menu: VerseOn (O programie, Ustawienia ⌘,, Ukryj, Zakończ ⌘Q), Edycja (wytnij, kopiuj, wklej; bez niej nie działają skróty w polach), Widok, Okno, Pomoc. Tam dokładamy wejścia do modułów ze skrótami ⌘1…⌘6. Pasek tytułu okna można schować, a przyciski okna zostają w rogu.
