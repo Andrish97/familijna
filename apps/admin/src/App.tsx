@@ -1,7 +1,7 @@
 // Panel admina VerseOn (VO-022), jak dawny panel: skrzynka ze zgłoszeniami, ustawienia maili i logi funkcji poczty.
 // Wygląd z @verseon/shared-styles i @verseon/shared-ui: TabsCard i ThemeSwitcher (sama ikona) jak w aplikacji.
 import {useEffect, useState} from 'react';
-import {Brand, DialogProvider, I18nProvider, Icon, TabsCard, ThemeProvider, ThemeSwitcher, ToastProvider, tabFromUrl, useI18n} from '@verseon/shared-ui';
+import {Brand, DialogProvider, I18nProvider, Icon, TabsCard, ThemeProvider, ThemeSwitcher, ToastProvider, WindowGuard, tabFromUrl, useI18n} from '@verseon/shared-ui';
 import {get} from './api';
 import {Mailbox} from './Mailbox';
 import {MailSettingsTab} from './MailSettings';
@@ -10,8 +10,9 @@ import {Logs} from './Logs';
 const TABS = [{id: 'mail', icon: 'envelope'}, {id: 'settings', icon: 'settings'}, {id: 'logs', icon: 'categories'}] as const;
 
 // Panel po polsku (bez przełącznika języka); język wiadomości wybiera się przy pisaniu odpowiedzi.
+// Tylko komputer albo duży tablet, jak aplikacja (ADR-014): na telefonie blokada WindowGuard.
 export function App() {
-  return <I18nProvider lang="pl"><Panel /></I18nProvider>;
+  return <I18nProvider lang="pl"><WindowGuard><Panel /></WindowGuard></I18nProvider>;
 }
 
 function Panel() {
