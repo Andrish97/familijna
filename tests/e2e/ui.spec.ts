@@ -3,7 +3,8 @@ import {test, expect, type Page} from '@playwright/test';
 // Działanie komponentów @verseon/shared-ui na galerii (#/ui).
 test.beforeEach(async ({page}) => {
   await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
-  await page.goto('./?lang=pl#/ui');
+  await page.addInitScript(() => localStorage.setItem('verseon.session', JSON.stringify({access_token: 'at', refresh_token: 'rt', expires_at: 4102444800})));
+  await page.goto('/pl/app/#/ui');
   await expect(page.getByTestId('gallery')).toBeVisible();
 });
 const tab = (page: Page, name: string) => page.getByTestId('gallery-tabs').getByRole('tab', {name}).click();

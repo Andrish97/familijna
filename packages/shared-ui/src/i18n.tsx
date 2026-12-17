@@ -8,8 +8,14 @@ type T = (key: MessageKey, params?: Record<string, string | number>) => string;
 interface I18n {lang: Lang; setLang: (lang: Lang) => void; t: T}
 const Ctx = createContext<I18n | null>(null);
 
-/** Język: ?lang= w adresie, potem zapamiętany wybór, potem przeglądarka. Wybór zapisuje się i ustawia <html lang>. */
+const LANG_TAG = /^\/(pl|en|uk)(?=\/|$)/;
+/** Tag języka w ścieżce strony (/en/…), jeśli jest. */
+export const langTag = (pathname = window.location.pathname): Lang | null => (LANG_TAG.exec(pathname)?.[1] as Lang | undefined) ?? null;
+
+/** Język: tag w ścieżce (/en/…), ?lang= w adresie, zapamiętany wybór, przeglądarka. Wybór zapisuje się i ustawia <html lang>. */
 export function initialLang(): Lang {
+  const tag = langTag();
+  if (tag) return tag;
   const fromUrl = new URL(window.location.href).searchParams.get('lang');
   let stored: string | null = null;
   try { stored = localStorage.getItem(LANG_STORAGE_KEY); } catch { /* tryb prywatny */ }
@@ -19,9 +25,16 @@ export function initialLang(): Lang {
 export function I18nProvider({children, lang: fixed}: {children: ReactNode; lang?: Lang}) {
   const [lang, setLangState] = useState<Lang>(() => fixed ?? initialLang());
   const setLang = useCallback((next: Lang) => {
-    setLangState(next);
     try { localStorage.setItem(LANG_STORAGE_KEY, next); } catch { /* tryb prywatny */ }
-  }, []);
+    // Adres z tagiem języka: ta sama strona pod adresem w nowym języku (mapa stron, przekierowania Workera).
+    const {pathname, search, hash} = window.location;
+    // Bez przeładowania: adres dostaje nowy tag, a strona słucha zdarzenia verseon:navigate.
+    if (!fixed && langTag(pathname) && langTag(pathname) !== next) {
+      window.history.replaceState(window.history.state, '', pathname.replace(LANG_TAG, '/' + next) + search + hash);
+      window.dispatchEvent(new Event('verseon:navigate'));
+    }
+    setLangState(next);
+  }, [fixed]);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const value = useMemo<I18n>(() => ({lang, setLang, t: (key, params) => translate(lang, key, params)}), [lang, setLang]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -33,9 +46,9 @@ export function useI18n(): I18n {
   return ctx;
 }
 
-/** Przełącznik języka: lista rozwijana z nazwami w danym języku. */
-export function LangSwitcher({className = ''}: {className?: string}) {
+/** Przełącznik języka: lista rozwijana z nazwami w danym języku; iconOnly: sam przycisk z flagą (strony dla niezalogowanych). */
+export function LangSwitcher({className = '', iconOnly = false}: {className?: string; iconOnly?: boolean}) {
   const {lang, setLang, t} = useI18n();
-  return <Select className={className} label={t('lang.label')} value={lang} onChange={v => setLang(normalizeLang(v))}
+  return <Select className={className} label={t('lang.label')} value={lang} onChange={v => setLang(normalizeLang(v))} iconOnly={iconOnly} minMenuWidth={iconOnly ? 170 : undefined}
     options={LANGS.map(code => ({value: code, label: LANG_LABELS[code], icon: LANG_ICONS[code]}))} testId="lang" />;
 }

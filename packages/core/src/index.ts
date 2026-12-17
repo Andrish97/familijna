@@ -83,3 +83,5 @@ export interface LocalProject {id: string; name: string; created_at: string; upd
 export type DesktopLoginResult =
   | {ok: true; session: {access_token: string; refresh_token: string; expires_in?: number; expires_at?: number}}
   | {ok: false; error: 'login_timeout' | 'login_cancelled' | 'login_busy' | 'network' | 'invalid_session'};
+
+export * from './nav';

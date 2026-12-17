@@ -1,4 +1,3 @@
-/* global window */
 // Ustawienia konta (zalążek): nazwa użytkownika, język, adres e-mail (zmiana i anulowanie), hasło,
 // wylogowanie i usunięcie konta. Hasło i usunięcie wymagają ponownego podania hasła (świeża sesja).
 import {useCallback, useEffect, useState, type FormEvent, type ReactNode} from 'react';
@@ -7,6 +6,8 @@ import {LANG_LABELS, LANGS, normalizeLang} from '@verseon/i18n';
 import * as api from './api';
 import {AuthShell, errorKey, Status} from './Shell';
 import {LeaseBusy, useLease} from './session';
+import {sitePath} from '../site/nav';
+import {navigate} from '../site/router';
 
 function Section({title, children, testId, danger = false}: {title: string; children: ReactNode; testId?: string; danger?: boolean}) {
   return (
@@ -39,7 +40,7 @@ export function AccountPage() {
 
   const load = useCallback(async () => {
     const [u, p] = await Promise.all([api.user(), api.profile()]);
-    if (!u) { window.location.replace('/login/?next=/account/'); return; }
+    if (!u) { navigate(sitePath('login') + '?next=/account/', {replace: true}); return; }
     setUser(u);
     setProfile(p);
     setUsername(p?.username || '');
@@ -52,7 +53,7 @@ export function AccountPage() {
     return <AuthShell lang={false} testId="account-busy">
       <LeaseBusy other={lease.other} onTakeover={async () => {
         const c = await lease.claim(true);
-        if (c.error === 'reauth_required') { await api.signOut(); window.location.replace('/login/?next=/account/&takeover=1'); }
+        if (c.error === 'reauth_required') { await api.signOut(); navigate(sitePath('login') + '?next=/account/&takeover=1', {replace: true}); }
         return c;
       }} />
     </AuthShell>;
@@ -115,7 +116,7 @@ export function AccountPage() {
     if (!re.ok) return t(re.data.error === 'invalid_credentials' ? 'account.password.wrong' : errorKey(re.data.error));
     const r = await api.deleteAccount();
     if (!r.ok) return t('auth.err.generic');
-    window.location.replace('/login/?deleted=1');
+    navigate(sitePath('login') + '?deleted=1', {replace: true});
     return true;
   };
 
@@ -187,7 +188,7 @@ export function AccountPage() {
 
       <Section title={t('account.session.title')} testId="account-session">
         <div className="auth-actions">
-          <Button icon="arrow-left" onClick={() => void api.signOut().then(() => window.location.replace('/login/'))} data-testid="sign-out">{t('account.signOut')}</Button>
+          <Button icon="arrow-left" onClick={() => void api.signOut().then(() => navigate(sitePath('home'), {replace: true}))} data-testid="sign-out">{t('account.signOut')}</Button>
         </div>
       </Section>
 

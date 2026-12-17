@@ -1,4 +1,4 @@
-/* global window */
+/* global window, document */
 // Logowanie (nazwa albo adres), rejestracja i przypomnienie hasła. CAPTCHA przy każdej akcji.
 import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {Brand, Button, Field, useI18n} from '@verseon/shared-ui';
@@ -6,6 +6,8 @@ import * as api from './api';
 import {Captcha, type CaptchaHandle} from './Captcha';
 import {AuthShell, errorKey, Status} from './Shell';
 import {LeaseBusy} from './session';
+import {isSiteLang, nextTarget} from '@verseon/core';
+import {navigate} from '../site/router';
 
 type Mode = 'login' | 'signup' | 'reset';
 /** Strona otwarta z aplikacji desktopowej: po zalogowaniu sesja wraca do aplikacji przez 127.0.0.1 (RFC 8252). */
@@ -23,9 +25,10 @@ function handOver(h: {port: number; state: string}, session: api.Session | null)
   return true;
 }
 
+/** Cel po zalogowaniu: ?next= tylko na strony z mapy, domyślnie aplikacja (w języku interfejsu). */
 const next = () => {
-  const n = new URL(window.location.href).searchParams.get('next') || '';
-  return n.startsWith('/') && !n.startsWith('//') ? n : '/account/';
+  const lang = document.documentElement.lang;
+  return nextTarget(new URL(window.location.href).searchParams.get('next'), isSiteLang(lang) ? lang : 'pl');
 };
 
 export function LoginPage() {
@@ -48,12 +51,12 @@ export function LoginPage() {
   const enter = async () => {
     if (handoff) { if (handOver(handoff, api.storedSession())) setInfo(t('auth.desktop.handoff')); return; }
     const c = await api.claimSession(false);
-    if (c.ok) { window.location.replace(next()); return; }
+    if (c.ok) { navigate(next(), {replace: true}); return; }
     if (c.error === 'session_active_elsewhere') setBusyElsewhere(c);
     else setError(t(errorKey(c.error)));
   };
 
-  useEffect(() => { if (!handoff) void api.session().then(s => { if (s) window.location.replace(next()); }); }, []);
+  useEffect(() => { if (!handoff) void api.session().then(s => { if (s) navigate(next(), {replace: true}); }); }, []);
   const switchTo = (m: Mode) => { setMode(m); setError(''); setInfo(''); };
 
   const submit = async (e: FormEvent) => {
@@ -89,7 +92,7 @@ export function LoginPage() {
   if (busyElsewhere) {
     return <AuthShell testId="login-page"><LeaseBusy other={busyElsewhere} onTakeover={async () => {
       const c = await api.claimSession(true);
-      if (c.ok) window.location.replace(next());
+      if (c.ok) navigate(next(), {replace: true});
       return c;
     }} /></AuthShell>;
   }
@@ -163,7 +166,7 @@ function DesktopLogin({bridge, enter, busyElsewhere}: {bridge: import('@verseon/
   if (busyElsewhere) {
     return <AuthShell testId="login-page"><LeaseBusy other={busyElsewhere} onTakeover={async () => {
       const c = await api.claimSession(true);
-      if (c.ok) window.location.replace(next());
+      if (c.ok) navigate(next(), {replace: true});
       return c;
     }} /></AuthShell>;
   }

@@ -14,7 +14,7 @@ const RULES = {
   desktop: f => /^(apps\/(desktop|web)|packages|tests\/desktop)\//.test(f) || /^(package(-lock)?\.json|tsconfig\.json)$/.test(f),
   konta: f => /^(infra\/migrations|packages\/i18n)\//.test(f) || /^tests\/staging\/(accounts\.test|lib)\.mjs$/.test(f),
   panel: f => /^(apps\/admin|packages|infra\/migrations)\//.test(f) || /^tests\/staging\/(admin\.spec|lib|playwright\.config)\.mjs$/.test(f) || /^package(-lock)?\.json$/.test(f),
-  strona: f => /^(apps\/web|packages|tests\/e2e\/redirects)\//.test(f) || /^package(-lock)?\.json$/.test(f),
+  strona: f => /^(apps\/web|packages)\//.test(f) || /^(package(-lock)?\.json|tests\/(site-server\.mjs|e2e\/routes\.spec\.ts))$/.test(f),
 };
 // Zmiana silnika testów albo CI uruchamia wszystko.
 const ALL = f => /^(tests\/changes\.mjs|\.github\/workflows\/verseon-ci\.yml)$/.test(f);

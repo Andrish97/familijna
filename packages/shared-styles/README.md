@@ -10,3 +10,10 @@ System stylów przejęty z poprzedniego projektu właściciela i dostosowywany d
 - `icons/<kategoria>/<nazwa>.svg` — ikony 24×24 rysowane `currentColor`. Spis w `icons.json`.
 
 Arkusz aplikacji umieszczaj w `@layer page`. Nie nadpisuj tokenów na `:root`. Pozostałości specyficzne dla dawnego produktu usuwamy przy pierwszym użyciu danego komponentu.
+
+## Zasady UI
+
+- Wygląd zawsze ze standardowych klas i komponentów `shared-ui`, bez własnych wariantów.
+- **Klawiatura ekranowa** ([ADR-014](../../docs/verseon/decyzje/014-strony-i-aplikacja-web.md)): klawiatura zasłania stronę, nie zmienia układu (`interactive-widget=resizes-visual`). Z VirtualKeyboard API aktywne pole przesuwa się płynnie 12 px nad klawiaturę tylko wtedy, gdy byłoby zasłonięte. `--keyboard-h` i `data-keyboard` na `<html>`. Kod w `shared-ui/src/keyboard.ts`.
+- Przełączniki języka i motywu dla niezalogowanych to same ikony, po zalogowaniu są w ustawieniach.
+- Logowanie, konto, aplikacja i panel admina tylko na komputerze albo dużym tablecie (`WindowGuard`).

@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · adresy z tagiem języka, 404, strona główna i aplikacja web
+
+Jak w poprzednim projekcie: jedna mapa stron z powrotami `?ret=` i mapą dawnych adresów, Worker strony z przekierowaniami na `/pl/`, `/en/`, `/uk/` i stroną 404 z kodem 404. Strona główna (tylko bez logowania), instrukcja i polityka prywatności w trzech językach, stopka stron publicznych. Aplikacja web po zalogowaniu działa bez przeładowań, z „Pobierz” i oknami instrukcji i polityki. Zasady właściciela w [ADR-014](decyzje/014-strony-i-aplikacja-web.md), w tym klawiatura ekranowa w zasadach UI. E2e 30/30 lokalnie.
+
 ## 2026-12-17 · VO-022 · silnik testów osobno od wdrażania
 
 Według wzorca poprzedniego projektu ([ADR-013](decyzje/013-silnik-testow.md)): publiczne CI uruchamia zestawy `web`, `db` i `desktop` tylko dla zmian, które ich dotyczą (`tests/changes.mjs`), i pomija commit sprawdzony już na gałęzi. Prywatny workflow „VerseOn · testy stagingu” zastąpił „API stagingu”: wybiera zestawy `api`, `konta`, `panel`, `strona` według zmian, nie wdraża i zostawia wynik `testy-<sha>`. Wdrożenie web i panelu sprawdza CI commita, a produkcja także wynik testów stagingu, potem tylko wersję.

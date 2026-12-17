@@ -7,6 +7,8 @@ export interface Scene {
   id: string;
   path: string;
   sources: string[];
+  /** Aplikacja w przeglądarce wymaga sesji: syntetyczna sesja w pamięci przeglądarki. */
+  session?: boolean;
   /** Kroki przed zrzutem, np. otwarcie okna. */
   prepare?: (page: import('@playwright/test').Page) => Promise<void>;
 }
@@ -19,10 +21,15 @@ export const DEVICES = {
 } as const;
 
 export const SCENES: Scene[] = [
-  {id: 'start', path: './', sources: ['apps/web/src/', 'packages/shared-styles/', 'packages/i18n/']},
+  {id: 'home', path: '/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/core/src/nav.ts', 'packages/shared-styles/', 'packages/i18n/']},
+  {id: 'manual', path: '/manual/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/i18n/']},
+  {id: 'privacy', path: '/privacy/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/i18n/']},
+  {id: 'not-found', path: '/nie-ma/', sources: ['apps/web/src/site/', 'apps/web/worker/', 'packages/core/src/nav.ts', 'packages/i18n/']},
+  {id: 'start', path: '/app/', session: true, sources: ['apps/web/src/App.tsx', 'apps/web/src/Gallery.tsx', 'apps/web/src/app.css', 'packages/shared-styles/', 'packages/i18n/']},
   {
     id: 'start-offline',
-    path: './',
+    path: '/app/',
+    session: true,
     sources: ['apps/web/src/', 'packages/i18n/'],
     prepare: async page => {
       await page.context().setOffline(true);
@@ -31,7 +38,7 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'contact',
-    path: './',
+    path: '/',
     sources: ['apps/web/src/support/', 'packages/shared-ui/src/modal.tsx', 'packages/i18n/'],
     prepare: async page => {
       await page.route('https://challenges.cloudflare.com/**', r => r.fulfill({contentType: 'text/javascript', body: 'window.turnstile={render(){return "w"},reset(){},remove(){}}'}));

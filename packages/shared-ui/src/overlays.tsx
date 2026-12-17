@@ -9,7 +9,8 @@ import type {MessageKey} from '@verseon/i18n';
 
 export interface MenuItem {id: string; label: string; icon?: string; danger?: boolean; disabled?: boolean}
 /** Menu pod przyciskiem (role menu): strzałki, Home/End, Enter, Escape wraca do przycisku; klik poza menu zamyka. */
-export function Menu({label, icon = 'more', items, onSelect, align = 'end', testId}: {label: string; icon?: string; items: MenuItem[]; onSelect: (id: string) => void; align?: 'start' | 'end'; testId?: string}) {
+/** text: napis obok ikony przycisku (np. „Pobierz”); bez niego sam przycisk z ikoną. */
+export function Menu({label, icon = 'more', text, items, onSelect, align = 'end', testId}: {label: string; icon?: string; text?: string; items: MenuItem[]; onSelect: (id: string) => void; align?: 'start' | 'end'; testId?: string}) {
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<Placement | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
@@ -43,7 +44,7 @@ export function Menu({label, icon = 'more', items, onSelect, align = 'end', test
     <>
       <button ref={btn} type="button" className="btn sm" aria-label={label} aria-haspopup="menu" aria-expanded={open} data-testid={testId}
         onClick={() => (open ? close() : setOpen(true))} onKeyDown={e => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setOpen(true); } }}>
-        <Icon name={icon} />
+        <Icon name={icon} />{text && <span>{text}</span>}
       </button>
       {open && createPortal(
         <div ref={menu} className="context-menu" role="menu" aria-label={label} style={{...placementStyle(place), visibility: place ? 'visible' : 'hidden'}} onKeyDown={onKey}>

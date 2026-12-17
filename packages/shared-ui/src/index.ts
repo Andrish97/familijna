@@ -1,5 +1,5 @@
 export {Icon, iconNames, isAnimatedIcon} from './icon';
-export {I18nProvider, LangSwitcher, useI18n, initialLang, LANG_STORAGE_KEY} from './i18n';
+export {I18nProvider, LangSwitcher, useI18n, initialLang, langTag, LANG_STORAGE_KEY} from './i18n';
 export {Select, type SelectOption} from './select';
 export {Modal, DialogProvider, useDialogs, type ModalAction} from './modal';
 export {Button, Field, SearchField, Checkbox, ToggleGroup, Tabs, TabsCard, tabFromUrl, EmptyState, type ToggleOption, type TabItem} from './controls';
@@ -8,5 +8,6 @@ export {useDeviceProfile, useDeviceAttributes, useGuardState} from './device-rea
 export * from './device';
 export * from './position';
 export {consoleWarning} from './console-warning';
+export {installKeyboard, revealAboveKeyboard} from './keyboard';
 export {Brand} from './brand';
 export {ThemeProvider, ThemeSwitcher, useTheme, resolveTheme, storedThemePref, THEME_STORAGE_KEY, THEME_PREFS, type ThemePref, type Theme} from './theme';

@@ -1,22 +1,34 @@
 /* global document */
-// Powłoka stron kont (logowanie, potwierdzenie, reset, ustawienia): tło .auth-body, przyciski w rogach, karta.
+// Powłoka stron kont (logowanie, potwierdzenie, reset, ustawienia): tło .auth-body, przyciski w rogach, karta (ADR-014).
+// Przed zalogowaniem: strzałka na stronę główną, język i motyw jako ikony, stopka stron publicznych.
+// Ustawienia konta (po zalogowaniu): strzałka do aplikacji, język i motyw w sekcji „Wygląd”, bez stopki.
+// Logowanie i konto tylko na komputerze albo dużym tablecie (WindowGuard).
 import {useEffect, type ReactNode} from 'react';
-import {LangSwitcher, ThemeSwitcher, useI18n} from '@verseon/shared-ui';
+import {Icon, LangSwitcher, ThemeSwitcher, WindowGuard, useI18n} from '@verseon/shared-ui';
 import type {MessageKey} from '@verseon/i18n';
+import {sitePath} from '../site/nav';
+import {navigate} from '../site/router';
+import {SiteFooter} from '../site/Site';
 
-/** Bez stopki. Język i motyw w rogu tylko przed zalogowaniem; w ustawieniach konta język i motyw są w sekcji „Wygląd”. */
+/** Logowanie i strony z maili: okno od 900 px, bez wymogu wysokości (klawiatura ekranowa na tablecie). */
+export const AUTH_GUARD = {minWidth: 900, minHeight: 0};
+
 export function AuthShell({children, wide = false, testId, lang = true}: {children: ReactNode; wide?: boolean; testId?: string; lang?: boolean}) {
   const {t} = useI18n();
   useEffect(() => {
     document.body.classList.add('auth-body');
     return () => document.body.classList.remove('auth-body');
   }, []);
+  const back = lang ? 'home' : 'app';
   return (
-    <>
-      <div className="auth-corner auth-corner--left"><a className="btn sm" href="/">{t('auth.backHome')}</a></div>
-      {lang && <div className="auth-corner auth-corner--right"><ThemeSwitcher className="lang-pick" /><LangSwitcher className="lang-pick" /></div>}
+    <WindowGuard rule={lang ? AUTH_GUARD : undefined} onBack={() => navigate(sitePath(back))}>
+      <div className="auth-corner auth-corner--left">
+        <a className="btn sm" href={sitePath(back)} data-testid="auth-back"><Icon name="arrow-left" />{t(lang ? 'auth.backHome' : 'nav.page.app')}</a>
+      </div>
+      {lang && <div className="auth-corner auth-corner--right"><ThemeSwitcher className="lang-pick" iconOnly /><LangSwitcher className="lang-pick" iconOnly /></div>}
       <main className={'auth-shell' + (wide ? ' auth-shell--wide' : '')} data-testid={testId}>{children}</main>
-    </>
+      {lang && <SiteFooter />}
+    </WindowGuard>
   );
 }
 

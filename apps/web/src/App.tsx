@@ -1,12 +1,15 @@
 import {useEffect, useState} from 'react';
 import type {AppInfo, DisplayInfo} from '@verseon/core';
-import {Brand, DialogProvider, I18nProvider, LangSwitcher, ThemeProvider, ToastProvider, TooltipLayer, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
+import {Brand, DialogProvider, I18nProvider, Icon, LangSwitcher, ThemeProvider, ToastProvider, TooltipLayer, WindowGuard, consoleWarning, useDeviceAttributes, useI18n} from '@verseon/shared-ui';
 import {AccountPage} from './account/AccountPage';
 import {ConfirmPage, ResetPage} from './account/LinkPages';
 import {LoginPage} from './account/LoginPage';
 import {desktop} from './env';
 import {Gallery} from './Gallery';
 import {ContactDialog} from './support/ContactDialog';
+import {currentPage, useNav} from './site/nav';
+import {AppDocDialog, DownloadMenu, HomePage, ManualPage, NotFoundPage, PrivacyPage, useAppGuard} from './site/Site';
+import {navigate, useLinkInterception, useLocationHref} from './site/router';
 
 const useRoute = () => {
   const [hash, setHash] = useState(window.location.hash);
@@ -33,25 +36,46 @@ export function App() {
   );
 }
 
-/** Strony kont mają własne adresy (linki z maili): /login/, /login/confirm/, /login/reset/, /account/. */
+/** Widok z adresu według mapy stron (@verseon/core): /pl/, /en/login/ itd. Adres spoza mapy to strona 404. */
 function Page() {
-  const path = window.location.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
-  if (path === '/login/') return <LoginPage />;
-  if (path === '/login/confirm/') return <ConfirmPage />;
-  if (path === '/login/reset/') return <ResetPage />;
-  if (path === '/account/') return <AccountPage />;
-  return <Shell />;
+  useLocationHref();
+  useLinkInterception();
+  useDeviceAttributes();
+  const page = currentPage();
+  // Aplikacja desktopowa startuje z app://verseon/index.html: korzeń to od razu aplikacja.
+  if (desktop() && page === 'home') return <Shell />;
+  switch (page) {
+    case 'home': return <HomePage />;
+    case 'app': return <AppPage />;
+    case 'login': return <LoginPage />;
+    case 'loginConfirm': return <ConfirmPage />;
+    case 'loginReset': return <ResetPage />;
+    case 'account': return <AccountPage />;
+    case 'manual': return <ManualPage />;
+    case 'privacy': return <PrivacyPage />;
+    default: return <NotFoundPage />;
+  }
+}
+
+/** Aplikacja: komputer albo duży tablet (WindowGuard z progiem ekranów roboczych). */
+function AppPage() {
+  const nav = useNav();
+  const ok = useAppGuard(!desktop());
+  // Galeria komponentów (#/ui) to narzędzie deweloperskie: sprawdzamy ją także w wąskim oknie.
+  if (!ok) return null;
+  return window.location.hash === '#/ui' ? <Shell /> : <WindowGuard onBack={() => navigate(nav.path('home'))}><Shell /></WindowGuard>;
 }
 
 function Shell() {
   const {lang, t} = useI18n();
-  useDeviceAttributes();
   const route = useRoute();
+  const [doc, setDoc] = useState<'manual' | 'privacy' | null>(null);
   const [online, setOnline] = useState(navigator.onLine);
   const [displays, setDisplays] = useState<DisplayInfo[] | null>(null);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [contact, setContact] = useState(false);
   const bridge = desktop();
+  const nav = useNav();
   useEffect(() => consoleWarning(lang), [lang]);
 
   useEffect(() => {
@@ -79,9 +103,12 @@ function Shell() {
         <span className="badge" data-testid="channel">{channel}</span>
         <span className="topbar-spacer" />
         <a className="btn sm" href={route === '#/ui' ? '#/' : '#/ui'} data-testid="gallery-link">{t(route === '#/ui' ? 'gallery.back' : 'gallery.open')}</a>
+        {!bridge && <DownloadMenu />}
+        <button type="button" className="btn sm" onClick={() => setDoc('manual')} data-testid="manual-open">{t('nav.page.manual')}</button>
         <button type="button" className="btn sm" onClick={() => setContact(true)} data-testid="contact-link">{t('contact.open')}</button>
-        <a className="btn sm" href="/account/" data-testid="account-link">{t('account.title')}</a>
-        <LangSwitcher className="lang-pick" />
+        {/* Po zalogowaniu język i motyw są w ustawieniach (ADR-014). Desktop do czasu ekranu ustawień ma przełącznik języka. */}
+        <a className="btn sm" href={nav.link('account')} data-testid="account-link"><Icon name="settings" />{t('app.settings')}</a>
+        {bridge && <LangSwitcher className="lang-pick" iconOnly />}
       </header>
       {route === '#/ui' ? <Gallery /> : <main className="wrap app-main">
         <h1 className="app-title">{t('app.tagline')}</h1>
@@ -108,6 +135,7 @@ function Shell() {
         {info && <p className="hint app-version" data-testid="version">v{info.version} · {info.platform}</p>}
       </main>}
       <ContactDialog open={contact} onClose={() => setContact(false)} />
+      <AppDocDialog doc={doc} onClose={() => setDoc(null)} onOpen={setDoc} />
     </>
   );
 }

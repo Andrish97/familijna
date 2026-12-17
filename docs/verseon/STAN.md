@@ -18,8 +18,8 @@
 Panel admina (VO-022) działa na produkcji od 2026-12-17 (admin.verseon.app, migracja 0005, testy na prawdziwym API stagingu zielone). Polecenia właściciela z 2026-12-17, w tej kolejności:
 
 1. **Silnik testów osobno od wdrażania** ([ADR-013](decyzje/013-silnik-testow.md)): CI wybiera zestawy według zmian i nie powtarza commita sprawdzonego na gałęzi, „testy stagingu” są osobnym workflow z wynikiem `testy-<sha>`, a wdrożenie tylko sprawdza wynik commita. Do potwierdzenia pierwszym przebiegiem testów stagingu.
-2. **Strona 404 i przekierowania** jak w poprzednim projekcie: tagi języka w adresach i mapa przekierowań (wzorzec w historii repozytoriów, rewizja `eeb2337f` strony i Worker strony). Stron jest mniej, ale powroty i przekierowania mają działać tak samo.
-3. **Strona główna (index):** informacje o systemie, pobranie aplikacji, otwarcie aplikacji web po zalogowaniu. Do tego **polityka prywatności** i **instrukcja**.
+2. **Strona 404 i przekierowania** zrobione w kodzie: mapa stron z powrotami (`packages/core/src/nav.ts`), Worker strony (`apps/web/worker`), test e2e. Do wdrożenia na staging razem z punktem 3.
+3. **Strona główna, polityka, instrukcja i aplikacja web** według [ADR-014](decyzje/014-strony-i-aplikacja-web.md) zrobione w kodzie (pl, en, uk). Następnie: staging, „testy stagingu”, a produkcja po zgodzie właściciela. Do zrobienia: natywne okna w aplikacji desktopowej (instrukcja, polityka, „Pobierz”, ustawienia jako okna Electrona) i adresy instalatorów przy pierwszym wydaniu.
 4. **Etap C** ([karta](etapy/C-fundament.md)): VO-027 lokalna baza na main (CI zielone na trzech systemach), dalej VO-028 ekran projektów, VO-029 magazyn plików.
 
 **Po stronie właściciela:** Profil BuyCoffee (VO-006) właściciel przygotuje razem z przyciskiem wsparcia.

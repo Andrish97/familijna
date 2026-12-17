@@ -5,6 +5,7 @@ import {useEffect, useRef, useState, type FormEvent} from 'react';
 import {Brand, Button, Field, useI18n} from '@verseon/shared-ui';
 import * as api from './api';
 import {AuthShell, errorKey, Status} from './Shell';
+import {sitePath} from '../site/nav';
 
 const params = () => new URL(window.location.href).searchParams;
 type State = 'busy' | 'ok' | 'invalid';
@@ -45,7 +46,7 @@ export function ConfirmPage() {
         {state === 'ok' && <Status kind="ok" testId="confirm-ok">{type === 'email_change' ? t('auth.confirm.emailOk', {email: to}) : t('auth.confirm.ok')}</Status>}
         {state === 'invalid' && <Status kind="error" testId="confirm-invalid">{t('auth.confirm.invalid')}</Status>}
         <div className="auth-actions">
-          <a className="btn gold" href={state === 'ok' ? '/account/' : '/login/'}>{t(state === 'ok' ? 'auth.toAccount' : 'auth.toLogin')}</a>
+          <a className="btn gold" href={sitePath(state === 'ok' ? 'account' : 'login')}>{t(state === 'ok' ? 'auth.toAccount' : 'auth.toLogin')}</a>
         </div>
       </div>
     </AuthShell>
@@ -81,7 +82,7 @@ export function ResetPage() {
         {state === 'invalid' && (
           <>
             <Status kind="error" testId="reset-invalid">{t('auth.newPassword.invalid')}</Status>
-            <div className="auth-actions"><a className="btn gold" href="/login/?mode=reset">{t('auth.toReset')}</a></div>
+            <div className="auth-actions"><a className="btn gold" href={sitePath('login') + '?mode=reset'}>{t('auth.toReset')}</a></div>
           </>
         )}
         {state === 'ok' && !done && (
@@ -99,7 +100,7 @@ export function ResetPage() {
         {done && (
           <>
             <Status kind="ok" testId="reset-ok">{t('auth.newPassword.ok')}</Status>
-            <div className="auth-actions"><a className="btn gold" href="/account/">{t('auth.toAccount')}</a></div>
+            <div className="auth-actions"><a className="btn gold" href={sitePath('account')}>{t('auth.toAccount')}</a></div>
           </>
         )}
       </form>

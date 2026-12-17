@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {deviceProfile, guardState, readEnv, sheetLayout, type DeviceProfile, type GuardRule, type GuardState} from './device';
+import {installKeyboard} from './keyboard';
 
 /** Profil urządzenia odświeżany przy zmianie rozmiaru, obrocie i powiększeniu. */
 export function useDeviceProfile(): DeviceProfile {
@@ -27,6 +28,7 @@ export function useDeviceProfile(): DeviceProfile {
 /** Atrybuty <html> czytane przez style: data-device, data-input, data-compact, data-sheet, data-keyboard. */
 export function useDeviceAttributes(): DeviceProfile {
   const p = useDeviceProfile();
+  useEffect(installKeyboard, []);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.device = p.formFactor;

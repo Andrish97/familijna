@@ -1,10 +1,12 @@
-/* global window, setInterval, clearInterval */
+/* global setInterval, clearInterval */
 // Jedna sesja na konto w interfejsie: zajęcie po wejściu, pytanie o przejęcie, znak życia co minutę
 // i wylogowanie, gdy konto przejęła inna sesja (zapisy i tak blokuje baza).
 import {useCallback, useEffect, useState} from 'react';
 import {Button, useI18n} from '@verseon/shared-ui';
 import * as api from './api';
 import {Status} from './Shell';
+import {sitePath} from '../site/nav';
+import {navigate} from '../site/router';
 
 export type Lease = 'checking' | 'held' | 'busy';
 
@@ -23,7 +25,7 @@ export function useLease(enabled: boolean) {
     const id = setInterval(() => {
       void api.heartbeat().then(h => {
         if (h.error === 'session_replaced' || h.error === 'not_claimed') {
-          void api.signOut().then(() => window.location.replace('/login/?replaced=1'));
+          void api.signOut().then(() => navigate(sitePath('login') + '?replaced=1', {replace: true}));
         }
       });
     }, 60_000);
@@ -52,7 +54,7 @@ export function LeaseBusy({other, onTakeover, testId = 'lease-busy'}: {other: ap
           setBusy(false);
           if (!c.ok) setError(t(c.error === 'reauth_required' ? 'session.busy.reauth' : 'auth.err.generic'));
         }}>{t('session.busy.takeover')}</Button>
-        <Button icon="arrow-left" data-testid="lease-signout" onClick={() => void api.signOut().then(() => window.location.replace('/login/'))}>{t('account.signOut')}</Button>
+        <Button icon="arrow-left" data-testid="lease-signout" onClick={() => void api.signOut().then(() => navigate(sitePath('home'), {replace: true}))}>{t('account.signOut')}</Button>
       </div>
     </div>
   );

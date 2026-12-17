@@ -15,6 +15,7 @@ for (const scene of scenes) {
       for (const lang of langs) {
         test(lang, async ({page}) => {
           await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
+          if (scene.session) await page.addInitScript(() => localStorage.setItem('verseon.session', JSON.stringify({access_token: 'at', refresh_token: 'rt', expires_at: 4102444800})));
           await page.goto(`${scene.path}?lang=${lang}`);
           await page.locator('.brand').waitFor();
           await scene.prepare?.(page);

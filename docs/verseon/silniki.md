@@ -12,8 +12,8 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `packages/shared-ui` | Komponenty React na klasach `shared-styles`: okna, listy wyboru, menu, komunikaty, zakładki, pola, kontrola okna, język. Galeria w aplikacji pod `#/ui` |
 | `packages/shared-styles/brand` | Ikona aplikacji (SVG) i skrypt `app-icons.mjs`, który robi z niej PNG dla web i desktopu |
 | `packages/i18n` | Języki pl, en, uk, wybór języka, parametry `{nazwa}` i kontrola brakujących kluczy |
-| `packages/core` | Kanały (adresy API i strony), typy mostu desktopowego |
-| `apps/web` | Interfejs React + Vite, wspólny dla przeglądarki i desktopu. Ścisła polityka CSP |
+| `packages/core` | Kanały (adresy API i strony), typy mostu desktopowego, mapa stron (`nav.ts`) |
+| `apps/web` | Interfejs React + Vite, wspólny dla przeglądarki i desktopu. Ścisła polityka CSP. `apps/web/worker` to Worker strony (adresy, przekierowania, 404) |
 | `apps/admin` | Panel admina (admin.verseon.app, admin-test) na `shared-ui`: skrzynka wsparcia, ustawienia maili, logi. API pod `/api/*` tego samego hosta |
 | `apps/desktop` | Proces główny i preload Electron, protokół `app://verseon`, weryfikacja podpisu aktualizacji, konfiguracja instalatorów |
 | `tests/` | Playwright: `e2e` (strona i interfejs), `screens` (zrzuty), `desktop` (smoke Electron). `staging` (node:test, bez zależności): konta i maile konta na prawdziwym stagingu |
@@ -28,7 +28,7 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `npm run test:unit` | Vitest: pliki `*.test.ts` obok kodu |
 | `npm run build:web` | Build interfejsu do `apps/web/dist` |
 | `npm run build:admin` | Build panelu admina do `apps/admin/dist` |
-| `npm run test:e2e` | Playwright: pusta strona i interfejs na `vite preview`. Zewnętrzne adresy są blokowane |
+| `npm run test:e2e` | Playwright: pusta strona i interfejs na buildzie przez prawdziwy Worker strony (`tests/site-server.mjs`). Zewnętrzne adresy są blokowane |
 | `npm run screens -- --changed` | Zrzuty scen, których źródła zmieniły się względem `origin/main` (także niezatwierdzone). `--all`, `--scenes=a,b`, `--lang=pl`, `--devices=desktop`. Galeria: `tests/screens/out/index.html` |
 | `npm run build:desktop` | Build interfejsu i procesu Electron do `apps/desktop/dist`. Kanał z `VERSEON_CHANNEL` (`staging` domyślnie, `production`) |
 | `npm run test:desktop` | Smoke Electron: okno, ustawienia izolacji, most, ekrany, blokada nawigacji i ścieżek, osobny katalog danych. Na Linuksie bez ekranu: `xvfb-run -a` |
@@ -110,6 +110,16 @@ Każda zmiana schematu to nowy plik `infra/migrations/NNNN_nazwa.sql`: numeracja
 
 Staging dostaje migracje z main przy każdym starcie. Produkcja dostaje je tylko przez osobną operację po akceptacji właściciela. Procedura jest w prywatnym repozytorium serwera.
 
+## Adresy strony, 404 i aplikacja web (ADR-014)
+
+Jedna mapa stron w `packages/core/src/nav.ts`, jak `nav-map` poprzedniego projektu: adres każdej strony, rodzic dla „Wstecz”, lista `from` dla powrotów `?ret=` (łańcuch do 4 poziomów, bez tagu języka) i mapa dawnych adresów `REDIRECTS`. Strony mają tag języka: `/pl/`, `/en/login/`, `/uk/privacy/`.
+
+- **Worker strony** (`apps/web/worker/index.ts`, wdraża go prywatny `web.mjs`): strona bez tagu albo dawny adres daje 302 na adres z tagiem z `?lang=` (linki z maili) albo `Accept-Language`, z pozostałymi parametrami. Brak końcowego „/” przy tagu daje 301. Nieznany adres dostaje `index.html` z kodem 404, a adres zostaje w pasku. Nagłówki bezpieczeństwa i CSP (zmienna `CSP`) dokłada Worker.
+- **Interfejs:** widok z adresu (`apps/web/src/App.tsx`), przejścia bez przeładowania przez History API (`site/router.ts`). Język z tagu, potem zapamiętany wybór i przeglądarka. Zmiana języka podmienia tag w adresie.
+- **Strony:** strona główna tylko bez logowania (zalogowany trafia do `/xx/app/`), instrukcja, polityka prywatności, 404, ze stopką. Logowanie ze strzałką na stronę główną. Logowanie, konto i aplikacja tylko na komputerze albo dużym tablecie (`WindowGuard`). W aplikacji instrukcja i polityka otwierają się w oknie, a „Pobierz” daje aplikację web (manifest) albo instalator systemu. Adresy instalatorów (`DOWNLOADS` w `site/Site.tsx`) pojawią się przy pierwszym wydaniu.
+- **Teksty:** klucze `home.*`, `manual.*`, `privacy.*`, `notFound.*`, `download.*`, `nav.page.*` w `@verseon/i18n`.
+- **Testy:** `packages/core/src/nav.test.ts` (mapa) i e2e `tests/e2e/routes.spec.ts` (przekierowania, 404, powroty, aplikacja bez przeładowań). Sceny zrzutów `home`, `manual`, `privacy`, `not-found`.
+
 ## Wdrażanie aplikacji web
 
 Aplikację web wdraża prywatny workflow „VerseOn · aplikacja web” z wybranego ref tego repozytorium:
@@ -120,7 +130,7 @@ Aplikację web wdraża prywatny workflow „VerseOn · aplikacja web” z wybran
 
 Wdrożenie nie uruchamia testów ([ADR-013](decyzje/013-silnik-testow.md)). Nagłówki, ścieżki i odmowę bez Access sprawdza zestaw `strona` silnika testów.
 
-Nagłówki bezpieczeństwa i plik `version.json` dodaje wdrożenie. Paczka używa ścieżek od korzenia (`base: '/'`): strony kont mają własne adresy (`/login/`, `/login/confirm/`, `/login/reset/`, `/account/`), które Worker obsługuje awaryjnie przez `index.html`, a Electron serwuje paczkę pod `app://verseon/`. CSP dopuszcza Turnstile (`challenges.cloudflare.com`) i API obu środowisk.
+Plik `version.json` dodaje wdrożenie, a nagłówki Worker strony. Paczka używa ścieżek od korzenia (`base: '/'`): strony mają adresy z tagiem języka według mapy stron, a Electron serwuje paczkę pod `app://verseon/` (korzeń to od razu aplikacja). CSP dopuszcza Turnstile (`challenges.cloudflare.com`) i API obu środowisk.
 
 ## Silnik testów
 

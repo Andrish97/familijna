@@ -57,7 +57,7 @@ async function backend(page: Page, {busyElsewhere = false} = {}) {
 test('logowanie: CAPTCHA z językiem i motywem, zły i dobry wynik, przejście do konta', async ({page}) => {
   const calls = await backend(page);
   await page.emulateMedia({colorScheme: 'light'});
-  await page.goto('/login/?lang=en');
+  await page.goto('/login/?lang=en&next=/account/');
   await expect(page.getByTestId('login-page')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect.poll(() => page.evaluate(() => (window as unknown as {__ts: unknown[]}).__ts.at(-1))).toMatchObject({action: 'login', language: 'en', theme: 'light'});
@@ -74,7 +74,7 @@ test('logowanie: CAPTCHA z językiem i motywem, zły i dobry wynik, przejście d
 
 test('rejestracja i przypomnienie hasła', async ({page}) => {
   const calls = await backend(page);
-  await page.goto('/login/');
+  await page.goto('/login/?next=/account/');
   await page.getByTestId('to-signup').click();
   await page.getByTestId('signup-email').fill('nowy@example.com');
   await page.getByTestId('signup-username').fill('nowy_1');
@@ -109,7 +109,7 @@ test('link z maila: potwierdzenie, link zużyty i nowe hasło', async ({page}) =
 
 test('ustawienia konta: nazwa, adres z anulowaniem, hasło, usunięcie', async ({page}) => {
   const calls = await backend(page);
-  await page.goto('/login/');
+  await page.goto('/login/?next=/account/');
   await page.getByTestId('login-name').fill('jan');
   await page.getByTestId('password').fill('Dobre-haslo-1');
   await page.getByTestId('submit').click();
@@ -145,7 +145,7 @@ test('bez sesji ustawienia odsyłają do logowania', async ({page}) => {
 
 test('jedna sesja: konto otwarte w aplikacji, przejęcie po zalogowaniu', async ({page}) => {
   const calls = await backend(page, {busyElsewhere: true});
-  await page.goto('/login/');
+  await page.goto('/login/?next=/account/');
   await page.getByTestId('login-name').fill('jan');
   await page.getByTestId('password').fill('Dobre-haslo-1');
   await page.getByTestId('submit').click();
