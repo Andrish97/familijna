@@ -77,6 +77,7 @@ class Database(unittest.TestCase):
             self.assertEqual(run("check", "--dir", d), 1)  # zmiana zastosowanego pliku
         db.run("DROP TABLE verseon.mig_ok; DELETE FROM verseon.schema_migrations WHERE version > %d;" % n)
         self.mailbox(db)
+        self.exclusions(db)
 
     def mailbox(self, db):
         """0005: kosz z plikami, zgłoszenie z załącznikami, logi z poziomem i stronami."""
@@ -106,6 +107,36 @@ class Database(unittest.TestCase):
         self.assertEqual(q("SELECT count(*) FROM public.mail_logs_page(NULL, NULL, 10)"), "5")
         self.assertEqual(q("SELECT has_function_privilege('anon', 'public.cleanup_trash(integer)', 'execute')"), "f")
         q("DELETE FROM public.messages; DELETE FROM public.reports; DELETE FROM public.mail_function_logs;")
+
+
+    def exclusions(self, db):
+        """0006: wykluczenia testów ze skrzynki, zgłoszeń i liczników, „Pokaż wykluczone”, własne wzorce."""
+        q = lambda sql: db.run(sql).strip()  # noqa: E731
+        q("DELETE FROM public.messages; DELETE FROM public.reports;")
+        q("SELECT public.save_inbound_message('ci+1-a@test.verseon.app', 'ci', 'treść')")
+        q("SELECT public.save_inbound_message('panel-9@test.verseon.app', 'panel', 'treść')")
+        q("SELECT public.save_inbound_message('Jan@Example.org', 'zwykła', 'treść')")
+        q("SELECT public.save_inbound_message('jan_x@example.org', 'podkreślnik', 'treść')")
+        rep = q("SELECT id FROM public.create_report('Test', 'pl')")
+        q(f"SELECT public.save_inbound_message('panel-9@test.verseon.app', 'x', 'y', NULL, (SELECT ticket_number FROM public.reports WHERE id = '{rep}'))")
+        self.assertEqual(q("SELECT count(*) FROM public.list_messages('inbox')"), "2")
+        self.assertEqual(q("SELECT count(*) FROM public.list_messages('inbox', 50, 0, true)"), "5")
+        self.assertEqual(q("SELECT count(*) FROM public.list_reports('all')"), "0")
+        self.assertEqual(q("SELECT count(*) FROM public.list_reports('all', 50, 0, true)"), "1")
+        self.assertEqual(q("SELECT public.mailbox_counts()->>'unread'"), "2")
+        self.assertEqual(q("SELECT public.mailbox_counts()->>'open_reports'"), "0")
+        self.assertEqual(q("SELECT public.admin_exclusion_add('*@*')"), "invalid_pattern")
+        self.assertEqual(q("SELECT public.admin_exclusion_add('zły adres')"), "invalid_pattern")
+        self.assertEqual(q("SELECT public.admin_exclusion_add(' Jan@Example.org ', 'ręcznie')"), "ok")
+        self.assertEqual(q("SELECT count(*) FROM public.list_messages('inbox')"), "1")
+        # „_” w adresie jest dosłowny: jan_x nie pasuje do wzorca janax, pasuje do siebie.
+        self.assertEqual(q("SELECT public.is_excluded_email('janax@example.org')"), "f")
+        self.assertEqual(q("SELECT messages FROM public.admin_exclusions_list() WHERE pattern = 'panel-*@test.verseon.app'"), "2")
+        self.assertEqual(q("SELECT public.admin_exclusion_remove('ci+*@test.verseon.app')"), "f")
+        self.assertEqual(q("SELECT public.admin_exclusion_remove('jan@example.org')"), "t")
+        self.assertEqual(q("SELECT count(*) FROM public.list_messages('inbox')"), "2")
+        self.assertEqual(q("SELECT has_function_privilege('anon', 'public.admin_exclusion_add(text, text)', 'execute')"), "f")
+        q("DELETE FROM public.messages; DELETE FROM public.reports;")
 
 
 if __name__ == "__main__":

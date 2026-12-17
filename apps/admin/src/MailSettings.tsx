@@ -65,7 +65,7 @@ export function MailSettingsTab() {
                   <input className="inp" type="number" min={0} max={1000000} value={p.daily_limit} aria-label={t('admin.limitOf', {name: p.label})}
                     onChange={e => edit(p.name, {daily_limit: Math.max(0, Number(e.target.value) || 0)})} /></label>
                 <span className="provider-usage" title={`${p.used_today} z ${p.daily_limit}`}>
-                  <span className="usage-bar"><span className={'usage-fill' + (pct >= 90 ? ' is-high' : '')} style={{width: pct + '%'}} /></span>
+                  <progress className={'usage-bar' + (pct >= 90 ? ' is-high' : '')} value={pct} max={100} />
                   <span className="hint">{t('admin.usage', {used: p.used_today, limit: p.daily_limit})}</span>
                 </span>
               </li>

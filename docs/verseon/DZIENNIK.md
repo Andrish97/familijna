@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · krok 6a: panel admina (CSP, 502, wykluczenia)
+
+Błąd CSP „Applying inline style”: ramka `srcdoc` z HTML maila dziedziczy politykę panelu (`style-src 'self'`), więc każdy `<style>` i `style=` w mailu był blokowany. HTML podaje teraz funkcja serwera jako osobny dokument z własną, wąską polityką (jak załączniki). Pasek użycia dostawcy to `<progress>` zamiast stylu inline. Przy zatrzymanym stagingu (502) panel pokazuje jeden stan „Środowisko jest zatrzymane” z „Spróbuj ponownie”. Zakładka „Wykluczenia” według poprzedniego projektu: migracja 0006 z wzorcami adresów, wzorce testów automatyczne, „Pokaż wykluczone” w skrzynce. Testy: migracje na obrazie bazy serwera (lokalnie, 6/6), funkcje serwera na odizolowanym stosie 16/16, zrzuty panelu obejrzane.
+
 ## 2026-12-17 · VO-022 · krok 6d: zasady UI w jednym dokumencie
 
 [`ui.md`](ui.md) opisuje każdy element uniwersalny (paski, przyciski i kontrolki, okna, dokumenty, stopka, blokady urządzeń, strefy bezpieczne, klawiatura ekranowa, motyw i język): jak i kiedy używać. README stylów odsyła do niego.

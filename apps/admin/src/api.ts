@@ -69,6 +69,7 @@ export interface MailSettings {env: 'production' | 'staging'; providers: Provide
 export interface LogRow {id: number; created_at: string; function_name: string; level: 'info' | 'warn' | 'error'; event: string;
   action_key: string | null; recipient: string | null; provider: string | null; status: string | null; error: string | null}
 export interface Uploaded {path: string; name: string; type: string; size: number}
+export interface Exclusion {pattern: string; note: string; automatic: boolean; created_at: string; messages: number}
 
 /** Krótkotrwały link do załącznika (5 min), do podglądu albo pobrania. */
 export async function attachmentUrl(id: string, download = false): Promise<string> {
@@ -77,7 +78,7 @@ export async function attachmentUrl(id: string, download = false): Promise<strin
 }
 
 const KNOWN = ['network', 'forbidden', 'server_error', 'send_failed', 'cooldown', 'not_report_author', 'invalid_body', 'file_too_large',
-  'attachments_too_large', 'not_in_trash', 'link_expired'];
+  'attachments_too_large', 'not_in_trash', 'link_expired', 'invalid_pattern', 'not_removable'];
 /** Klucz komunikatu błędu (admin.err.*) dla kodu z API. */
 export const errorKey = (e: unknown): MessageKey => {
   const code = e && typeof e === 'object' && 'code' in e ? String((e as {code: unknown}).code) : 'network';

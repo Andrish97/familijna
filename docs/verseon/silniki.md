@@ -99,6 +99,8 @@ Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkc
 
 Migracja `0005_panel_admina.sql` dodaje funkcje kosza z plikami (`get_trash_attachments`, `cleanup_trash`), zgłoszenia z załącznikami (`get_report`, `get_report_attachments`, `get_attachment`) i stronicowane logi (`mail_logs_page`), wyłącznie dla `service_role`. Test w CI `db`. API panelu, dostęp przez Access i wdrożenie opisuje prywatne repozytorium serwera.
 
+Migracja `0006_wykluczenia_panelu.sql` dodaje wykluczenia panelu: tabela wzorców adresów `admin_exclusions` (`*` jako dowolny ciąg, wzorce automatyczne `ci+*@test.verseon.app` i `panel-*@test.verseon.app`), `is_excluded_email`, listy skrzynki i zgłoszeń z parametrem `p_show_excluded` („Pokaż wykluczone”), liczniki bez wykluczonych i funkcje zakładki (`admin_exclusions_list`, `admin_exclusion_add`, `admin_exclusion_remove`), wyłącznie dla `service_role`. Test w CI `db`. Gałąź WIP powiadomień panelu ma migrację 0006: przy scalaniu dostaje numer 0007.
+
 **Testy:** na prawdziwym stagingu, nie na atrapie. `tests/staging/admin.spec.mjs` (Playwright, konfiguracja `tests/staging/playwright.config.mjs`) otwiera admin-test z tokenem Access przebiegu. Test wysyła zgłoszenie z formularza, odpowiada z panelu z załącznikiem, sprawdza mail w skrzynce stagingu i pobranie pliku. Potem usuwa wiadomości przez kosz, zapisuje i przywraca ustawienia oraz filtruje logi. Zrzuty trafiają do `tests/staging/out`, a w workflow do artefaktu. Adres testu to `panel-<przebieg>@test.verseon.app`, bo panel ukrywa adresy `ci+…`. Uruchamia go prywatny workflow „VerseOn · testy stagingu” (zestaw `panel`) na wersji panelu wdrożonej na admin-test. Ścieżkę poczty przychodzącej z załącznikami sprawdza próba funkcji w CI serwera.
 
 ## Migracje bazy

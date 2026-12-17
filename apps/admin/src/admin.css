@@ -111,15 +111,25 @@
   .provider-limit { display: grid; gap: 2px; font-size: 12px; color: var(--text-soft); }
   .provider-limit .inp { width: 110px; }
   .provider-usage { display: grid; gap: 4px; }
-  .usage-bar { display: block; height: 6px; border-radius: 999px; background: var(--w-8); overflow: hidden; }
-  .usage-fill { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
-  .usage-fill.is-high { background: var(--bad-text); }
+  /* Pasek użycia: <progress> bez stylu inline (CSP style-src 'self'). */
+  .usage-bar { display: block; width: 100%; height: 6px; border: 0; border-radius: 999px; background: var(--w-8); overflow: hidden; appearance: none; accent-color: var(--accent); }
+  .usage-bar::-webkit-progress-bar { background: var(--w-8); border-radius: 999px; }
+  .usage-bar::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+  .usage-bar::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
+  .usage-bar.is-high::-webkit-progress-value { background: var(--bad-text); }
+  .usage-bar.is-high::-moz-progress-bar { background: var(--bad-text); }
   .admin-table-wrap { overflow-x: auto; }
   .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .admin-table th { text-align: left; font-size: 11.5px; color: var(--text-muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--w-14); }
   .admin-table td { padding: 7px 8px; border-bottom: 1px solid var(--w-8); vertical-align: top; }
   .admin-num { width: 100px; }
   .admin-table--cd td { vertical-align: middle; }
+  /* Wykluczenia: wzorzec, opis, liczba, akcja po prawej; formularz dodania pod tabelą. */
+  .admin-table-end { width: 1%; white-space: nowrap; text-align: right; }
+  [data-testid="exclusions"] .admin-table td { vertical-align: middle; }
+  .admin-excl-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) auto; gap: 10px; align-items: end; margin-top: 14px; }
+  .admin-excl-form > .field { margin: 0; }
+  .admin-excl-form > .btn { margin-bottom: 1px; }
   .admin-table--cd :is(td, th):not(:first-child) { width: 1%; white-space: nowrap; padding-left: 24px; }
   .admin-table--logs td { font-size: 12.5px; }
   .admin-table--logs :is(td, th):not(:last-child) { width: 1%; white-space: nowrap; padding-right: 22px; }

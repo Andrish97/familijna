@@ -1,7 +1,7 @@
 // Skrzynka wsparcia jak w dawnym panelu (mailbox.js): foldery, lista, rozmowa, zgłoszenia z numerem i statusem, odpowiedź.
 // Odpowiedź wychodzi od razu przez funkcję serwera (bez kolejki), z Reply-To contact@ i numerem zgłoszenia w temacie.
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import {Button, EmptyState, Icon, Modal, SearchField, Select, ToggleGroup, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
+import {Button, Checkbox, EmptyState, Icon, Modal, SearchField, Select, ToggleGroup, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
 import type {Lang, MessageKey} from '@verseon/i18n';
 import {type AttachmentInfo, type Counts, type Folder, type Message, type MessageRow, type Report, type ReportRow, type ThreadMessage,
   errorKey, get, post} from './api';
@@ -42,6 +42,8 @@ export function Mailbox() {
   const [loading, setLoading] = useState(false);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [search, setSearch] = useState('');
+  // „Pokaż wykluczone”: adresy z zakładki „Wykluczenia” (testy) widać w listach tylko na żądanie.
+  const [excluded, setExcluded] = useState(false);
   const [pane, setPane] = useState<Pane>({kind: 'none'});
 
   const loadCounts = useCallback(() => get<{counts: Counts}>('/counts').then(r => setCounts(r.counts), () => {}), []);
@@ -49,11 +51,11 @@ export function Mailbox() {
     setLoading(true);
     try {
       if (view === 'reports') {
-        const r = await get<{rows: ReportRow[]}>('/reports', {status, limit: PAGE, offset: append ? reports.length : 0});
+        const r = await get<{rows: ReportRow[]}>('/reports', {status, limit: PAGE, offset: append ? reports.length : 0, excluded: excluded ? 1 : null});
         setReports(prev => append ? [...prev, ...r.rows] : r.rows);
         setMore(r.rows.length === PAGE);
       } else {
-        const r = await get<{rows: MessageRow[]}>('/messages', {filter: view as Folder, limit: PAGE, offset: append ? rows.length : 0});
+        const r = await get<{rows: MessageRow[]}>('/messages', {filter: view as Folder, limit: PAGE, offset: append ? rows.length : 0, excluded: excluded ? 1 : null});
         setRows(prev => append ? [...prev, ...r.rows] : r.rows);
         setMore(r.rows.length === PAGE);
       }
@@ -62,9 +64,9 @@ export function Mailbox() {
     } finally {
       setLoading(false);
     }
-  }, [view, status, rows.length, reports.length, toast]);
+  }, [view, status, excluded, rows.length, reports.length, toast]);
 
-  useEffect(() => { void load(false); }, [view, status]);
+  useEffect(() => { void load(false); }, [view, status, excluded]);
   useEffect(() => { void loadCounts(); }, [loadCounts]);
   const refresh = () => { void load(false); void loadCounts(); };
 
@@ -95,6 +97,9 @@ export function Mailbox() {
         <div className="mail-list-toolbar">
           <SearchField value={search} onChange={setSearch} placeholder={t('admin.search')} className="mail-search" testId="mail-search" />
           <Button icon="refresh" size="sm" busy={loading} aria-label={t('admin.refresh')} title={t('admin.refresh')} onClick={refresh} />
+        </div>
+        <div className="mail-list-filter" data-testid="show-excluded">
+          <Checkbox checked={excluded} onChange={setExcluded} label={t('admin.showExcluded')} />
         </div>
         {view === 'reports' && (
           <div className="mail-list-filter">
@@ -219,7 +224,7 @@ function MessagePane({id, onChanged, onReport, onCompose, onClosed}: {id: string
       </div>
       <div className="mail-conv-messages">
         <article className={'mail-msg mail-msg-central ' + (inbound ? 'inbound' : 'outbound')}>
-          <MailBody body={msg.body} html={msg.body_html} />
+          <MailBody id={msg.id} body={msg.body} html={msg.body_html} />
           <Attachments list={atts} />
         </article>
       </div>
@@ -290,7 +295,7 @@ function ReportPane({id, onChanged, onCompose}: {id: string; onChanged: () => vo
         {messages.map(m => (
           <article key={m.id} className={'mail-msg ' + (m.direction === 'inbound' ? 'inbound' : 'outbound')} data-testid="thread-message">
             <div className="mail-msg-meta"><span>{m.direction === 'inbound' ? m.from_email : t('admin.to') + ': ' + (m.to_email || '')} · {t(source(m.source))}</span><span>{fmtDate(m.created_at, lang)}</span></div>
-            <MailBody body={m.body} html={m.body_html} />
+            <MailBody id={m.id} body={m.body} html={m.body_html} />
             <Attachments list={attachments.filter(a => a.message_id === m.id)} />
           </article>
         ))}

@@ -491,5 +491,22 @@
   "ws.settings.look": "Вигляд і мова",
   "doc.prev": "Попередній",
   "doc.next": "Наступний",
-  "ws.settings.info": "Інформація"
+  "ws.settings.info": "Інформація",
+  "admin.tab.exclusions": "Винятки",
+  "admin.excl.title": "Виключені адреси",
+  "admin.excl.intro": "Повідомлення та звернення з цих адрес не показуються у скриньці й лічильниках. Зірочка замінює будь-які символи.",
+  "admin.excl.pattern": "Адреса або шаблон",
+  "admin.excl.note": "Опис",
+  "admin.excl.add": "Виключити",
+  "admin.excl.remove": "Видалити",
+  "admin.excl.auto": "автоматично",
+  "admin.excl.count": "{n} повідомлень",
+  "admin.excl.empty": "Винятків немає.",
+  "admin.excl.added": "Виключено: {pattern}",
+  "admin.showExcluded": "Показати виключені",
+  "admin.err.invalid_pattern": "Неправильна адреса або шаблон.",
+  "admin.err.not_removable": "Цей виняток не можна видалити.",
+  "admin.down.title": "Середовище зупинено",
+  "admin.down.text": "Сервер цього середовища не відповідає. Staging вимикається після тестів і вмикається з наступним розгортанням або запуском тестів.",
+  "admin.down.retry": "Спробувати ще раз"
 }

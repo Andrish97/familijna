@@ -1,7 +1,8 @@
 /* global setTimeout, Buffer */
 // Panel admina na prawdziwym stagingu: prawdziwe zgłoszenie z formularza, odpowiedź z panelu z załącznikiem wysłana
-// od razu (bez kolejki) do skrzynki stagingu, kosz, ustawienia maili i logi. Adres testu panel-<przebieg>@test.verseon.app
-// (nie ci+…, bo te panel ukrywa). Poczta stagingu nie wychodzi poza serwer.
+// od razu (bez kolejki) do skrzynki stagingu, kosz, wykluczenia, ustawienia maili i logi. Adres testu
+// panel-<przebieg>@test.verseon.app jest wykluczony (zakładka „Wykluczenia”), więc test włącza „Pokaż wykluczone”.
+// Poczta stagingu nie wychodzi poza serwer.
 import {expect, test} from '@playwright/test';
 import {RUN, call, configured, deleteMails, fn} from './lib.mjs';
 
@@ -28,6 +29,8 @@ test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
   await page.goto('/');
   await expect(page.getByTestId('env')).toHaveText('staging');
   await page.getByTestId('mail-search').locator('input').fill(author);
+  await expect(page.getByTestId('message-row').filter({hasText: ticket})).toHaveCount(0);
+  await page.getByTestId('show-excluded').getByRole('checkbox').check();
   const row = page.getByTestId('message-row').filter({hasText: ticket});
   await expect(row).toHaveCount(1);
   await expect(row).toHaveClass(/unread/);
@@ -93,6 +96,19 @@ test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
     await expect(page.getByTestId('toast')).toContainText('Usunięto');
     await expect(trashed).toHaveCount(n - 1);
   }
+});
+
+test('wykluczenia: wzorce testów automatyczne, własny wzorzec dodany i usunięty', async ({page}) => {
+  await page.goto('/?tab=exclusions');
+  const rows = page.getByTestId('exclusion-row');
+  await expect(rows.filter({hasText: 'panel-*@test.verseon.app'})).toContainText('automatyczne');
+  const own = `wykl-${RUN}@test.verseon.app`;
+  await page.getByTestId('exclusion-pattern').fill(own);
+  await page.getByTestId('exclusion-add').click();
+  await expect(rows.filter({hasText: own})).toHaveCount(1);
+  await page.screenshot({path: `${OUT}/wykluczenia.png`});
+  await rows.filter({hasText: own}).getByTestId('exclusion-remove').click();
+  await expect(rows.filter({hasText: own})).toHaveCount(0);
 });
 
 test('ustawienia maili: dostawcy, licznik i zapis', async ({page}) => {

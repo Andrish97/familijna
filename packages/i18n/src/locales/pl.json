@@ -491,5 +491,22 @@
   "ws.settings.look": "Wygląd i język",
   "doc.prev": "Poprzedni",
   "doc.next": "Następny",
-  "ws.settings.info": "Informacje"
+  "ws.settings.info": "Informacje",
+  "admin.tab.exclusions": "Wykluczenia",
+  "admin.excl.title": "Wykluczone adresy",
+  "admin.excl.intro": "Wiadomości i zgłoszenia z tych adresów nie pokazują się w skrzynce ani w licznikach. Gwiazdka zastępuje dowolny ciąg znaków.",
+  "admin.excl.pattern": "Adres albo wzorzec",
+  "admin.excl.note": "Opis",
+  "admin.excl.add": "Wyklucz",
+  "admin.excl.remove": "Usuń",
+  "admin.excl.auto": "automatyczne",
+  "admin.excl.count": "{n} wiadomości",
+  "admin.excl.empty": "Brak wykluczeń.",
+  "admin.excl.added": "Wykluczono: {pattern}",
+  "admin.showExcluded": "Pokaż wykluczone",
+  "admin.err.invalid_pattern": "Nieprawidłowy adres albo wzorzec.",
+  "admin.err.not_removable": "Tego wykluczenia nie można usunąć.",
+  "admin.down.title": "Środowisko jest zatrzymane",
+  "admin.down.text": "Serwer tego środowiska nie odpowiada. Staging jest wyłączany po testach i włącza się przy następnym wdrożeniu albo przebiegu testów.",
+  "admin.down.retry": "Spróbuj ponownie"
 }

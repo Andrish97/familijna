@@ -491,5 +491,22 @@
   "ws.settings.look": "Appearance and language",
   "doc.prev": "Previous",
   "doc.next": "Next",
-  "ws.settings.info": "Information"
+  "ws.settings.info": "Information",
+  "admin.tab.exclusions": "Exclusions",
+  "admin.excl.title": "Excluded addresses",
+  "admin.excl.intro": "Messages and tickets from these addresses are hidden from the mailbox and the counters. An asterisk stands for any characters.",
+  "admin.excl.pattern": "Address or pattern",
+  "admin.excl.note": "Note",
+  "admin.excl.add": "Exclude",
+  "admin.excl.remove": "Remove",
+  "admin.excl.auto": "automatic",
+  "admin.excl.count": "{n} messages",
+  "admin.excl.empty": "No exclusions.",
+  "admin.excl.added": "Excluded: {pattern}",
+  "admin.showExcluded": "Show excluded",
+  "admin.err.invalid_pattern": "Invalid address or pattern.",
+  "admin.err.not_removable": "This exclusion cannot be removed.",
+  "admin.down.title": "The environment is stopped",
+  "admin.down.text": "The server of this environment does not respond. Staging is stopped after tests and starts again with the next deployment or test run.",
+  "admin.down.retry": "Try again"
 }

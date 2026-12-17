@@ -1,15 +1,15 @@
-// Treść wiadomości i załączniki (dawne attachment-view.js). HTML maila tylko w ramce bez skryptów i bez dostępu do panelu;
-// obrazy zdalne blokuje polityka CSP panelu. Załączniki otwierane krótkotrwałym linkiem (5 min) z funkcji serwera.
+// Treść wiadomości i załączniki (dawne attachment-view.js). HTML maila w ramce bez skryptów i bez dostępu do panelu,
+// jako osobny dokument z funkcji serwera z własną polityką CSP (ramka srcdoc dziedziczyłaby style-src 'self' panelu
+// i łamała style maila). Obrazy zdalne zablokowane. Załączniki otwierane krótkotrwałym linkiem (5 min) z funkcji serwera.
 import {useState} from 'react';
 import {Icon, Modal, useI18n, useToast} from '@verseon/shared-ui';
 import {type AttachmentInfo, attachmentUrl, errorKey} from './api';
 
-const FRAME_STYLE = '<style>:root{color-scheme:light}body{margin:0;padding:12px;font:14px/1.5 system-ui,sans-serif;color:#161b28;background:#fff;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style>';
-
-export function MailBody({body, html}: {body: string; html: string | null}) {
+export function MailBody({id, body, html}: {id: string; body: string; html: string | null}) {
   const {t} = useI18n();
   if (html && html.trim()) {
-    return <iframe className="mail-msg-html-frame" sandbox="" title={t('admin.mailContent')} srcDoc={'<!doctype html><meta charset="utf-8"><base target="_blank">' + FRAME_STYLE + html} data-testid="mail-html" />;
+    return <iframe className="mail-msg-html-frame" sandbox="allow-popups allow-popups-to-escape-sandbox" title={t('admin.mailContent')}
+      src={'/api/messages/html?id=' + encodeURIComponent(id)} data-testid="mail-html" />;
   }
   return <div className="mail-msg-body" data-testid="mail-text">{body || t('admin.noBody')}</div>;
 }
