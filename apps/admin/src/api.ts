@@ -1,3 +1,4 @@
+import type {MessageKey} from '@verseon/i18n';
 // Klient API panelu: ten sam host (admin.verseon.app / admin-test), trasy /api/* za Cloudflare Access.
 // Funkcja serwera odpowiada {ok, ...}; błąd sieci albo ok:false rzuca ApiError z kodem.
 
@@ -75,20 +76,10 @@ export async function attachmentUrl(id: string, download = false): Promise<strin
   return download ? url + '&download=1' : url;
 }
 
-export const ERRORS: Record<string, string> = {
-  network: 'Brak połączenia z serwerem.',
-  forbidden: 'Brak dostępu. Zaloguj się ponownie przez Cloudflare Access.',
-  server_error: 'Serwer nie wykonał operacji. Spróbuj ponownie.',
-  send_failed: 'Żaden dostawca nie przyjął wiadomości. Sprawdź ustawienia maili i logi.',
-  cooldown: 'Blokada czasowa dla tego adresu.',
-  not_report_author: 'W zgłoszeniu można odpowiadać tylko na adres autora.',
-  invalid_body: 'Uzupełnij adres i treść.',
-  file_too_large: 'Plik jest większy niż 10 MB.',
-  attachments_too_large: 'Załączniki razem przekraczają 15 MB.',
-  not_in_trash: 'Najpierw przenieś wiadomość do kosza.',
-  link_expired: 'Link wygasł. Otwórz załącznik ponownie.',
-};
-export const errorText = (e: unknown) => {
+const KNOWN = ['network', 'forbidden', 'server_error', 'send_failed', 'cooldown', 'not_report_author', 'invalid_body', 'file_too_large',
+  'attachments_too_large', 'not_in_trash', 'link_expired'];
+/** Klucz komunikatu błędu (admin.err.*) dla kodu z API. */
+export const errorKey = (e: unknown): MessageKey => {
   const code = e && typeof e === 'object' && 'code' in e ? String((e as {code: unknown}).code) : 'network';
-  return ERRORS[code] || ERRORS.server_error!;
+  return `admin.err.${KNOWN.includes(code) ? code : 'server_error'}` as MessageKey;
 };

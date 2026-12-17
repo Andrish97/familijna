@@ -56,9 +56,10 @@ export function useTheme(): ThemeCtx {
   return useContext(Ctx) ?? {pref: 'auto', theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', setPref: () => {}};
 }
 
-export function ThemeSwitcher({className = ''}: {className?: string}) {
+/** Wybór motywu; iconOnly: sam przycisk z ikoną bieżącego motywu (pasek górny). */
+export function ThemeSwitcher({className = '', iconOnly = false}: {className?: string; iconOnly?: boolean}) {
   const {t} = useI18n();
   const {pref, setPref} = useTheme();
-  return <Select className={className} label={t('theme.label')} value={pref} onChange={v => setPref(v as ThemePref)} testId="theme"
+  return <Select className={className} label={t('theme.label')} value={pref} onChange={v => setPref(v as ThemePref)} testId="theme" iconOnly={iconOnly} minMenuWidth={iconOnly ? 190 : undefined}
     options={THEME_PREFS.map(p => ({value: p, label: t(`theme.${p}`), icon: `theme-${p}`}))} />;
 }

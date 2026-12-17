@@ -7,6 +7,7 @@ interface Props {
   value: string; options: SelectOption[]; onChange: (value: string) => void;
   label?: string; placeholder?: string; disabled?: boolean; className?: string;
   /** Szersza lista niż przycisk (filtr, sortowanie). */ minMenuWidth?: number; testId?: string;
+  /** Przycisk z samą ikoną wybranej opcji (nazwa w podpowiedzi i dla czytnika), bez strzałki. */ iconOnly?: boolean;
 }
 
 /**
@@ -14,7 +15,7 @@ interface Props {
  * (nad nim, gdy brak miejsca). Klawiatura: strzałki, Home, End, Enter/Spacja, Escape, pierwsza litera.
  * Przewinięcie strony zamyka menu (zostałoby w starym miejscu), przewijanie samego menu nie.
  */
-export function Select({value, options, onChange, label, placeholder = '—', disabled = false, className = '', minMenuWidth, testId}: Props) {
+export function Select({value, options, onChange, label, placeholder = '—', disabled = false, className = '', minMenuWidth, testId, iconOnly = false}: Props) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [place, setPlace] = useState<Placement | null>(null);
@@ -83,12 +84,14 @@ export function Select({value, options, onChange, label, placeholder = '—', di
   };
 
   return (
-    <div ref={root} className={['ui-select', className, open ? 'open' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ')} data-testid={testId}>
+    <div ref={root} className={['ui-select', iconOnly ? 'ui-select--icon' : '', className, open ? 'open' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ')} data-testid={testId}>
       <button ref={btn} type="button" className="btn ui-select-btn" disabled={disabled} aria-haspopup="listbox" aria-expanded={open}
-        aria-controls={id} aria-label={label} title={current?.label} onClick={() => (open ? close() : openAt(options.indexOf(current!)))} onKeyDown={onKey}
+        aria-controls={id} aria-label={iconOnly && current ? `${label ? label + ': ' : ''}${current.label}` : label} title={current?.label} onClick={() => (open ? close() : openAt(options.indexOf(current!)))} onKeyDown={onKey}
         aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined}>
-        <span className="ui-select-label">{current?.icon && <Icon name={current.icon} />}{current ? current.label : placeholder}</span>
-        <span className="ui-select-caret"><Icon name="caret-down" animated /></span>
+        {iconOnly && current?.icon ? <Icon name={current.icon} /> : <>
+          <span className="ui-select-label">{current?.icon && <Icon name={current.icon} />}{current ? current.label : placeholder}</span>
+          <span className="ui-select-caret"><Icon name="caret-down" animated /></span>
+        </>}
       </button>
       {open && (
         <div ref={menu} id={id} className="ui-select-menu" role="listbox" aria-label={label} style={placementStyle(place)}>

@@ -1127,6 +1127,9 @@
     min-width: 160px;
     max-width: 100%;
   }
+  /* Sama ikona (Select iconOnly, np. motyw w pasku górnym): kwadratowy przycisk. */
+  .ui-select.ui-select--icon { width: auto; min-width: 0; flex: 0 0 auto; }
+  .ui-select--icon > .ui-select-btn { width: auto; padding: 8px; }
   .ui-select-btn {
     width: 100%;
     display: flex;
