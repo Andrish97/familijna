@@ -119,13 +119,17 @@
   .admin-table th { text-align: left; font-size: 11.5px; color: var(--text-muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--w-14); }
   .admin-table td { padding: 7px 8px; border-bottom: 1px solid var(--w-8); vertical-align: top; }
   .admin-num { width: 100px; }
-  .admin-table--cd { width: auto; min-width: min(100%, 640px); }
-  .admin-table--cd td, .admin-table--cd th { padding-right: 32px; }
+  .admin-table--cd td { vertical-align: middle; }
+  .admin-table--cd :is(td, th):not(:first-child) { width: 1%; white-space: nowrap; padding-left: 24px; }
   .admin-table--logs td { font-size: 12.5px; }
   .admin-table--logs :is(td, th):not(:last-child) { width: 1%; white-space: nowrap; padding-right: 22px; }
   .admin-log-error { color: var(--text-soft); overflow-wrap: anywhere; max-width: 340px; }
   .nowrap { white-space: nowrap; }
+  .admin-logs-head { align-items: center; }
   .admin-logs-head .toggle-group { margin-left: auto; }
+  /* Przełącznik poziomu tej samej wysokości co przycisk obok. */
+  .admin-logs-head .toggle-group, .admin-logs-head > .btn { height: 34px; box-sizing: border-box; }
+  .admin-logs-head .toggle-item, .admin-logs-head .toggle-slider { height: 100%; display: flex; align-items: center; }
   .admin-savebar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 10px 0; }
   .admin-savebar .hint { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; }
 
@@ -140,8 +144,7 @@
     .provider { grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
     .provider-order { grid-row: span 4; align-self: start; }
     .provider-limit, .provider-usage { grid-column: 2; }
-    .admin-table--cd { width: 100%; min-width: 0; }
-    .admin-table--cd td, .admin-table--cd th { padding-right: 8px; }
+    .admin-table--cd :is(td, th):not(:first-child) { padding-left: 8px; }
   }
   @media (max-width: 560px) {
     .admin-title { display: none; }
