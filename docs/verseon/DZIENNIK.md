@@ -25,6 +25,10 @@ Etap A zamknięty z ograniczeniami opisanymi w [karcie](etapy/A-audyty.md).
 - **Produkcja (zgoda właściciela):** migracje 0002–0004 nałożone po świeżej kopii. Poczta konta i jedna sesja włączone. Rejestracja w produkcji nadal zamknięta. Szczegóły w prywatnym dzienniku.
 - **Publiczne `api.verseon.app`:** ta sama bramka co na stagingu (tylko dozwolone ścieżki, CORS dla verseon.app, www i app://verseon). Z zewnątrz: zdrowie 200, ścieżki administracyjne 404, `inbound` bez sekretu 403. Worker poczty wdrożony, Email Routing dla contact@ włączony.
 
+## 2026-12-17 · VO-022 · panel admina na produkcji
+
+Za zgodą właściciela na produkcji są migracja 0005, przeładowanie funkcji i panel na admin.verseon.app (ten sam commit co na stagingu). Publiczne API nie ma tras panelu. Szczegóły w prywatnym dzienniku.
+
 ## 2026-12-17 · VO-027 · etap C: lokalna baza desktopu
 
 Start etapu C ([karta](etapy/C-fundament.md)). Desktop zakłada katalog danych według §16.1 i bazę `database/workspace.sqlite` na wbudowanym `node:sqlite` z Electrona, bez modułów natywnych. Migracje mają rejestr sum, transakcje i ochronę przed starszą aplikacją. Pierwszy schemat to ustawienia, projekty i metadane plików, dostępne przez most `projects`. Vitest 4/4 i smoke Electron (projekt po restarcie, bez sieci i konta) zielone lokalnie. Panel admina działa na stagingu z zielonymi testami na prawdziwym API, produkcja czeka na migrację 0005.

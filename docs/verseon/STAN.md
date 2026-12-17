@@ -15,8 +15,12 @@
 
 ## Następny krok
 
-1. **Panel admina (VO-022):** działa na stagingu (admin-test), DNS i Caddy na serwerze, testy na prawdziwym API zielone (przebieg 50123276539). Produkcja: `migrate` (0005 oczekuje, wymaga zatwierdzenia), potem `prepare` i „aplikacja web” `admin-production` z commitem działającym na admin-test.
-2. **Etap C** ([karta](etapy/C-fundament.md)): VO-027 lokalna baza SQLite z migracjami w procesie głównym desktopu jest w toku (baza, migracja 1, most `projects`, test restartu). Następnie VO-028 ekran projektów w interfejsie, VO-029 magazyn plików. Odbiór etapu: czysta instalacja bez internetu i konta otwiera projekt po restarcie, a web działa niezależnie (§§16–17, 20–23).
+Panel admina (VO-022) działa na produkcji od 2026-12-17 (admin.verseon.app, migracja 0005, testy na prawdziwym API stagingu zielone). Polecenia właściciela z 2026-12-17, w tej kolejności:
+
+1. **Silnik testów osobno od wdrażania (jak w poprzednim projekcie).** Testy uruchamiane osobno i punktowo, dla tego, co się zmieniło. Wdrożenie nie powtarza testów, które przeszły dla tego commita. Dziś „aplikacja web” i „API stagingu” robią próby przy każdym wdrożeniu: wyciągnąć je do osobnego silnika testów, a wdrożenie oprzeć na wyniku testów commita.
+2. **Strona 404 i przekierowania** jak w poprzednim projekcie: tagi języka w adresach i mapa przekierowań (wzorzec w historii repozytoriów, rewizja `eeb2337f` strony i Worker strony). Stron jest mniej, ale powroty i przekierowania mają działać tak samo.
+3. **Strona główna (index):** informacje o systemie, pobranie aplikacji, otwarcie aplikacji web po zalogowaniu. Do tego **polityka prywatności** i **instrukcja**.
+4. **Etap C** ([karta](etapy/C-fundament.md)): VO-027 lokalna baza na main (CI zielone na trzech systemach), dalej VO-028 ekran projektów, VO-029 magazyn plików.
 
 **Po stronie właściciela:** akceptacja [ADR-011](decyzje/011-logowanie-desktop.md) (logowanie w aplikacji przez przeglądarkę systemową). Profil BuyCoffee (VO-006) właściciel przygotuje razem z przyciskiem wsparcia.
 
