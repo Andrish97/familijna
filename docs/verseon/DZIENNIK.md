@@ -9,6 +9,7 @@
 - **Logowanie w aplikacji desktopowej** przez przeglądarkę systemową i powrót na 127.0.0.1 ([ADR-011](decyzje/011-logowanie-desktop.md), proponowana). Testy jednostkowe, e2e i smoke Electrona zielone.
 - **CI:** zadanie `db` było czerwone od 0004 (brak `auth.jwt()` w czystym obrazie). Dodano zaślepkę, [CI](https://github.com/Andrish97/verseon/actions/runs/49997012214) zielone.
 - **Produkcja (zgoda właściciela):** migracje 0002–0004 nałożone po świeżej kopii. Poczta konta i jedna sesja włączone. Rejestracja w produkcji nadal zamknięta. Szczegóły w prywatnym dzienniku.
+- **Publiczne `api.verseon.app`:** ta sama bramka co na stagingu (tylko dozwolone ścieżki, CORS dla verseon.app, www i app://verseon). Z zewnątrz: zdrowie 200, ścieżki administracyjne 404, `inbound` bez sekretu 403. Worker poczty wdrożony, Email Routing dla contact@ włączony.
 
 ## 2026-12-17 · VO-022 · CAPTCHA, strony kont, jedna sesja; zamknięcie etapów 0 i B
 

@@ -9,12 +9,13 @@
 - **Fundament:** przestrzeń robocza, `shared-ui` z galerią `#/ui`, Electron, testy jednostkowe, e2e i zrzuty, wydania i prywatne instalatory na trzech systemach.
 - **Środowiska:** staging na żądanie za Access, produkcja z nocnymi kopiami w osobnym zasobniku, migracje z rejestrem (produkcja w wersji 0004 od 17 grudnia), wdrażanie strony z powrotem.
 - **Konta (VO-022):** logowanie nazwą albo adresem z CAPTCHA, rejestracja, reset, zmiana adresu, usunięcie konta, maile konta w trzech językach, jedna sesja na konto ([ADR-010](decyzje/010-jedna-sesja.md)), strony `/login/` i `/account/`, motyw. W produkcji poczta konta i jedna sesja są włączone od 17 grudnia, a rejestracja pozostaje zamknięta.
-- **Wsparcie:** okno „Kontakt” z potwierdzeniem mailem, funkcja `/inbound` i Worker poczty contact@ (kod i próby gotowe).
+- **Wsparcie:** okno „Kontakt” z potwierdzeniem mailem. Poczta na contact@verseon.app trafia przez Email Routing i Worker do funkcji `/inbound` i do bazy (od 17 grudnia w produkcji).
+- **Publiczne API produkcji:** `api.verseon.app` przez bramkę serwera, tylko dozwolone ścieżki.
 - **Aplikacja desktopowa:** logowanie przez przeglądarkę systemową ([ADR-011](decyzje/011-logowanie-desktop.md), proponowana).
 
 ## Następny krok
 
-1. Zaległości VO-022: publiczny `api.verseon.app` (bramka produkcji jak api-test, bez Access, tylko dozwolone ścieżki, z `/functions/v1/inbound`). Potem workflow Cloudflare `inbound`, `prepare` i próba wysyłki na adres właściciela przez formularz kontaktu. Zakładki panelu admina: ustawienia maili i skrzynka (wzór `mailbox.js` w historii serwera). Odpowiedzi z panelu wysyłane od razu, bez kolejki (polecenie właściciela). Kanał aktualizacji desktopu zostaje w etapie K ([karta bazy](etapy/01-baza.md), VO-014).
+1. Zaległości VO-022: uwierzytelnienie domeny w Brevo (DKIM) i `include:spf.brevo.com` w SPF, bez tego maile konta mogą trafiać do spamu. Zakładki panelu admina: ustawienia maili i skrzynka (wzór `mailbox.js` w historii serwera, `401428d3:admin-panel/`). Odpowiedzi z panelu wysyłane od razu, bez kolejki (polecenie właściciela). Wdrożenie web na produkcję (strona kontaktu i logowania) po zgodzie właściciela. Kanał aktualizacji desktopu zostaje w etapie K (VO-014).
 2. Etap A według [planu](PLAN.md): A1–A2 inwentaryzacja usług, A3 edytor Makietki i wtyczka (`remoteapi`), A4 konwerter (`os-to-vb`) i mapowania wersetów, A5 pomiary okien wyjść i połączeń.
 
 **Po stronie właściciela:** decyzja o powłoce okna z ADR-009 (pasek tytułu albo bez niego, dopiero przed etapem C), klucz odszyfrowania kopii albo zgoda na nowy klucz (VO-008), uzupełnienie profilu BuyCoffee i link (VO-006), akceptacja ADR-011.
