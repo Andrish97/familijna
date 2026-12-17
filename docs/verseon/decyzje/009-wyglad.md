@@ -25,17 +25,16 @@ Propozycja do akceptacji przed etapem C:
 - **Wejście do modułów z bocznej szyny ikon** (plan, Biblia, pieśni, biblioteka, edytor widoków, ustawienia), z podpowiedzią i skrótem klawiszowym. Szyna jest też miejscem przeciągania okna.
 - **Skala:** elementy mniejsze niż w galerii web, docelowe wymiary ustalamy na makiecie głównego ekranu operatora.
 
-## Układ ekranu operatora (polecenie właściciela 2026-12-17)
-Zastępuje propozycję bocznej szyny ikon jako głównego wejścia do modułów.
+## Układ ekranu operatora: według specyfikacji 1.6
+Obowiązuje §3.1 specyfikacji (główny widok roboczy) i §2.3 (moduły). Bez własnych wariantów:
+- **Górny pasek:** nawigacja i ustawienia oraz cztery tryby: Biblia, Pieśni, Ogłoszenia, Multimedia.
+- **Lewy panel: plany**, zwijany, z regulacją szerokości. Plan jest opcjonalny.
+- **Środek: bieżący tryb**: wyszukiwanie, nawigacja, przygotowanie treści, edycja, kontrolki odtwarzania.
+- **Prawy panel: karty aktywnych zwykłych wyjść**, na każdej dwa prawdziwe podglądy: **Następnie** (po lewej) i **Teraz** (po prawej), ze stanem i sterowaniem (§3.3). Widoki OBS są w module Widoki.
+- **Moduły** (§2.3): Wyświetlanie (powyższy widok), Zasoby, Widoki (definicje, przypisania, edytor graficzny), Piloty, Synchronizacja, Ustawienia.
+- Zaznaczenie przygotowuje podgląd, Enter wyświetla (§3.1, §3.2).
 
-- **Lewa kolumna: plan.** Przy węższym oknie plan chowa się pod przycisk i otwiera nad treścią.
-- **Środek: przełącznik poczwórny i 4 widoki robocze.** Jeden przełącznik z czterema pozycjami zmienia widok w środku. Które 4 widoki: do potwierdzenia przez właściciela (propozycja: Biblia, Pieśni, Ogłoszenia, Multimedia, §§5–8).
-- **Prawa kolumna: widoki wyświetlania, po dwa na każde wyjście.** Górny pokazuje to, co jest teraz na wyjściu (emisja). Dolny pokazuje to, co się wyświetli po następnym kroku (podgląd). Zmiana podglądu nie zmienia emisji (kryterium etapu D).
-- **Pozostałe moduły** (np. biblioteka, ustawienia, menedżer widoków) są schowane pod przyciskami i otwierają się na całe okno.
-- **Edytor widoku** jest częścią menedżera widoków, a nie osobnym modułem.
-- **Widoki wyświetlania to nie to samo co menedżer widoków.** Widoki wyświetlania (prawa kolumna) pokazują bieżącą emisję na wyjściach. Menedżer widoków to miejsce, w którym tworzy się i edytuje układy (szablony) widoków.
-
-Do potwierdzenia: pasek tytułu okna (bez paska albo systemowy) i lista 4 widoków w środku.
+Propozycja bocznej szyny ikon jest wycofana, bo specyfikacja kładzie nawigację i tryby w górnym pasku. Do decyzji właściciela zostaje tylko, czy systemowy pasek tytułu okna zastąpić tym górnym paskiem (przyciski okna w rogu, przeciąganie za pasek).
 
 ## Pasek systemu (macOS, Windows)
 - **macOS:** pasek menu u góry ekranu (z jabłkiem) jest zawsze i należy do systemu, nie do okna. Według wytycznych Apple aplikacja daje w nim menu: VerseOn (O programie, Ustawienia ⌘,, Ukryj, Zakończ ⌘Q), Edycja (wytnij, kopiuj, wklej; bez niej nie działają skróty w polach), Widok, Okno, Pomoc. Tam dokładamy wejścia do modułów ze skrótami ⌘1…⌘6. Pasek tytułu okna można schować, a przyciski okna zostają w rogu.
