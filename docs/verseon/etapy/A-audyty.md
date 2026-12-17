@@ -8,7 +8,7 @@ Cel z §26 specyfikacji 1.6: przed etapem C wiedzieć, co z wspólnych komponent
 |---|---|---|
 | VO-023 | A1–A2 · inwentaryzacja komponentów i usług: zależności, licencja, test, decyzja | do sprawdzenia (2026-12-17) |
 | VO-024 | A3 · model edytora Makietki i wtyczki VisioBible Remote API wobec widoków | planowane |
-| VO-025 | A4 · konwerter i mapowania wersetów na legalnych próbkach | planowane |
+| VO-025 | A4 · konwerter i mapowania wersetów na legalnych próbkach | w toku: konwerter pieśni sprawdzony, mapowania wersetów bez materiału |
 | VO-026 | A5 · Electron, adaptery prezentacji, P2P i TURN według szablonu próby | planowane |
 
 ## A1–A2 · komponenty i usługi (VO-023)
@@ -56,3 +56,27 @@ Zależności w paczce uruchomieniowej: tylko React i React DOM (MIT) oraz pakiet
 - Ryzyka na dalsze etapy: Realtime i połączenia (I), wydajność okien wyjść i mediów w Electron (A5), wysyłka maili bez uwierzytelnionej domeny (Brevo).
 
 Powtórzenie: wersje z `package-lock.json` i `verseon/stack/compose.yaml` (repozytorium serwera), `npm audit --omit=dev`, testy z [silników pracy](../silniki.md).
+
+## A4 · konwerter i mapowania wersetów (VO-025)
+
+**Źródło:** publiczne repozytorium `Andrish97/os-to-vb`, rewizja `6b8185a` z 11 grudnia 2026. Konwerter przenosi śpiewniki z OpenSong do modułów pieśni VisioBible (`.vbm`). Strona działa w przeglądarce, Worker Cloudflare zapisuje pracę i woła AI (zasób poza VerseOn, nie zmieniamy go).
+
+**Próba:** `npm ci && npm test` (Node 22, `@xmldom/xmldom` 0.9): **23/23 testy zielone** na danych syntetycznych z testów. Przypadki obejmują:
+- znaczniki części (`[V1]`, `[C]`, `[V1/2]`, błędne `[CCCV1]`), kolejność z pola `presentation` z poprawką literówek i części pominiętych w kolejności;
+- numer z tytułu bez psucia „Psalm 23”, akordy, komentarze, etykiety „Ref.:”, `|` jako nowy wers i `||` jako nowy slajd, podział długich linii;
+- pieśni dwujęzyczne, wykrywanie języka, ujednolicenie powtórzeń, duplikaty w śpiewniku, BOM i puste pieśni;
+- zapis `.vbm`: według opisu w `site/js/vbm.js` odczyt i ponowny zapis plików programu dają identyczne bajty.
+
+**Ocena wobec §6 (pieśni) i kryterium etapu F:**
+
+| Operacja | Wynik | Decyzja |
+|---|---|---|
+| Import (OpenSong → części z nazwami i kolejnością) | spełnia: kolejność zwrotek, powtórzenia i wersje zachowane, każda wątpliwość to ostrzeżenie do akceptacji | **dostosuj**: parser `convert.js` przenieść jako moduł importu pieśni w etapie F, bez Workera i AI |
+| Eksport (`.vbm` dla VisioBible) | spełnia dla jednego formatu docelowego | dostosuj: eksport jako osobny adapter, format VerseOn zdefiniuje etap C |
+| Podział (wersy, slajdy, długie linie) | spełnia, reguły opisane testami | zostaw logikę, progi do ustawień operatora |
+| Scalanie (duplikaty, wiele zwrotek w części) | wykrywa duplikaty, scalania pieśni nie ma | do zaprojektowania w etapie F |
+| Brak tłumaczenia nie przesuwa części | pieśni dwujęzyczne rozpoznane, przypadek brakującego tłumaczenia nie ma osobnego testu | dopisać test przy przeniesieniu |
+
+**Licencja:** repozytorium nie ma pliku licencji. Kod jest właściciela, więc przeniesienie do VerseOn wymaga tylko jego decyzji. Próbki śpiewników do odbioru etapu F muszą mieć prawo do użycia (teksty własne albo w domenie publicznej). Do etapu D wystarczają dane syntetyczne z testów.
+
+**Mapowania wersetów:** w `os-to-vb` ich nie ma. Materiał może być we wtyczce `remoteapi` (A3) albo w repozytorium `bible-plans`. Do odbioru A4 brakuje: przeglądu tych źródeł i próby mapowania na legalnej próbce (przekład w domenie publicznej, np. Biblia Gdańska z 1632 r.).
