@@ -4,7 +4,7 @@
 
 ## 2026-12-17 · VO-022 · krok 6b: logowanie, jedno „Zaloguj się”
 
-Logowanie było krzywe, bo siatka `.auth-body` z poprzedniego projektu środkowała korzeń React zamiast karty. Teraz `#root` nie tworzy osobnej komórki, karta stoi na środku, a stopka na dole. „Zaloguj się” zostało tylko na pasku górnym strony głównej (wcześniej było trzy razy). Ikony w przyciskach mają odstęp od napisu. Nowa scena zrzutów `login`. „?” otwiera rozdział instrukcji dla bieżącego miejsca (pole `manual` w mapie stron, jak `manualHref` w poprzednim projekcie): na logowaniu i stronach kont rozdział „Konto”, z „Wstecz” z powrotem. Zrzuty obejrzane, e2e 33/33.
+Logowanie było krzywe, bo siatka `.auth-body` z poprzedniego projektu środkowała korzeń React zamiast karty. Teraz `#root` nie tworzy osobnej komórki, karta stoi na środku, a stopka na dole. „Zaloguj się” zostało tylko na pasku górnym strony głównej (wcześniej było trzy razy). Ikony w przyciskach mają odstęp od napisu. Nowa scena zrzutów `login`. „?” otwiera rozdział instrukcji dla bieżącego miejsca (pole `manual` w mapie stron, jak `manualHref` w poprzednim projekcie): na logowaniu i stronach kont rozdział „Konto”, z „Wstecz” z powrotem. Strefy bezpieczne jak w poprzednim projekcie: `viewport-fit=cover` i meta paska stanu w stronie i panelu, bo bez tego odstępy `env(safe-area-inset-*)` we wspólnych stylach były zerowe. Zrzuty obejrzane, e2e 33/33.
 
 ## 2026-12-17 · VO-022 · regulamin i polityka w układzie instrukcji
 
