@@ -75,12 +75,12 @@ test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
     await page.getByTestId('folder-' + folder).click();
     await page.getByTestId('mail-search').locator('input').fill(author);
     const mine = page.getByTestId('message-row').filter({hasText: author});
-    for (let n = await mine.count(); n > 0; n--) {
-      await mine.first().click();
-      await page.getByTestId('trash').click();
-      await expect(page.getByTestId('toast')).toContainText('kosza');
-      await expect(mine).toHaveCount(n - 1);
-    }
+    // Jedna wiadomość testu w każdym folderze: zgłoszenie w odebranych, odpowiedź w wysłanych.
+    await expect(mine).toHaveCount(1);
+    await mine.first().click();
+    await page.getByTestId('trash').click();
+    await expect(page.getByTestId('toast')).toContainText('kosza');
+    await expect(mine).toHaveCount(0);
   }
   await page.getByTestId('folder-trash').click();
   await page.getByTestId('mail-search').locator('input').fill(author);
