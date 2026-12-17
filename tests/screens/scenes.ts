@@ -25,6 +25,14 @@ export const SCENES: Scene[] = [
   {id: 'manual', path: '/manual/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},
   {id: 'privacy', path: '/privacy/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},
   {id: 'terms', path: '/terms/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/']},
+  {
+    id: 'login',
+    path: '/login/',
+    sources: ['apps/web/src/account/', 'apps/web/src/app.css', 'packages/shared-styles/', 'packages/i18n/'],
+    prepare: async page => {
+      await page.route('https://challenges.cloudflare.com/**', r => r.fulfill({contentType: 'text/javascript', body: 'window.turnstile={render(){return "w"},reset(){},remove(){}}'}));
+    },
+  },
   {id: 'not-found', path: '/nie-ma/', sources: ['apps/web/src/site/', 'apps/web/worker/', 'packages/core/src/nav.ts', 'packages/i18n/']},
   {id: 'start', path: '/app/', session: true, sources: ['apps/web/src/App.tsx', 'apps/web/src/Gallery.tsx', 'apps/web/src/app.css', 'packages/shared-styles/', 'packages/i18n/']},
   {

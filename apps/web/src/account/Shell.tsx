@@ -23,7 +23,7 @@ export function AuthShell({children, wide = false, testId, lang = true}: {childr
   return (
     <WindowGuard rule={lang ? AUTH_GUARD : undefined} onBack={() => navigate(sitePath(back))}>
       <div className="auth-corner auth-corner--left">
-        <a className="btn sm" href={sitePath(back)} data-testid="auth-back"><Icon name="arrow-left" />{t(lang ? 'auth.backHome' : 'nav.page.app')}</a>
+        <a className="btn sm" href={sitePath(back)} data-testid="auth-back"><Icon name="arrow-left" /><span>{t(lang ? 'auth.backHome' : 'nav.page.app')}</span></a>
       </div>
       {lang && <div className="auth-corner auth-corner--right"><ThemeSwitcher className="lang-pick" iconOnly /><LangSwitcher className="lang-pick" iconOnly /></div>}
       <main className={'auth-shell' + (wide ? ' auth-shell--wide' : '')} data-testid={testId}>{children}</main>

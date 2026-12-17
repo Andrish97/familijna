@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · krok 6b: logowanie, jedno „Zaloguj się”
+
+Logowanie było krzywe, bo siatka `.auth-body` z poprzedniego projektu środkowała korzeń React zamiast karty. Teraz `#root` nie tworzy osobnej komórki, karta stoi na środku, a stopka na dole. „Zaloguj się” zostało tylko na pasku górnym strony głównej (wcześniej było trzy razy). Ikony w przyciskach mają odstęp od napisu. Nowa scena zrzutów `login`. Zrzuty obejrzane, e2e 32/32.
+
 ## 2026-12-17 · VO-022 · regulamin i polityka w układzie instrukcji
 
 Polecenie właściciela: regulamin i polityka mają wyglądać jak instrukcja, a strefa bez logowania używa stron, aplikacja tylko okien. Układ instrukcji z poprzedniego projektu trafił do `shared-ui` (`DocLayout`) i `shared-styles` (`.doc-*`): spis rozdziałów, jeden rozdział naraz, poprzedni i następny, szuflada na telefonie. Na stronach polityka i regulamin są tylko w stopce, a instrukcja na pasku. W aplikacji polityka i regulamin są w oknie Ustawień („Informacje”), a w desktopie mają natywne okna. Przy okazji z kroku 6b: stopka stoi na dole każdej krótkiej strony (`#root` jako kolumna), a pasek strony na telefonie mieści się w jednym wierszu (napisy przycisków chowają się do ikon). Zrzuty obejrzane (desktop i telefon, trzy języki), e2e 32/32, desktop 6/6. Zapis w [ADR-014](decyzje/014-strony-i-aplikacja-web.md).

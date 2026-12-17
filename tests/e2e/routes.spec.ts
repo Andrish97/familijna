@@ -77,7 +77,8 @@ const SESSION = () => localStorage.setItem('verseon.session', JSON.stringify({ac
 
 test('strona główna tylko bez logowania; aplikacja po zalogowaniu, bez sesji logowanie z powrotem', async ({page}) => {
   await page.goto('/pl/');
-  await expect(page.getByTestId('hero-login')).toHaveAttribute('href', /^\/pl\/login\/\?next=%2Fapp%2F/);
+  await expect(page.getByTestId('login-link')).toHaveAttribute('href', /^\/pl\/login\/\?next=%2Fapp%2F/);
+  await expect(page.getByRole('link', {name: 'Zaloguj się'})).toHaveCount(1);
   await page.goto('/pl/app/');
   await expect(page).toHaveURL(/\/pl\/login\/\?next=%2Fapp%2F$/);
   await expect(page.getByTestId('auth-back')).toHaveAttribute('href', '/pl/');

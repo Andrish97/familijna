@@ -74,7 +74,7 @@ function OsButtons() {
       <div className="cluster" data-testid="os-buttons">
         {OSES.map(o => {
           const href = DOWNLOADS[o];
-          const label = <><Icon name="download" />{OS_LABEL[o]}{o === os && <span className="badge badge--muted">{t('home.download.yours')}</span>}</>;
+          const label = <><Icon name="download" /><span>{OS_LABEL[o]}</span>{o === os && <span className="badge badge--muted">{t('home.download.yours')}</span>}</>;
           return href
             ? <a key={o} className={'btn' + (o === os ? ' gold' : '')} href={href}>{label}</a>
             : <button key={o} type="button" className={'btn' + (o === os ? ' gold' : '')} disabled>{label}</button>;
@@ -138,8 +138,8 @@ export function HomePage() {
           <h1 className="site-title">{t('home.title')}</h1>
           <p className="site-lead">{t('home.lead')}</p>
           <div className="cluster">
-            <a className="btn gold" href={nav.link('login', {next: '/app/'})} data-testid="hero-login"><Icon name="person" />{t('home.cta.login')}</a>
-            <a className="btn" href="#download"><Icon name="download" />{t('home.cta.download')}</a>
+            {/* „Zaloguj się” jest tylko na pasku górnym (każdy przycisk w jednym miejscu). */}
+            <a className="btn gold" href="#download"><Icon name="download" /><span>{t('home.cta.download')}</span></a>
           </div>
           <p className="callout callout--info site-status">{t('home.status')}</p>
         </section>
@@ -163,7 +163,6 @@ export function HomePage() {
           <article className="card site-feature">
             <h2>{t('home.web.title')}</h2>
             <p className="hint">{t('home.web.text')}</p>
-            <div className="cluster"><a className="btn" href={nav.link('login', {next: '/app/'})}>{t('home.cta.login')}</a></div>
           </article>
         </section>
       </main>
@@ -257,7 +256,7 @@ export function NotFoundPage() {
             <h1 className="block-title">{t('notFound.title')}</h1>
             <p className="block-text">{t('notFound.text')}</p>
             <div className="cluster cluster--center">
-              <a className="btn gold" href={nav.path('home')} data-testid="not-found-home"><Icon name="home" />{t('nav.page.home')}</a>
+              <a className="btn gold" href={nav.path('home')} data-testid="not-found-home"><Icon name="home" /><span>{t('nav.page.home')}</span></a>
               <a className="btn" href={nav.path('manual')}>{t('nav.page.manual')}</a>
             </div>
           </div>

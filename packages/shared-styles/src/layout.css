@@ -533,6 +533,8 @@
     /* dół: strefę paska gestów bierze stopka */
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }
+  /* Korzeń React nie jest osobną komórką siatki: karta i stopka są jej komórkami jak w poprzednim projekcie. */
+  .auth-body > #root { display: contents; }
   .auth-shell { width: min(520px, 92vw); padding: 18px; }
   /* Treść karty: marka, formularz (pola na całą szerokość), podpowiedź. */
   /* Znak słowny w zapisie z nazwy (VerseOn), bez wersalików. */
