@@ -33,6 +33,7 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `npm run package -w @verseon/desktop -- --dir` | Spakowana aplikacja bez instalatora. Ścieżkę pliku podaje `node apps/desktop/scripts/packaged-path.mjs`, a `VERSEON_APP_PATH` uruchamia na niej ten sam smoke |
 | `npm run package:desktop` | Instalatory bieżącego systemu: NSIS (Windows x64, arm64), DMG i ZIP (macOS x64, arm64), AppImage i deb (Linux x64) |
 | `npm run check` | Lint, typy, testy jednostkowe, build i e2e |
+| `node tests/perf/a5-electron.mjs [n]` | Pomiar A5 po `build:desktop` (na Linuksie pod `xvfb-run`): start, pamięć, dwa okna wyjść, opóźnienie zmiany treści, luki klatek. Wynik JSON |
 
 Sceny zrzutów opisuje `tests/screens/scenes.ts`: identyfikator, adres i pliki źródłowe. Nowy widok lub okno dostaje nową scenę. Dane w testach są wyłącznie syntetyczne.
 

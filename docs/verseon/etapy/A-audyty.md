@@ -9,7 +9,7 @@ Cel z §26 specyfikacji 1.6: przed etapem C wiedzieć, co z wspólnych komponent
 | VO-023 | A1–A2 · inwentaryzacja komponentów i usług: zależności, licencja, test, decyzja | do sprawdzenia (2026-12-17) |
 | VO-024 | A3 · model edytora Makietki i wtyczki VisioBible Remote API wobec widoków | do sprawdzenia (2026-12-17): wtyczka przejrzana, Makietka bez odczytu formatu |
 | VO-025 | A4 · konwerter i mapowania wersetów na legalnych próbkach | do sprawdzenia (2026-12-17): konwerter 23/23, mapy numeracji spójne |
-| VO-026 | A5 · Electron, adaptery prezentacji, P2P i TURN według szablonu próby | planowane |
+| VO-026 | A5 · Electron, adaptery prezentacji, P2P i TURN według szablonu próby | w toku: okna wyjść zmierzone w kontenerze, Tauri, P2P i TURN bez pomiaru |
 
 ## A1–A2 · komponenty i usługi (VO-023)
 
@@ -121,3 +121,36 @@ Do odbioru etapu E zostaje: test na tekście przekładu w domenie publicznej (np
 **Uwagi:** wtyczka nie ma testów automatycznych w repozytorium (komentarz w kodzie wspomina testy w Node, plików nie ma). Katalog `strumien/` zawiera segmenty HLS próbki ogłoszeń. Licencja krojów jest w `i/czcionki/LICENCJA.txt`.
 
 **Makietka:** łączniki Makietki w tej sesji często się rozłączały, a odczyt specyfikacji formatu (`get_format_spec`) nie został wykonany. Model Makietki (strony, tabele danych, serie stron) porównać przy projekcie edytora widoków w etapie D. Do tego czasu wzorcem jest model ujęć wtyczki, który korzysta z tych samych krojów.
+
+## A5 · Electron i okna wyjść (VO-026)
+
+Próba według [szablonu](../szablony/proba.md).
+
+**Pytanie:** czy Electron ([ADR-008](../decyzje/008-desktop-electron.md)) utrzyma okno sterowania i dwa okna wyjść 1920×1080 z różną treścią w budżecie pamięci i opóźnienia, bez gubienia klatek animacji?
+
+**Progi** (ustalone w tej sesji przed uruchomieniem, zapisane razem z wynikiem): start ciepły ≤ 2000 ms; pamięć wszystkich procesów przy trzech oknach ≤ 1000 MB; zmiana treści widoczna w klatce p95 ≤ 50 ms; luki klatek ponad 33,4 ms ≤ 1 %; oba wyjścia pokazują różne treści. Przerwanie: awaria procesu albo brak klatek.
+
+**Powtarzalność:** commit z tej zmiany, Electron 45.7.0, kontener Linux bez GPU (renderowanie programowe), wirtualny ekran Xvfb 4000×2400, 4 rdzenie. Skrypt `tests/perf/a5-electron.mjs`: `npm run build:desktop`, potem `xvfb-run -a -s "-screen 0 4000x2400x24" node tests/perf/a5-electron.mjs 5`. Dane syntetyczne. 5 powtórzeń, w każdym 100 zmian treści na każde z dwóch wyjść i animacja kwadratu przez cały pomiar.
+
+### Wyniki
+
+| Wariant | Warunki | Pomiar i jednostka | Odchylenia | Dowód |
+|---|---|---|---|---|
+| Start do pierwszego okna | 5 uruchomień | 250–322 ms (ciepły), 10 140 ms (pierwszy, zimna pamięć dysku) | pierwsze uruchomienie po buildzie | wynik skryptu |
+| Pamięć | okno sterowania + 2 wyjścia 1920×1080, 6 procesów | 708–719 MB | stabilna między powtórzeniami | `app.getAppMetrics()` |
+| Zmiana treści do klatki | 200 zmian na powtórzenie | p50 33 ms, p95 34–35 ms (czas do drugiej klatki po zmianie, razem z wywołaniem z Playwright) | brak | wynik skryptu |
+| Luki klatek | ok. 800 klatek na powtórzenie | 0 % luk ponad 33,4 ms | brak | wynik skryptu |
+| Różne treści na wyjściach | każde powtórzenie | tak | brak | wynik skryptu |
+| CPU | jedna próbka `getAppMetrics` | niewiarygodne (0 %, pierwsza próbka po starcie) | metoda do poprawy | — |
+
+### Wniosek
+
+Wszystkie progi są spełnione w kontenerze. Wynik nie przenosi się na prawdziwy sprzęt, bo brakuje:
+- GPU i kilku fizycznych monitorów (przypisanie okna do ekranu, pełny ekran, odpięcie ekranu);
+- mediów (wideo z dźwiękiem, §8);
+- poprawnego pomiaru CPU (próbki w odstępach);
+- porównania z Tauri na tych samych plikach i sprzęcie, którego wymaga plan;
+- adapterów prezentacji i OBS;
+- połączeń P2P i TURN, do których potrzebne są dwa urządzenia i serwer TURN.
+
+Następna próba: ten sam skrypt na komputerze właściciela z dwoma monitorami (Electron) i wariant Tauri. Pomiar WebRTC między dwoma oknami lokalnie, potem przez TURN, gdy powstanie serwer w etapie I. Do tego czasu ADR-008 bez zmian.
