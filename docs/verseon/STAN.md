@@ -24,7 +24,7 @@ Panel admina (VO-022) działa na produkcji od 2026-12-17. Polecenia i uwagi wła
 | 3 | Staging: web z Workerem strony i panel z main, „testy stagingu” `auto` (pierwszy przebieg potwierdza krok 1 i 2) | zrobione: commit `f3fa8e1` na test.verseon.app i admin-test, testy stagingu zielone we wszystkich zestawach |
 | 4 (następny) | Desktop: pasek aplikacji jako pasek tytułu (zrobione w kodzie: macOS bez znaku, Windows i Linux ze znakiem), ustawienia i instrukcja jako natywne okna systemowe; web i desktop różnią się jak najmniej | do zrobienia |
 | 5 | Panel admina: tylko komputer albo duży tablet, PWA z powiadomieniami jak w poprzednim projekcie (Web Push). PWA strony bez powiadomień (manifest jest, brakuje service workera) | do zrobienia |
-| 6 | Logowanie w desktopie w oknie aplikacji z prawdziwą stroną (nowy ADR w miejsce odrzuconej ADR-011), jedna sesja w desktopie | do zrobienia |
+| 6 | Logowanie w desktopie (nowy ADR do akceptacji właściciela w miejsce odrzuconej ADR-011, kierunek w jej sekcji „Odrzucenie”): małe okienko w aplikacji z formularzem, które woła istniejące funkcje kont; token Turnstile z małego przezroczystego widoku strony verseon.app (staging test.verseon.app) pod okienkiem, przekazany wąskim kanałem, osobna sesja, bez mostu i Node. Na stronie web zostaje zwykła strona logowania. Jedna sesja w desktopie. Smoke Electrona i próba na stagingu | do zrobienia |
 | 7 | Produkcja kroków 2–6 po zgodzie właściciela. Commit `f3fa8e1` jest gotowy do produkcji (staging i testy zielone) | czeka na zgodę |
 | 8 | Etap C ([karta](etapy/C-fundament.md)): VO-028 ekran projektów, VO-029 magazyn plików | do zrobienia |
 | później | Adresy instalatorów przy pierwszym wydaniu; pełne treści stron; profil BuyCoffee z przyciskiem wsparcia (właściciel) | |
