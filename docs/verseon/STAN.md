@@ -15,10 +15,10 @@
 
 ## Następny krok
 
-1. Zaległości VO-022: uwierzytelnienie domeny w Brevo (DKIM) i `include:spf.brevo.com` w SPF, bez tego maile konta mogą trafiać do spamu. Zakładki panelu admina: ustawienia maili i skrzynka (wzór `mailbox.js` w historii serwera, `401428d3:admin-panel/`). Odpowiedzi z panelu wysyłane od razu, bez kolejki (polecenie właściciela). Wdrożenie web na produkcję (strona kontaktu i logowania) po zgodzie właściciela. Kanał aktualizacji desktopu zostaje w etapie K (VO-014).
+1. Zaległości VO-022: Brevo odrzuca klucz z serwera (HTTP 401, prawdopodobnie lista dozwolonych IP), więc maile konta w produkcji nie wychodzą. Po poprawce właściciela: operacje VPS `brevocheck` i `brevodomain`, rekordy DKIM w DNS i `include:spf.brevo.com` w SPF. Zakładki panelu admina: ustawienia maili i skrzynka (wzór `mailbox.js` w historii serwera, `401428d3:admin-panel/`). Odpowiedzi z panelu wysyłane od razu, bez kolejki (polecenie właściciela). Wdrożenie web na produkcję (strona kontaktu i logowania) po zgodzie właściciela. Kanał aktualizacji desktopu zostaje w etapie K (VO-014).
 2. Etap A ([karta](etapy/A-audyty.md)): A1–A2 zrobione (VO-023, do sprawdzenia), A3 edytor Makietki i wtyczka (`remoteapi`), A4 konwerter (`os-to-vb`) i mapowania wersetów, A5 pomiary okien wyjść i połączeń.
 
-**Po stronie właściciela:** decyzja o powłoce okna z ADR-009 (pasek tytułu albo bez niego, dopiero przed etapem C), klucz odszyfrowania kopii albo zgoda na nowy klucz (VO-008), uzupełnienie profilu BuyCoffee i link (VO-006), akceptacja ADR-011.
+**Po stronie właściciela:** w panelu Brevo dopuszczenie adresu IP serwera (Security → Authorised IPs) albo nowy klucz, decyzja o powłoce okna z ADR-009 (pasek tytułu albo bez niego, dopiero przed etapem C), klucz odszyfrowania kopii albo zgoda na nowy klucz (VO-008), uzupełnienie profilu BuyCoffee i link (VO-006), akceptacja ADR-011.
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
 
