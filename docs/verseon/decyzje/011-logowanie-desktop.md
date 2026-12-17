@@ -20,4 +20,10 @@ Testy: `loopback.test.ts` (zły stan, limit czasu, anulowanie), e2e „logowanie
 
 ## Odrzucenie
 
-Właściciel nie przyjął logowania przez przeglądarkę systemową (2026-12-17). Do przygotowania nowy ADR. Kierunek: okno logowania w samej aplikacji, które ładuje prawdziwą stronę `https://verseon.app/login/` (Turnstile działa na domenie widżetu). Okno ma osobną sesję, bez mostu `verseon` i bez dostępu do Node. Proces główny przejmuje sesję wąskim kanałem i od razu ją odświeża. Kod z `apps/desktop/src/auth/loopback.ts` zostaje do czasu nowej decyzji, ale aplikacja nie powinna go pokazywać jako docelowego logowania.
+Właściciel nie przyjął logowania przez przeglądarkę systemową (2026-12-17). Nie chce też pełnego okna ani osobnej strony logowania w aplikacji. Do przygotowania nowy ADR według jego wskazań:
+
+- **Formularz w aplikacji:** małe okienko (w rogu albo wyskakujące na chwilę, bez zasłaniania całego ekranu) z polami nazwa lub adres i hasło. Aplikacja sama woła istniejące endpointy funkcji kont (`/functions/v1/auth/login` i pozostałe).
+- **CAPTCHA:** Turnstile przyjmuje tylko domeny widżetu, a nie `app://verseon`. Token wydaje więc mały, przezroczysty widok bez ramki z minimalną stroną z domeny verseon.app (na stagingu test.verseon.app), ustawiony pod okienkiem logowania. W trybie managed zwykle przechodzi bez pytania, a gdy Cloudflare zażąda wyzwania, widok jest mały i w tym samym miejscu. Strona ma tylko widżet i oddaje token procesowi głównemu wąskim kanałem. Bez mostu `verseon` i bez dostępu do Node, w osobnej sesji. Aplikacja dołącza token do wywołania endpointu.
+- **Powrót:** gdyby Cloudflare zablokował widżet w osadzonym widoku, ADR opisze wariant zastępczy przed wdrożeniem.
+
+Kod z `apps/desktop/src/auth/loopback.ts` zostaje do czasu nowej decyzji, ale aplikacja nie pokazuje go jako docelowego logowania.

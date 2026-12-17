@@ -11,7 +11,7 @@
 - **Konta (VO-022):** logowanie nazwą albo adresem z CAPTCHA, rejestracja, reset, zmiana adresu, usunięcie konta, maile konta w trzech językach, jedna sesja na konto ([ADR-010](decyzje/010-jedna-sesja.md)), strony `/login/` i `/account/`, motyw. W produkcji poczta konta i jedna sesja są włączone od 17 grudnia, a rejestracja pozostaje zamknięta.
 - **Wsparcie:** okno „Kontakt” z potwierdzeniem mailem, panel admina ze skrzynką i ustawieniami maili. Poczta na contact@verseon.app trafia przez Email Routing i Worker do funkcji `/inbound` i do bazy (od 17 grudnia w produkcji).
 - **Publiczne API produkcji:** `api.verseon.app` przez bramkę serwera, tylko dozwolone ścieżki.
-- **Aplikacja desktopowa:** logowanie przez przeglądarkę systemową odrzucone przez właściciela ([ADR-011](decyzje/011-logowanie-desktop.md)). Do zrobienia: okno logowania w aplikacji z prawdziwą stroną verseon.app/login (nowy ADR).
+- **Aplikacja desktopowa:** logowanie przez przeglądarkę systemową odrzucone przez właściciela ([ADR-011](decyzje/011-logowanie-desktop.md)). Do zrobienia (nowy ADR): małe okienko logowania w aplikacji na endpointach funkcji kont, CAPTCHA w małym widoku z domeny verseon.app.
 
 ## Następny krok
 
