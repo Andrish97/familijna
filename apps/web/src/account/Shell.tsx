@@ -6,7 +6,8 @@
 import {useEffect, type ReactNode} from 'react';
 import {Icon, LangSwitcher, ThemeSwitcher, WindowGuard, useI18n} from '@verseon/shared-ui';
 import type {MessageKey} from '@verseon/i18n';
-import {sitePath} from '../site/nav';
+import {PAGES} from '@verseon/core';
+import {currentPage, sitePath, useNav} from '../site/nav';
 import {navigate} from '../site/router';
 import {SiteFooter} from '../site/Site';
 
@@ -15,6 +16,8 @@ export const AUTH_GUARD = {minWidth: 900, minHeight: 0};
 
 export function AuthShell({children, wide = false, testId, lang = true}: {children: ReactNode; wide?: boolean; testId?: string; lang?: boolean}) {
   const {t} = useI18n();
+  const nav = useNav();
+  const page = currentPage();
   useEffect(() => {
     document.body.classList.add('auth-body');
     return () => document.body.classList.remove('auth-body');
@@ -25,7 +28,13 @@ export function AuthShell({children, wide = false, testId, lang = true}: {childr
       <div className="auth-corner auth-corner--left">
         <a className="btn sm" href={sitePath(back)} data-testid="auth-back"><Icon name="arrow-left" /><span>{t(lang ? 'auth.backHome' : 'nav.page.app')}</span></a>
       </div>
-      {lang && <div className="auth-corner auth-corner--right"><ThemeSwitcher className="lang-pick" iconOnly /><LangSwitcher className="lang-pick" iconOnly /></div>}
+      {lang && (
+        <div className="auth-corner auth-corner--right">
+          {/* „?” jak w poprzednim projekcie: rozdział instrukcji o koncie (manual w mapie stron). */}
+          <a className="btn sm icon" href={nav.link('manual', {ch: page ? PAGES[page].manual : undefined})} aria-label={t('nav.page.manual')} title={t('nav.page.manual')} data-testid="manual-link"><Icon name="help" /></a>
+          <ThemeSwitcher className="lang-pick" iconOnly /><LangSwitcher className="lang-pick" iconOnly />
+        </div>
+      )}
       <main className={'auth-shell' + (wide ? ' auth-shell--wide' : '')} data-testid={testId}>{children}</main>
       {lang && <SiteFooter />}
     </WindowGuard>

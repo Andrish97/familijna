@@ -17,16 +17,18 @@ export interface PageSpec {
   from: PageId[];
   /** Strona wymaga zalogowania w przeglądarce (aplikacja desktopowa ma własne zasady). */
   auth?: boolean;
+  /** Rozdział instrukcji dla tego miejsca: „?” otwiera go od razu (jak manualHref w poprzednim projekcie). Brak: pierwszy rozdział. */
+  manual?: string;
 }
 
 export const PAGES: Record<PageId, PageSpec> = {
   home: {path: '/', parent: null, from: []},
   app: {path: '/app/', parent: 'home', from: [], auth: true},
-  login: {path: '/login/', parent: 'home', from: ['home', 'manual', 'privacy', 'terms']},
+  login: {path: '/login/', parent: 'home', from: ['home', 'manual', 'privacy', 'terms'], manual: 'account'},
   // Jednorazowe linki z maili: nie są celem powrotu.
-  loginConfirm: {path: '/login/confirm/', parent: null, from: []},
-  loginReset: {path: '/login/reset/', parent: null, from: []},
-  account: {path: '/account/', parent: 'app', from: ['app', 'home', 'manual', 'privacy']},
+  loginConfirm: {path: '/login/confirm/', parent: null, from: [], manual: 'account'},
+  loginReset: {path: '/login/reset/', parent: null, from: [], manual: 'account'},
+  account: {path: '/account/', parent: 'app', from: ['app', 'home', 'manual', 'privacy'], manual: 'account'},
   manual: {path: '/manual/', parent: 'home', from: ['home', 'app', 'account', 'login', 'privacy', 'terms']},
   privacy: {path: '/privacy/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'terms']},
   terms: {path: '/terms/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'privacy']},

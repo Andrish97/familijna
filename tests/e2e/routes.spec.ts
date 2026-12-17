@@ -73,6 +73,15 @@ test('powroty: polityka z instrukcji wraca do instrukcji, a instrukcja do strony
   await expect(page.getByTestId('doc-article')).toHaveAttribute('data-chapter', 'general');
 });
 
+test('„?” otwiera rozdział instrukcji dla bieżącego miejsca', async ({page}) => {
+  await page.goto('/pl/login/');
+  await page.getByTestId('manual-link').click();
+  await expect(page).toHaveURL(/\/pl\/manual\/\?ch=account&ret=%2Flogin%2F$/);
+  await expect(page.getByTestId('doc-article')).toHaveAttribute('data-chapter', 'account');
+  await page.getByTestId('back').click();
+  await expect(page).toHaveURL(/\/pl\/login\/$/);
+});
+
 const SESSION = () => localStorage.setItem('verseon.session', JSON.stringify({access_token: 'at', refresh_token: 'rt', expires_at: 4102444800}));
 
 test('strona główna tylko bez logowania; aplikacja po zalogowaniu, bez sesji logowanie z powrotem', async ({page}) => {

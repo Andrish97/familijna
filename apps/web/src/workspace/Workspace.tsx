@@ -6,7 +6,7 @@
 //   prawa  — widoki, ustawienia (okno, w nim polityka i regulamin), instrukcja „?” (okno), w web także „Pobierz”.
 // Biblioteka i widoki zastępują całą przestrzeń i mają powrót. W desktopie pasek jest paskiem tytułu okna (ADR-009).
 import {useEffect, useState, type ReactNode} from 'react';
-import type {AppInfo, DisplayInfo} from '@verseon/core';
+import {PAGES, type AppInfo, type DisplayInfo} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
 import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n} from '@verseon/shared-ui';
 import {desktop} from '../env';
@@ -144,7 +144,7 @@ export function Workspace() {
       <Modal open={settings} title={t('app.settings')} onClose={() => setSettings(false)} testId="settings-dialog">
         <SettingsBody onContact={() => { setSettings(false); setContact(true); }} onDoc={d => { setSettings(false); setDoc(d); }} onClose={() => setSettings(false)} />
       </Modal>
-      <AppDocDialog doc={doc} onClose={() => setDoc(null)} />
+      <AppDocDialog doc={doc} chapter={doc === 'manual' ? PAGES.app.manual : undefined} onClose={() => setDoc(null)} />
       <ContactDialog open={contact} onClose={() => setContact(false)} />
     </>
   );

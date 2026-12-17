@@ -3,7 +3,7 @@
 // Pasek górny z instrukcją i ikonami języka i motywu; polityka, regulamin i kontakt tylko w stopce. W aplikacji
 // dokumenty otwierają się w oknie (AppDocDialog), a „Pobierz” daje aplikację web albo wersję dla systemu (DownloadMenu).
 import {useEffect, useState, type ReactNode} from 'react';
-import type {PageId} from '@verseon/core';
+import {PAGES, type PageId} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
 import {Brand, DocLayout, Icon, LangSwitcher, Menu, Modal, ThemeSwitcher, useI18n} from '@verseon/shared-ui';
 import {storedSession} from '../account/api';
@@ -40,7 +40,7 @@ function SiteShell({page, children}: {page: PageId | null; children: ReactNode})
         <a href={nav.path('home')} aria-label={t('nav.page.home')}><Brand /></a>
         {back && <a className="btn sm" href={back.href} aria-label={t(`nav.page.${back.page}` as MessageKey)} data-testid="back"><Icon name="arrow-left" /><span className="btn-label">{t(`nav.page.${back.page}` as MessageKey)}</span></a>}
         <span className="topbar-spacer" />
-        {page !== 'manual' && <a className="btn sm" href={nav.link('manual')} aria-label={t('nav.page.manual')} data-testid="manual-link"><Icon name="help" /><span className="btn-label">{t('nav.page.manual')}</span></a>}
+        {page !== 'manual' && <a className="btn sm" href={nav.link('manual', {ch: page ? PAGES[page].manual : undefined})} aria-label={t('nav.page.manual')} data-testid="manual-link"><Icon name="help" /><span className="btn-label">{t('nav.page.manual')}</span></a>}
         <a className="btn sm gold" href={nav.link('login', {next: '/app/'})} aria-label={t('home.cta.login')} data-testid="login-link"><Icon name="person" /><span className="btn-label">{t('home.cta.login')}</span></a>
         <ThemeSwitcher className="lang-pick" iconOnly />
         <LangSwitcher className="lang-pick" iconOnly />
