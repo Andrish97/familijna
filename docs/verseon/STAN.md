@@ -7,14 +7,13 @@
 ## Co działa
 
 - **Fundament:** przestrzeń robocza, `shared-ui` z galerią `#/ui`, Electron, testy jednostkowe, e2e i zrzuty, wydania i prywatne instalatory na trzech systemach.
-- **Środowiska:** staging na żądanie za Access, produkcja z kopiami w osobnym zasobniku, migracje z rejestrem, wdrażanie strony z powrotem.
+- **Środowiska:** staging na żądanie za Access, produkcja z nocnymi kopiami w osobnym zasobniku (pierwszy przebieg z harmonogramu potwierdzony 17 grudnia), migracje z rejestrem, wdrażanie strony z powrotem.
 - **Konta (VO-022):** logowanie nazwą albo adresem z CAPTCHA, rejestracja, reset, zmiana adresu z anulowaniem, usunięcie konta, maile konta w trzech językach przez funkcję serwera, formularz kontaktu przez funkcję, jedna sesja na konto ([ADR-010](decyzje/010-jedna-sesja.md)), strony `/login/`, `/login/confirm/`, `/login/reset/`, `/account/`, motyw automatyczny, ciemny i jasny. Zielone w CI i na stagingu (`tests/staging`).
 
 ## Następny krok
 
 1. Zaległości VO-022: zakładki panelu admina (ustawienia maili bez kolejki, skrzynka zgłoszeń), odbiór poczty na contact@ do `save_inbound_message`, okno kontaktu z potwierdzeniem mailem, okno logowania w aplikacji desktopowej (Turnstile nie działa pod `app://`).
 2. Etap A według [planu](PLAN.md): A1–A2 inwentaryzacja usług, A3 edytor, A4 konwerter, A5 pomiary okien wyjść i połączeń.
-3. Potwierdzić nocną kopię w dziennym `check`.
 
 **Po stronie właściciela:** zgoda na pierwszą wysyłkę maili konta w produkcji, klucz odszyfrowania kopii (VO-008), akceptacja powłoki aplikacji z ADR-009, profil BuyCoffee (VO-006).
 
