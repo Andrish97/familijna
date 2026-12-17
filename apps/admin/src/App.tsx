@@ -28,9 +28,9 @@ function Panel() {
               <span className="admin-title">{t('admin.title')}</span>
               {env && <span className={'tag ' + (env === 'production' ? 'tag--gold' : 'tag--info')} data-testid="env">{t(env === 'production' ? 'admin.env.production' : 'admin.env.staging')}</span>}
               <span className="topbar-spacer" />
-              {/* Wylogowanie z Cloudflare Access (sesja panelu), potem przełącznik motywu. */}
-              <a className="btn sm admin-logout" href="/cdn-cgi/access/logout" data-testid="logout"><Icon name="arrow-right" /><span>{t('admin.logout')}</span></a>
+              {/* Przełącznik motywu, w rogu wylogowanie z Cloudflare Access (sesja panelu). */}
               <ThemeSwitcher iconOnly />
+              <a className="btn sm admin-logout" href="/cdn-cgi/access/logout" data-testid="logout"><Icon name="arrow-right" /><span>{t('admin.logout')}</span></a>
             </header>
             <main className="admin-main" data-testid={'tab-' + tab}>
               <TabsCard items={TABS.map(x => ({...x, label: t(`admin.tab.${x.id}`)}))} value={tab} onChange={setTab} param="tab" label={t('admin.tabs')} testId="admin-tabs" className={'admin-card admin-card--' + tab}>
