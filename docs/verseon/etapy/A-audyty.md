@@ -1,0 +1,58 @@
+# Etap A · audyty i prototypy
+
+[Stan](../STAN.md) · [Plan](../PLAN.md) · [Inwentaryzacja archiwum](01-inwentaryzacja.md) · [Silniki pracy](../silniki.md) · [Szablon próby](../szablony/proba.md)
+
+Cel z §26 specyfikacji 1.6: przed etapem C wiedzieć, co z wspólnych komponentów i usług zostaje, jak edytor i konwerter pasują do widoków oraz jak zachowuje się silnik desktopowy z oknami wyjść i połączeniami. Ograniczenia zapisujemy przed wyborem.
+
+| ID | Zakres | Stan |
+|---|---|---|
+| VO-023 | A1–A2 · inwentaryzacja komponentów i usług: zależności, licencja, test, decyzja | do sprawdzenia (2026-12-17) |
+| VO-024 | A3 · model edytora Makietki i wtyczki VisioBible Remote API wobec widoków | planowane |
+| VO-025 | A4 · konwerter i mapowania wersetów na legalnych próbkach | planowane |
+| VO-026 | A5 · Electron, adaptery prezentacji, P2P i TURN według szablonu próby | planowane |
+
+## A1–A2 · komponenty i usługi (VO-023)
+
+Decyzje: **zostaw** (używamy bez zmian), **dostosuj** (zostaje po zmianie) albo **usuń**. Elementy archiwum poprzedniego projektu opisuje [VO-009](01-inwentaryzacja.md). Ta tabela dotyczy tego, co działa dziś.
+
+### Kod w repozytorium verseon
+
+| Element | Zależności | Licencja | Test | Decyzja |
+|---|---|---|---|---|
+| `packages/shared-styles` (tokeny, komponenty CSS, 105 ikon) | brak | kod własny | zrzuty `tests/screens`, galeria `#/ui` | zostaw |
+| `packages/shared-ui` (okna, listy, menu, komunikaty, motyw) | React 19.3, `shared-styles`, `i18n` | kod własny, React MIT | 12 e2e galerii, `device.test.ts` | zostaw. Dopasowanie tekstu i filtry list dojdą z ekranami (D) |
+| `packages/i18n` (pl, en, uk) | brak | kod własny | `index.test.ts` (brakujące klucze) | zostaw |
+| `packages/core` (kanały, most desktopu) | brak | kod własny | `index.test.ts` | zostaw |
+| `packages/fonts` (55 krojów Makietki) | @fontsource przy odtwarzaniu | OFL 1.1, Roboto Slab Apache 2.0 | test licencji | zostaw. Kroje widoków (D) z tej listy |
+| `apps/web` (strony kont, kontakt) | React, Vite 8.4 | MIT | e2e kont i kontaktu, zrzuty | zostaw |
+| `apps/desktop` (Electron 45.7, protokół `app://`, podpis aktualizacji, logowanie przez przeglądarkę) | electron-builder 26.18, esbuild 0.28 | MIT | smoke Electrona na 3 systemach, `protocol.test.ts`, `signature.test.ts`, `loopback.test.ts` | zostaw. Okna wyjść i media mierzy A5 |
+| `infra/migrate.py` i migracje 0001–0004 | Python 3, psql | kod własny | `test_migrate.py` na czystym Postgresie w CI | zostaw |
+| `tests/` (Vitest 5.1, Playwright 1.63, zrzuty, staging) | — | MIT, Apache 2.0 | sam jest testem | zostaw |
+
+Zależności w paczce uruchomieniowej: tylko React i React DOM (MIT) oraz pakiety własne. `npm audit --omit=dev`: 0 podatności (2026-12-17). Ostrzeżenia narzędzi pakowania (łańcuch electron-builder) nie trafiają do aplikacji.
+
+### Usługi serwera i dostawców
+
+| Usługa | Wersja | Licencja | Test | Decyzja |
+|---|---|---|---|---|
+| PostgreSQL (obraz Supabase) | 17.6.1.136 | PostgreSQL | migracje w CI, nocna kopia z SHA-256 | zostaw |
+| GoTrue (Auth) | v2.197.0 | MIT | próba funkcji kont 12/12, konta na stagingu | zostaw |
+| PostgREST | v14.18 | MIT | próba funkcji (RPC, RLS) | zostaw |
+| Storage API | v1.81.0 | Apache 2.0 | kontrola zdrowia | zostaw, nieużywane do etapu G |
+| Realtime | v2.143.3 | Apache 2.0 | kontrola zdrowia | dostosuj w etapie I (pilot, LAN i Global). Wzorce odporności połączeń z archiwum |
+| Edge Runtime (funkcje kont, kontakt, poczta) | v1.77.4 | MIT | próba funkcji 12/12 | zostaw |
+| Caddy (bramki API, panele) | 2.11.7 | Apache 2.0 | `caddy validate`, próba z zewnątrz 2026-12-17 | zostaw |
+| Studio, postgres-meta | 2026.10.12, v0.100.0 | Apache 2.0 | za Access, kontrola zdrowia | zostaw |
+| Portainer CE, Cockpit | 2.45.3, systemowy | zlib, LGPL | za Access, 401 bez tokenu | zostaw |
+| Mailpit (skrzynka stagingu) | v1.22.3 | MIT | testy stagingu | zostaw, tylko staging |
+| Cloudflare: Access, Workers, Turnstile, R2, Email Routing, DNS | usługa | umowa dostawcy | audyt nazw, próby Access, kopie R2 | zostaw |
+| Brevo (wysyłka) | API v3 | umowa dostawcy | wysyłka w produkcji od 2026-12-17 | dostosuj: uwierzytelnić domenę (DKIM, SPF) |
+| ZeptoMail | API v1.1 | umowa dostawcy | symulacja w CI (VO-004) | zostaw jako zapas, nieaktywny do weryfikacji domeny |
+
+### Wnioski
+
+- Nie ma zależności z licencją wymagającą otwarcia kodu w paczce aplikacji. Licencje krojów są w pakiecie razem z plikami.
+- Do usunięcia nic nie zostało: elementy dawnego produktu usunięto w VO-005, a archiwum jest w historii Git.
+- Ryzyka na dalsze etapy: Realtime i połączenia (I), wydajność okien wyjść i mediów w Electron (A5), wysyłka maili bez uwierzytelnionej domeny (Brevo).
+
+Powtórzenie: wersje z `package-lock.json` i `verseon/stack/compose.yaml` (repozytorium serwera), `npm audit --omit=dev`, testy z [silników pracy](../silniki.md).

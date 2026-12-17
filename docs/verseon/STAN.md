@@ -16,7 +16,7 @@
 ## Następny krok
 
 1. Zaległości VO-022: uwierzytelnienie domeny w Brevo (DKIM) i `include:spf.brevo.com` w SPF, bez tego maile konta mogą trafiać do spamu. Zakładki panelu admina: ustawienia maili i skrzynka (wzór `mailbox.js` w historii serwera, `401428d3:admin-panel/`). Odpowiedzi z panelu wysyłane od razu, bez kolejki (polecenie właściciela). Wdrożenie web na produkcję (strona kontaktu i logowania) po zgodzie właściciela. Kanał aktualizacji desktopu zostaje w etapie K (VO-014).
-2. Etap A według [planu](PLAN.md): A1–A2 inwentaryzacja usług, A3 edytor Makietki i wtyczka (`remoteapi`), A4 konwerter (`os-to-vb`) i mapowania wersetów, A5 pomiary okien wyjść i połączeń.
+2. Etap A ([karta](etapy/A-audyty.md)): A1–A2 zrobione (VO-023, do sprawdzenia), A3 edytor Makietki i wtyczka (`remoteapi`), A4 konwerter (`os-to-vb`) i mapowania wersetów, A5 pomiary okien wyjść i połączeń.
 
 **Po stronie właściciela:** decyzja o powłoce okna z ADR-009 (pasek tytułu albo bez niego, dopiero przed etapem C), klucz odszyfrowania kopii albo zgoda na nowy klucz (VO-008), uzupełnienie profilu BuyCoffee i link (VO-006), akceptacja ADR-011.
 
