@@ -94,6 +94,8 @@ Wszystko spoza mapy ma ten sam numer we wzorcu i w przekładzie. Pliki zawieraj�
 | Brak wersetu w jednym przekładzie kompaktuje układ | `missing` i `extra` mówią wprost, gdzie przekład nie ma odpowiednika | zostaw dane, układ zaprojektuje etap E |
 | Piąty samodzielny przekład | przekład bez mapy można traktować jako zgodny z wzorcem albo osobny | do rozstrzygnięcia w etapie E |
 
+Ustalenie właściciela (2026-12-17, [ADR-012](../decyzje/012-wzorzec-numeracji.md)): mapy służą wyświetlaniu kilku przekładów naraz. Jeden wzorzec, każdy importowany przekład mapowany na niego, przekład niepełny mapuje tylko dostępne księgi. Wygląd widoków bierzemy z całej aplikacji (`shared-styles`, `shared-ui`), z wtyczki tylko model i mechanizmy, bez kopiowania jej wyglądu.
+
 Do odbioru etapu E zostaje: test na tekście przekładu w domenie publicznej (np. Biblia Gdańska z 1632 r.) i licencje tekstów wybranych przekładów, bo same mapy tekstu nie zawierają.
 
 ## A3 · model widoków: wtyczka VisioBible Remote API i edytor Makietki (VO-024)
@@ -106,6 +108,8 @@ Do odbioru etapu E zostaje: test na tekście przekładu w domenie publicznej (np
 - typy pól odpowiadają szablonom VisioBible (`main`, `main2`, `ref1`, `ref2`, `refc`, `short1`, `name1`, `title`…), a dwa dodatkowe (`lang1`, `lang2`) dzielą tekst dwujęzyczny na pustej linii;
 - „foldery widoków” `show`: Pieśń jeden lub dwa języki, Biblia jeden lub dwa przekłady, Ogłoszenie. Warstwa w kilku folderach jest sprzężona;
 - dane przychodzą przez WebSocket z serwera VisioBible z ponawianiem, a układ można spakować do adresu strony.
+
+**Zasada (polecenie właściciela 2026-12-17):** wygląd edytora i widoków jak w całej aplikacji (`shared-styles`, `shared-ui`). Z wtyczki bierzemy tylko model danych i mechanizmy (dopasowanie tekstu, pola, tryby), nie kopiujemy jej wyglądu ani stron.
 
 **Ocena wobec §§10–13 (widoki i prezentacja, etap D):**
 
