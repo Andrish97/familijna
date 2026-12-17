@@ -75,21 +75,23 @@ test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
     await page.getByTestId('folder-' + folder).click();
     await page.getByTestId('mail-search').locator('input').fill(author);
     const mine = page.getByTestId('message-row').filter({hasText: author});
-    while (await mine.count()) {
+    for (let n = await mine.count(); n > 0; n--) {
       await mine.first().click();
       await page.getByTestId('trash').click();
       await expect(page.getByTestId('toast')).toContainText('kosza');
+      await expect(mine).toHaveCount(n - 1);
     }
   }
   await page.getByTestId('folder-trash').click();
   await page.getByTestId('mail-search').locator('input').fill(author);
   const trashed = page.getByTestId('message-row').filter({hasText: author});
   await expect(trashed).toHaveCount(2);
-  while (await trashed.count()) {
+  for (let n = 2; n > 0; n--) {
     await trashed.first().click();
     await page.getByTestId('delete').click();
     await page.getByTestId('dialog').getByRole('button', {name: 'Usuń'}).click();
     await expect(page.getByTestId('toast')).toContainText('Usunięto');
+    await expect(trashed).toHaveCount(n - 1);
   }
 });
 
