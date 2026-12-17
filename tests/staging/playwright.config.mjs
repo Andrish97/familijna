@@ -15,7 +15,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     baseURL: process.env.STAGING_ADMIN || 'https://admin-test.verseon.app',
     extraHTTPHeaders: id && secret ? {'CF-Access-Client-Id': id, 'CF-Access-Client-Secret': secret} : {},
-    locale: 'pl-PL', timezoneId: 'Europe/Warsaw', trace: 'off', viewport: {width: 1400, height: 860},
+    locale: 'pl-PL', timezoneId: 'Europe/Warsaw', trace: 'off', screenshot: 'only-on-failure', viewport: {width: 1400, height: 860},
     launchOptions: {executablePath: process.env.CHROME_BIN || undefined},
   },
 });

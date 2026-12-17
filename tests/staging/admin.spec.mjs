@@ -41,7 +41,8 @@ test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
   await expect(page.getByTestId('compose-to')).toHaveValue(author);
   await page.getByTestId('compose-body').fill('Odpowiedź z panelu ' + RUN);
   await page.getByTestId('compose-file').setInputFiles({name: 'notatka ż.txt', mimeType: 'text/plain', buffer: Buffer.from('plik ' + RUN)});
-  await expect(page.getByTestId('compose-pane')).toContainText('notatka ż.txt');
+  // Pierwszy zapis po starcie stagingu zakłada zasobnik i budzi Storage: dłuższe czekanie, błąd z komunikatu.
+  await expect(page.getByTestId('compose-pane')).toContainText('notatka ż.txt', {timeout: 30_000});
   await page.screenshot({path: `${OUT}/odpowiedz.png`});
   await page.getByTestId('compose-send').click();
   await expect(page.getByTestId('toast')).toContainText('Wysłano (inbox)');
