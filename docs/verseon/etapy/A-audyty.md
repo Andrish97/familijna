@@ -7,7 +7,7 @@ Cel z §26 specyfikacji 1.6: przed etapem C wiedzieć, co z wspólnych komponent
 | ID | Zakres | Stan |
 |---|---|---|
 | VO-023 | A1–A2 · inwentaryzacja komponentów i usług: zależności, licencja, test, decyzja | do sprawdzenia (2026-12-17) |
-| VO-024 | A3 · model edytora Makietki i wtyczki VisioBible Remote API wobec widoków | planowane |
+| VO-024 | A3 · model edytora Makietki i wtyczki VisioBible Remote API wobec widoków | do sprawdzenia (2026-12-17): wtyczka przejrzana, Makietka bez odczytu formatu |
 | VO-025 | A4 · konwerter i mapowania wersetów na legalnych próbkach | do sprawdzenia (2026-12-17): konwerter 23/23, mapy numeracji spójne |
 | VO-026 | A5 · Electron, adaptery prezentacji, P2P i TURN według szablonu próby | planowane |
 
@@ -95,3 +95,29 @@ Wszystko spoza mapy ma ten sam numer we wzorcu i w przekładzie. Pliki zawieraj�
 | Piąty samodzielny przekład | przekład bez mapy można traktować jako zgodny z wzorcem albo osobny | do rozstrzygnięcia w etapie E |
 
 Do odbioru etapu E zostaje: test na tekście przekładu w domenie publicznej (np. Biblia Gdańska z 1632 r.) i licencje tekstów wybranych przekładów, bo same mapy tekstu nie zawierają.
+
+## A3 · model widoków: wtyczka VisioBible Remote API i edytor Makietki (VO-024)
+
+**Źródło:** prywatne repozytorium `Andrish97/remoteapi`, rewizja `ee9ed6d` z 16 grudnia 2026. Wtyczka to zestaw stron serwowanych przez VisioBible: edytor ujęć (`Edytor.html`, fabric.js), napisy dla OBS (`Napisy.html`, `Obs.html`), slajd na wyjście (`VBWebSlide*.html`), ogłoszenia z obrazów i strumienia HLS (`Ogloszenia.html`) oraz plik ujęć `ujecia.json`.
+
+**Model ujęcia** (`ujecia.json`, wersja 1, 4 ujęcia, 37 warstw):
+- warstwy `rect` (tło: wypełnienie, przezroczystość, zaokrąglenie) i `field` (pole danych) z pozycją i rozmiarem w pikselach ekranu 1920×1080;
+- pole ma: krój, rozmiar `sz` i minimum `min` (dopasowanie: największy rozmiar między nimi, przy którym tekst mieści się w ramce), grubość, kursywę, kolor, wyrównanie poziome i pionowe, odstęp liter, wersaliki, cień, tło pola i zawijanie;
+- typy pól odpowiadają szablonom VisioBible (`main`, `main2`, `ref1`, `ref2`, `refc`, `short1`, `name1`, `title`…), a dwa dodatkowe (`lang1`, `lang2`) dzielą tekst dwujęzyczny na pustej linii;
+- „foldery widoków” `show`: Pieśń jeden lub dwa języki, Biblia jeden lub dwa przekłady, Ogłoszenie. Warstwa w kilku folderach jest sprzężona;
+- dane przychodzą przez WebSocket z serwera VisioBible z ponawianiem, a układ można spakować do adresu strony.
+
+**Ocena wobec §§10–13 (widoki i prezentacja, etap D):**
+
+| Wymaganie | Model wtyczki | Decyzja |
+|---|---|---|
+| Warstwy i warstwa wspólna | płaska lista warstw na ujęcie, sprzężenie przez kilka folderów | **dostosuj**: 10 warstw plus warstwa wspólna wymaga hierarchii i kolejności z-index w modelu VerseOn |
+| Dopasowanie tekstu i fonty | dopasowanie między `min` a `sz`, kroje z pakietu Makietki (te same co `packages/fonts`) | **zostaw** algorytm i nazwy krojów |
+| Różne ekrany | stałe 1920×1080 w pikselach | dostosuj: współrzędne względne albo skala do rozdzielczości wyjścia |
+| Tryby treści (Biblia, pieśń, ogłoszenie) | pola i warianty trybów jak w VisioBible | zostaw mapowanie pól jako adapter importu ujęć |
+| Serializacja | JSON z wersją `v` i znacznikiem czasu `t` | zostaw format jako wzorzec, schemat VerseOn z migracją wersji |
+| Podgląd a emisja | edytor i wyjście to osobne strony z jednym plikiem ujęć | wzorzec dla rozdzielenia podglądu i emisji w etapie D |
+
+**Uwagi:** wtyczka nie ma testów automatycznych w repozytorium (komentarz w kodzie wspomina testy w Node, plików nie ma). Katalog `strumien/` zawiera segmenty HLS próbki ogłoszeń. Licencja krojów jest w `i/czcionki/LICENCJA.txt`.
+
+**Makietka:** łączniki Makietki w tej sesji często się rozłączały, a odczyt specyfikacji formatu (`get_format_spec`) nie został wykonany. Model Makietki (strony, tabele danych, serie stron) porównać przy projekcie edytora widoków w etapie D. Do tego czasu wzorcem jest model ujęć wtyczki, który korzysta z tych samych krojów.
