@@ -1,6 +1,6 @@
 # ADR-012 · Wzorzec numeracji wersetów i mapy przekładów
 
-Data 2026-12-17 · Status: **Proponowana** · Decyduje: właściciel · VO-025 · §5 specyfikacji · etap E
+Data 2026-12-17 · Status: **Przyjęta** (właściciel, 2026-12-17) · Decyduje: właściciel · VO-025 · §5 specyfikacji · etap E
 
 ## Problem i ograniczenia
 Przy wyświetlaniu kilku przekładów naraz każdy werset jednego przekładu musi mieć odpowiednik w pozostałych. Przekłady różnią się numeracją (przesunięcia przez granicę rozdziału, połączone i podzielone wersety). Niektóre obejmują tylko część Biblii, np. sam Nowy Testament albo Nowy Testament z Psalmami.
@@ -19,7 +19,14 @@ Polecenie właściciela z 2026-12-17:
 - każdy przekład, także moduły właściciela, dostaje przy imporcie mapę na ten wzorzec;
 - przekład niepełny (np. tylko NT albo NT z Psalmami) mapuje tylko księgi, które ma. Wersety, których nie ma, nie mają odpowiednika i przy wyświetlaniu kilku przekładów ich miejsce zostaje puste albo układ się kompaktuje (kryterium etapu E).
 
-Do rozstrzygnięcia przez właściciela: wybór wzorca. Propozycja: `org`.
+**Wzorzec: `org`** (numeracja oryginału). Przyjęty przez właściciela 2026-12-17.
+
+**Zaznaczanie przy kilku przekładach** (polecenie właściciela: werset zaznaczony w jednym przekładzie wyświetla się w pozostałych):
+- **Jeden do jednego:** zaznaczony werset i jego odpowiedniki w pozostałych przekładach.
+- **Jeden do wielu** (werset przekładu A to dwa wersety przekładu B): B pokazuje oba wersety.
+- **Wiele do jednego** (dwa wersety A to jeden werset B): zaznaczenie w A rozszerza się samo na całą grupę, a B pokazuje swój jeden werset. Nie da się wyświetlić połowy grupy, bo drugi przekład pokazałby wtedy tekst, którego nie ma w pierwszym.
+- **Ogólnie:** zaznaczenie zawsze obejmuje najmniejszą grupę wersetów, która ma pełne odpowiedniki we wszystkich wyświetlanych przekładach. Operator widzi, że zakres został rozszerzony (np. adres „Pwt 5,17–20” zamiast „Pwt 5,17”).
+- **Brak odpowiednika:** przekład, który nie ma tej księgi albo wersetu, nie pokazuje nic w tym miejscu, a pozostałe przekłady wyświetlają się normalnie.
 
 ## Weryfikacja i powrót do tematu
-Import przekładu tworzy mapę i przechodzi kontrolę: żaden werset dwa razy, każdy istnieje, księgi spoza przekładu oznaczone jako niedostępne. Test w etapie E na przekładzie w domenie publicznej i na przekładzie niepełnym (sam NT).
+Testy etapu E: zaznaczenie w każdym z przypadków jeden do jednego, jeden do wielu, wiele do jednego i brak odpowiednika (Pwt 5,17–20 w NBG, Iz 63,19, Dz 24,7, przekład z samym NT). Import przekładu tworzy mapę i przechodzi kontrolę: żaden werset dwa razy, każdy istnieje, księgi spoza przekładu oznaczone jako niedostępne. Test w etapie E na przekładzie w domenie publicznej i na przekładzie niepełnym (sam NT).

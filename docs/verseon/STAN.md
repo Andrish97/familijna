@@ -18,7 +18,7 @@
 1. Zaległości VO-022: Brevo działa i domena verseon.app jest uwierzytelniona (DKIM, DMARC), maile konta w produkcji wychodzą. Zakładki panelu admina: ustawienia maili i skrzynka (wzór `mailbox.js` w historii serwera, `401428d3:admin-panel/`). Odpowiedzi z panelu wysyłane od razu, bez kolejki (polecenie właściciela). Wdrożenie web na produkcję (strona kontaktu i logowania) po zgodzie właściciela. Kanał aktualizacji desktopu zostaje w etapie K (VO-014).
 2. Etap C według [planu](PLAN.md): czysta instalacja desktopowa bez internetu i konta otwiera projekt po restarcie, web działa niezależnie (§§16–17, 20–23). Przed startem potrzebna decyzja o powłoce okna z [ADR-009](decyzje/009-wyglad.md).
 
-**Po stronie właściciela:** wybór wzorca numeracji ([ADR-012](decyzje/012-wzorzec-numeracji.md)), decyzja o powłoce okna z ADR-009 (pasek tytułu albo bez niego, dopiero przed etapem C), klucz odszyfrowania kopii albo zgoda na nowy klucz (VO-008), uzupełnienie profilu BuyCoffee i link (VO-006), akceptacja ADR-011.
+**Po stronie właściciela:** decyzja o powłoce okna z ADR-009 (pasek tytułu albo bez niego, dopiero przed etapem C), klucz odszyfrowania kopii albo zgoda na nowy klucz (VO-008), uzupełnienie profilu BuyCoffee i link (VO-006), akceptacja ADR-011.
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
 

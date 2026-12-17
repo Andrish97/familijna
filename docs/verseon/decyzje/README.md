@@ -15,6 +15,6 @@ ADR to krótki zapis jednej decyzji, jej uzasadnienia i skutków. Status dotyczy
 | [ADR-009 · Wygląd aplikacji](009-wyglad.md) | Przyjęta | 2026-12-16 | Właściciel | VO-020 |
 | [ADR-010 · Jedna sesja na konto](010-jedna-sesja.md) | Przyjęta | 2026-12-16 | Właściciel | VO-022 |
 | [ADR-011 · Logowanie w aplikacji przez przeglądarkę](011-logowanie-desktop.md) | Proponowana | 2026-12-17 | Właściciel | VO-022 |
-| [ADR-012 · Wzorzec numeracji wersetów](012-wzorzec-numeracji.md) | Proponowana | 2026-12-17 | Właściciel | VO-025 |
+| [ADR-012 · Wzorzec numeracji wersetów](012-wzorzec-numeracji.md) | Przyjęta | 2026-12-17 | Właściciel | VO-025 |
 
 Nowy wpis zaczyna się od [szablonu](../szablony/decyzja.md). Jak zastąpić decyzję i zachować historię opisuje [proces](../PROCES.md).
