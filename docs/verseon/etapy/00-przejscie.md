@@ -21,4 +21,4 @@ Etap zamykamy po VO-001–005, kiedy dziennik zawiera wyniki i właściciel zna 
 
 ## Stan · 2026-12-17
 
-VO-001–005 wykonane (dziennik z 15–16 grudnia). Wysyłka maili konta w produkcji czeka na zgodę właściciela (znacznik `mail-function.enabled` na serwerze), rejestracja w produkcji pozostaje zamknięta. VO-006 (BuyCoffee) po stronie właściciela, po etapie 0. Etap 0 zamknięty z tymi ograniczeniami.
+VO-001–005 wykonane (dziennik z 15–16 grudnia). Ograniczenia: próba uruchomienia dawnej usługi z VO-001 nie została wykonana (dane usunięte w VO-005); poczta działa przez Brevo, a ZeptoMail z ADR-004 nie jest zweryfikowany; rejestracja w produkcji pozostaje zamknięta; usunięcia dawnych stron z wyników Google i Bing nie sprawdzono; VO-006 (BuyCoffee) czeka na właściciela. Wysyłka maili konta w produkcji włączona 17 grudnia za zgodą właściciela. Etap 0 zamknięty z tymi ograniczeniami.
