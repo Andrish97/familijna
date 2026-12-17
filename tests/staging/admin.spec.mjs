@@ -56,12 +56,17 @@ test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
   expect(mail.Attachments?.map(a => a.FileName)).toEqual(['notatka ż.txt']);
   expect(mail.Text).toContain('Odpowiedź z panelu ' + RUN);
   expect(mail.HTML).toContain('Reply to this message');
-  // Pobranie załącznika krótkotrwałym linkiem z panelu (prawdziwy plik z zasobnika Storage).
-  const [download] = await Promise.all([page.waitForEvent('download'),
-    page.getByTestId('thread-message').last().getByRole('button', {name: 'Pobierz notatka ż.txt'}).click()]);
-  const chunks = [];
-  for await (const c of await download.createReadStream()) chunks.push(c);
-  expect(Buffer.concat(chunks).toString()).toBe('plik ' + RUN);
+  // Pobranie załącznika krótkotrwałym linkiem z panelu (prawdziwy plik z zasobnika Storage, sesja Access przeglądarki).
+  const sent = await (await page.request.get('/api/messages?filter=sent')).json();
+  const out = sent.rows.find(r => r.to_email === author);
+  expect(out?.attachments).toBe(1);
+  const detail = await (await page.request.get('/api/messages/detail?id=' + out.id)).json();
+  const link = await (await page.request.get('/api/attachments/link?id=' + detail.attachments[0].id)).json();
+  const file = await page.request.get(link.url + '&download=1');
+  expect(file.status()).toBe(200);
+  expect(file.headers()['content-disposition']).toMatch(/^attachment;/);
+  expect(await file.text()).toBe('plik ' + RUN);
+  expect((await page.request.get(link.url.replace(/sig=[0-9a-f]+/, 'sig=' + '0'.repeat(64)))).status()).toBe(403);
   await rep.getByTestId('report-toggle').click();
   await expect(rep).toContainText('zamknięte');
   // Kosz: wiadomości testu do kosza i usunięcie na zawsze (z plikami).
