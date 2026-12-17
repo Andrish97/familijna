@@ -28,12 +28,12 @@ Propozycja do akceptacji przed etapem C:
 ## Układ ekranu operatora (polecenie właściciela 2026-12-17)
 Zastępuje propozycję bocznej szyny ikon jako głównego wejścia do modułów.
 
-- **Lewa kolumna: widoki wyświetlania na bieżąco.** Podgląd tego, co teraz idzie na wyjścia (ekrany, projektor, OBS).
+- **Lewa kolumna: plan.** Przy węższym oknie plan chowa się pod przycisk i otwiera nad treścią.
 - **Środek: przełącznik poczwórny i 4 widoki robocze.** Jeden przełącznik z czterema pozycjami zmienia widok w środku. Które 4 widoki: do potwierdzenia przez właściciela (propozycja: Biblia, Pieśni, Ogłoszenia, Multimedia, §§5–8).
-- **Prawa kolumna: plany.** Przy węższym oknie plany chowają się pod przycisk i otwierają nad treścią.
+- **Prawa kolumna: widoki wyświetlania, po dwa na każde wyjście.** Górny pokazuje to, co jest teraz na wyjściu (emisja). Dolny pokazuje to, co się wyświetli po następnym kroku (podgląd). Zmiana podglądu nie zmienia emisji (kryterium etapu D).
 - **Pozostałe moduły** (np. biblioteka, ustawienia, menedżer widoków) są schowane pod przyciskami i otwierają się na całe okno.
 - **Edytor widoku** jest częścią menedżera widoków, a nie osobnym modułem.
-- **Widoki wyświetlania to nie to samo co menedżer widoków.** Widoki wyświetlania (lewa kolumna) pokazują bieżącą emisję na wyjściach. Menedżer widoków to miejsce, w którym tworzy się i edytuje układy (szablony) widoków.
+- **Widoki wyświetlania to nie to samo co menedżer widoków.** Widoki wyświetlania (prawa kolumna) pokazują bieżącą emisję na wyjściach. Menedżer widoków to miejsce, w którym tworzy się i edytuje układy (szablony) widoków.
 
 Do potwierdzenia: pasek tytułu okna (bez paska albo systemowy) i lista 4 widoków w środku.
 
