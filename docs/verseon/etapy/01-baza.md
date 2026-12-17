@@ -31,7 +31,7 @@ Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), b
 | ID | Stan |
 |---|---|
 | VO-007 | Zakończone. Kopie w osobnym zasobniku, ręczne przebiegi z 16 grudnia z sumą SHA-256. Pierwszy nocny przebieg z harmonogramu potwierdzony 17 grudnia o 04:35 CET (`VO OK backup R2 SHA256`) |
-| VO-008 | Czeka na sekret z kluczem odszyfrowania |
+| VO-008 | Zakończone 2026-12-17: nowy klucz kopii (prywatny na serwerze, decyzja właściciela), próba odtworzenia na jednorazowej bazie zgodna: 53 tabele i schemat 4 jak w produkcji. Starsze kopie zaszyfrowane dawnym kluczem są nie do odczytu |
 | VO-009 | Zakończone: [mapa](01-inwentaryzacja.md) i prywatna mapa komponentów serwera |
 | VO-010 | Przestrzeń robocza, `shared-styles`, `fonts`, `i18n`, `core`, `apps/web`. Lint, typy i build lokalnie i w CI. `shared-ui` w VO-020 |
 | VO-011 | Vitest, Playwright e2e i automat zrzutów z trybem zmian. Zielone lokalnie i w CI |

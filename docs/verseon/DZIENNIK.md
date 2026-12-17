@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-008 · próba odtworzenia kopii
+
+Właściciel nie miał klucza prywatnego do kopii, więc powstała nowa para kluczy. Klucz prywatny zostaje na serwerze (decyzja właściciela). Nowa kopia odszyfrowana i zaimportowana do jednorazowej bazy bez sieci: 53 tabele i wersja schematu 4, tak samo jak w produkcji. Kopie zaszyfrowane dawnym kluczem są nie do odczytu. Szczegóły w prywatnym dzienniku.
+
 ## 2026-12-17 · etap A · audyty i prototypy (VO-023–026)
 
 - **A1–A2:** inwentaryzacja komponentów i usług. W paczce aplikacji tylko React (MIT) i kod własny, `npm audit` bez podatności.
