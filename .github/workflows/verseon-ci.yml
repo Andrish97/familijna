@@ -65,6 +65,19 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Funkcje GoTrue, których obraz bazy nie ma (na serwerze tworzy je Auth)
+        env:
+          PGPASSWORD: ci-only
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -U supabase_admin -d postgres <<'SQL'
+          CREATE SCHEMA IF NOT EXISTS auth;
+          DO $$ BEGIN
+            IF to_regprocedure('auth.jwt()') IS NULL THEN
+              CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS
+                'SELECT coalesce(nullif(current_setting(''request.jwt.claim'', true), ''''), nullif(current_setting(''request.jwt.claims'', true), ''''))::jsonb';
+            END IF;
+          END $$;
+          SQL
       - name: Migracje
         env:
           PGPASSWORD: ci-only
