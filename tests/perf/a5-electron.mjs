@@ -1,3 +1,4 @@
+/* global window, setTimeout */
 // A5 · pomiar Electrona z oknami wyjść (VO-026). Uruchomienie: npm run build:desktop, potem
 // xvfb-run -a node tests/perf/a5-electron.mjs [powtórzenia]. Wynik JSON na stdout.
 // Mierzy: czas do pierwszego okna, pamięć wszystkich procesów, dwa okna wyjść 1920×1080 z różną treścią,
