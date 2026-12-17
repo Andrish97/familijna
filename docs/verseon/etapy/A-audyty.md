@@ -8,7 +8,7 @@ Cel z §26 specyfikacji 1.6: przed etapem C wiedzieć, co z wspólnych komponent
 |---|---|---|
 | VO-023 | A1–A2 · inwentaryzacja komponentów i usług: zależności, licencja, test, decyzja | do sprawdzenia (2026-12-17) |
 | VO-024 | A3 · model edytora Makietki i wtyczki VisioBible Remote API wobec widoków | planowane |
-| VO-025 | A4 · konwerter i mapowania wersetów na legalnych próbkach | w toku: konwerter pieśni sprawdzony, mapowania wersetów bez materiału |
+| VO-025 | A4 · konwerter i mapowania wersetów na legalnych próbkach | do sprawdzenia (2026-12-17): konwerter 23/23, mapy numeracji spójne |
 | VO-026 | A5 · Electron, adaptery prezentacji, P2P i TURN według szablonu próby | planowane |
 
 ## A1–A2 · komponenty i usługi (VO-023)
@@ -79,4 +79,19 @@ Powtórzenie: wersje z `package-lock.json` i `verseon/stack/compose.yaml` (repoz
 
 **Licencja:** repozytorium nie ma pliku licencji. Kod jest właściciela, więc przeniesienie do VerseOn wymaga tylko jego decyzji. Próbki śpiewników do odbioru etapu F muszą mieć prawo do użycia (teksty własne albo w domenie publicznej). Do etapu D wystarczają dane syntetyczne z testów.
 
-**Mapowania wersetów:** w `os-to-vb` ich nie ma. Materiał może być we wtyczce `remoteapi` (A3) albo w repozytorium `bible-plans`. Do odbioru A4 brakuje: przeglądu tych źródeł i próby mapowania na legalnej próbce (przekład w domenie publicznej, np. Biblia Gdańska z 1632 r.).
+**Mapowania wersetów.** Źródło: publiczne repozytorium `Andrish97/bible-plans`, rewizja `109105b` z 19 listopada 2026. Mamy jeden wzorzec numeracji (`data/versification/org.json`: Biblia Hebrajska dla ST, wydania greckie dla NT) i po jednej stałej mapie dla każdego przekładu: `bw`, `snp`, `snpd`, `ubg`, `nbg`, `tnp`. Mapa zawiera tylko odstępstwa od wzorca:
+- `links`: przesunięcia między rozdziałami, połączone i podzielone wersety, wersety w innym miejscu;
+- `missing`: wersety wzorca, których przekład nie ma;
+- `extra`: wersety przekładu bez odpowiednika we wzorcu.
+
+Wszystko spoza mapy ma ten sam numer we wzorcu i w przekładzie. Pliki zawierają same odnośniki i liczby, bez tekstu przekładów, więc nie dotyczą ich prawa do tekstu. Źródła numeracji angielskiej i wzorca (`eng.vrs`, `org.vrs`) pochodzą z SIL libpalaso na licencji MIT.
+
+**Próba:** `node tools/check.mjs` sprawdza, że żaden werset nie występuje w mapie dwa razy, że każdy istnieje i że plan zawiera każdy werset przekładu dokładnie raz. Wynik: „Wszystko kompletne”, 14 200/14 200 dla trzech rodzajów planu.
+
+| Wymóg §5 | Wynik | Decyzja |
+|---|---|---|
+| Sterowanie dowolnym członkiem zestawu przekładów | jedna mapa na wzorzec pozwala przejść z dowolnego przekładu do każdego innego przez wzorzec | **dostosuj**: `data/versification` i logika mapy z `js/bible.js` jako moduł numeracji w etapie E |
+| Brak wersetu w jednym przekładzie kompaktuje układ | `missing` i `extra` mówią wprost, gdzie przekład nie ma odpowiednika | zostaw dane, układ zaprojektuje etap E |
+| Piąty samodzielny przekład | przekład bez mapy można traktować jako zgodny z wzorcem albo osobny | do rozstrzygnięcia w etapie E |
+
+Do odbioru etapu E zostaje: test na tekście przekładu w domenie publicznej (np. Biblia Gdańska z 1632 r.) i licencje tekstów wybranych przekładów, bo same mapy tekstu nie zawierają.
