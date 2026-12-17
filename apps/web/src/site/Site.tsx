@@ -231,16 +231,27 @@ export const ManualPage = () => <DocPage doc="manual" />;
 export const TermsPage = () => <DocPage doc="terms" />;
 
 /**
- * W aplikacji instrukcja, polityka i regulamin w oknie, bez opuszczania aplikacji (ADR-014). Przyciski w stopce okna
- * przełączają między dokumentami. W przeglądarce okno Modal z X; w aplikacji desktopowej będzie to osobne okno systemowe.
+ * W aplikacji instrukcja w oknie (ADR-014). Na górze okna instrukcji przejście do polityki i regulaminu, a z nich powrót
+ * do instrukcji. W przeglądarce okno Modal z X; w aplikacji desktopowej będzie to osobne okno systemowe.
  */
 export function AppDocDialog({doc, onClose, onOpen}: {doc: Doc | null; onClose: () => void; onOpen: (d: Doc) => void}) {
   const {t} = useI18n();
-  const others = (['manual', 'privacy', 'terms'] as Doc[]).filter(d => d !== doc);
+  const [fromManual, setFromManual] = useState(false);
+  useEffect(() => { if (doc === 'manual' || doc === null) setFromManual(false); }, [doc]);
+  const go = (d: Doc) => { setFromManual(doc === 'manual'); onOpen(d); };
   return (
-    <Modal open={doc !== null} title={doc ? t(`nav.page.${doc}`) : ''} onClose={onClose} className="site-doc-modal" testId="doc-dialog"
-      actions={others.map(d => ({value: d, label: t(`nav.page.${d}`), run: () => { onOpen(d); return false; }}))}>
-      {doc && <div className="site-doc"><DocContent doc={doc} heading={false} /></div>}
+    <Modal open={doc !== null} title={doc ? t(`nav.page.${doc}`) : ''} onClose={onClose} className="site-doc-modal" testId="doc-dialog">
+      {doc && <div className="site-doc">
+        <div className="cluster" data-testid="doc-nav">
+          {doc === 'manual'
+            ? <>
+                <button type="button" className="btn sm" onClick={() => go('privacy')}><Icon name="shield" />{t('nav.page.privacy')}</button>
+                <button type="button" className="btn sm" onClick={() => go('terms')}><Icon name="file-doc" />{t('nav.page.terms')}</button>
+              </>
+            : fromManual && <button type="button" className="btn sm" onClick={() => onOpen('manual')} data-testid="doc-back"><Icon name="arrow-left" />{t('nav.page.manual')}</button>}
+        </div>
+        <DocContent doc={doc} heading={false} />
+      </div>}
     </Modal>
   );
 }

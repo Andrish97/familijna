@@ -87,12 +87,12 @@ test('aplikacja bez przeładowań: instrukcja i polityka w oknie, „Pobierz” 
   await page.addInitScript(SESSION);
   await page.goto('/pl/app/');
   await page.evaluate(() => { (window as unknown as {marker: number}).marker = 1; });
-  await page.getByTestId('help-menu').click();
-  await page.getByRole('menuitem', {name: 'Instrukcja'}).click();
+  await page.getByTestId('manual-open').click();
   const dialog = page.getByTestId('doc-dialog');
   await expect(dialog).toContainText('Pierwsze kroki');
   await dialog.getByRole('button', {name: 'Polityka prywatności'}).click();
   await expect(dialog).toContainText('Administrator danych');
+  await page.getByTestId('doc-back').click();
   await dialog.getByRole('button', {name: 'Regulamin'}).click();
   await expect(dialog).toContainText('Reklamacje');
   await page.keyboard.press('Escape');
@@ -100,6 +100,21 @@ test('aplikacja bez przeładowań: instrukcja i polityka w oknie, „Pobierz” 
   await page.getByRole('menuitem', {name: 'Wersje dla innych systemów'}).click();
   await expect(page.getByTestId('download-dialog')).toContainText('Windows');
   await page.keyboard.press('Escape');
+  // Tryby, biblioteka tylko w Biblii i Pieśniach, widoki zastępują całość z powrotem, kolumna planu zwijana.
+  await page.getByTestId('modes').getByText('Ogłoszenia').click();
+  await expect(page.getByTestId('library-open')).toHaveCount(0);
+  await page.getByTestId('modes').getByText('Pieśni').click();
+  await page.getByTestId('library-open').click();
+  await expect(page.getByTestId('ws-library')).toBeVisible();
+  await page.getByTestId('ws-back').click();
+  await page.getByTestId('views-open').click();
+  await expect(page.getByTestId('ws-views')).toBeVisible();
+  await page.getByTestId('ws-back').click();
+  await expect(page.getByTestId('ws-left')).toBeVisible();
+  await page.getByTestId('left-toggle').click();
+  await expect(page.getByTestId('ws-work')).toHaveClass(/ws-grid--no-left/);
+  await page.getByTestId('settings-open').click();
+  await expect(page.getByTestId('settings-dialog')).toBeVisible();
   await page.getByTestId('account-link').click();
   await expect(page).toHaveURL(/\/pl\/account\/\?ret=%2Fapp%2F$/);
   expect(await page.evaluate(() => (window as unknown as {marker?: number}).marker)).toBe(1);
