@@ -1,35 +1,24 @@
-# Przekazanie · 2026-12-16
+# Przekazanie · 2026-12-17
 
 **VerseOn** · `verseon.app` · identyfikator `verseon` · [ADR-006](decyzje/006-domena.md)
 
-**Etap 0 w toku.** Obowiązuje [ADR-006](decyzje/006-domena.md). Najpierw porządkujemy tożsamość produktu, także nazwy techniczne. Rozwój funkcji jest wstrzymany do zamknięcia [etapu 0](etapy/00-przejscie.md).
+**Etap 0 zamknięty** z ograniczeniami opisanymi w [karcie](etapy/00-przejscie.md). **Baza pracy (B) wykonana** poza VO-008 (czeka na klucz odszyfrowania od właściciela), zob. [kartę bazy](etapy/01-baza.md). **Następny etap: A** (audyty i prototypy, [plan](PLAN.md)).
 
-## Baza pracy · teraz
+## Co działa
 
-[Plan przygotowania środowiska](etapy/01-baza.md) jest w dużej części wykonany:
+- **Fundament:** przestrzeń robocza, `shared-ui` z galerią `#/ui`, Electron, testy jednostkowe, e2e i zrzuty, wydania i prywatne instalatory na trzech systemach.
+- **Środowiska:** staging na żądanie za Access, produkcja z kopiami w osobnym zasobniku, migracje z rejestrem, wdrażanie strony z powrotem.
+- **Konta (VO-022):** logowanie nazwą albo adresem z CAPTCHA, rejestracja, reset, zmiana adresu z anulowaniem, usunięcie konta, maile konta w trzech językach przez funkcję serwera, formularz kontaktu przez funkcję, jedna sesja na konto ([ADR-010](decyzje/010-jedna-sesja.md)), strony `/login/`, `/login/confirm/`, `/login/reset/`, `/account/`, motyw automatyczny, ciemny i jasny. Zielone w CI i na stagingu (`tests/staging`).
 
-- **Fundament** — przestrzeń robocza z przeniesionymi stylami, ikonami i krojami, interfejs React oraz aplikacja desktopowa Electron według [ADR-008](decyzje/008-desktop-electron.md).
-- **Testy** — jednostkowe, e2e, zrzuty i smoke desktopu.
-- **Wydania** — workflowy CI, wydania stabilnego i prywatnych instalatorów testowych.
+## Następny krok
+
+1. Zaległości VO-022: zakładki panelu admina (ustawienia maili bez kolejki, skrzynka zgłoszeń), odbiór poczty na contact@ do `save_inbound_message`, okno kontaktu z potwierdzeniem mailem, okno logowania w aplikacji desktopowej (Turnstile nie działa pod `app://`).
+2. Etap A według [planu](PLAN.md): A1–A2 inwentaryzacja usług, A3 edytor, A4 konwerter, A5 pomiary okien wyjść i połączeń.
+3. Potwierdzić nocną kopię w dziennym `check`.
+
+**Po stronie właściciela:** zgoda na pierwszą wysyłkę maili konta w produkcji, klucz odszyfrowania kopii (VO-008), akceptacja powłoki aplikacji z ADR-009, profil BuyCoffee (VO-006).
 
 Opis poleceń i kanałów: [silniki pracy](silniki.md). Inwentaryzacja poprzedniego projektu: [VO-009](etapy/01-inwentaryzacja.md).
-
-Konta i maile konta testowane co noc na prawdziwym stagingu (VO-021). Wspólne komponenty React (`shared-ui`) z galerią pod `#/ui`, ikona i znak według [ADR-009](decyzje/009-wyglad.md) (VO-020). CI na trzech systemach, prywatne instalatory testowe i próba stagingu z rejestracją bez maila (VO-015) są zielone. Panele i API stagingu są za Access, a testy CI wchodzą tokenem ważnym na czas przebiegu (VO-016, VO-017).
-
-**Następny krok:**
-
-1. Akceptacja powłoki aplikacji z ADR-009 (bez górnego paska, szyna modułów).
-2. Testy interfejsu na test.verseon.app (Playwright z tokenem Access), kanał aktualizacji desktopu, system zgłoszeń.
-3. Sprawdzić nocną kopię i utrzymanie.
-4. Zrobić VO-008, gdy będzie klucz odszyfrowania.
-5. Zacząć etap A: pomiary okien wyjść A5 i inwentaryzację edytora A3.
-
-**Po stronie właściciela:**
-
-- klucze podpisu aktualizacji dla obu kanałów;
-- środowisko `production-release` z wymaganym zatwierdzeniem.
-
-Dawne domeny pokazują tylko informację o zakończeniu działania usługi.
 
 ## VO-002–005 · wznowienie
 

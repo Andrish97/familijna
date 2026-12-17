@@ -15,7 +15,7 @@ Stan zadań prowadzi [dziennik](../DZIENNIK.md). Szczegóły operacji na serwerz
 | VO-011 | Silnik testów web: testy jednostkowe, Playwright e2e, zrzuty z mapą scenariusz → widok → plik, dane syntetyczne, selektywne uruchamianie w CI | Zielony przebieg na gałęzi. Zmiana jednego komponentu odświeża tylko jego zrzuty. Testy zatrzymują staging po zakończeniu |
 | VO-012 | Szkielet desktopu Electron według [ADR-008](../decyzje/008-desktop-electron.md): bezpieczne okno, protokół aplikacji, most, ekrany, pakowanie. Pomiary okien wyjść i mediów z §26 w etapie A5 | Build i smoke na trzech systemach w CI. Raport pomiarów według [szablonu próby](../szablony/proba.md) w etapie A5 |
 | VO-013 | Silnik testów desktop dla wybranego silnika: smoke natywny, test IPC, wspólny interfejs w Playwright | Uruchomienie instalatora testowego, otwarcie okien i zamknięcie bez błędów na trzech systemach w CI |
-| VO-014 | Silnik wydań. Linia testów: prywatne artefakty, inny identyfikator aplikacji, osobne endpointy i kanał aktualizacji. Linia produkcji: ta sama sprawdzona wersja po akceptacji właściciela. Web na Cloudflare, desktop z podpisanym manifestem aktualizacji i osobnymi kluczami | Wydanie testowe instaluje się obok stabilnego bez wpływu na nie. Healthcheck po wdrożeniu. Powrót do poprzedniej wersji web i desktop |
+| VO-014 | Workflow wydania stabilnego (szkic po akceptacji), prywatne instalatory testowe (zielone na trzech systemach). Klucze publiczne Ed25519 obu kanałów w `apps/desktop/src/update/keys.ts`, klucz prywatny w środowisku `production-release` z wymaganym zatwierdzeniem właściciela. Kanał aktualizacji przy pierwszym wydaniu (etap K) |
 | VO-015 | Konta bez poczty. W testach automat zakłada konta syntetyczne z potwierdzonym adresem. W produkcji rejestracja zamknięta do czasu Zoho, konta właściciela tylko operacją serwerową | Logowanie kontem testowym w stagingu. Brak rejestracji publicznej w produkcji. Poczta ZeptoMail według [ADR-004](../decyzje/004-poczta.md) po odpowiedzi Zoho |
 
 ## Kolejność
@@ -26,17 +26,17 @@ VO-007 najpierw. VO-008 równolegle, gdy właściciel udostępni klucz odszyfrow
 
 Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), bo daje ten sam Chromium na każdym systemie. Pomiary z §26 (okna wyjść, monitory, media, WebRTC) pozostają w etapie A5 i mogą wrócić do decyzji.
 
-## Stan realizacji · 2026-12-16
+## Stan realizacji · 2026-12-17
 
 | ID | Stan |
 |---|---|
-| VO-007 | Zakończone. Kopie w osobnym zasobniku. Do potwierdzenia nocny przebieg z harmonogramu |
+| VO-007 | Zakończone. Kopie w osobnym zasobniku, ręczne przebiegi z 16 grudnia z sumą SHA-256. Pierwszy nocny przebieg z harmonogramu (04:34 CET) potwierdza dzienny `check` |
 | VO-008 | Czeka na sekret z kluczem odszyfrowania |
 | VO-009 | Zakończone: [mapa](01-inwentaryzacja.md) i prywatna mapa komponentów serwera |
 | VO-010 | Przestrzeń robocza, `shared-styles`, `fonts`, `i18n`, `core`, `apps/web`. Lint, typy i build lokalnie i w CI. `shared-ui` w VO-020 |
 | VO-011 | Vitest, Playwright e2e i automat zrzutów z trybem zmian. Zielone lokalnie i w CI |
 | VO-012–013 | Szkielet Electron i smoke z buildu oraz spakowanej aplikacji. Zielone na Ubuntu, Windows i macOS |
-| VO-014 | Workflow wydania stabilnego (szkic po akceptacji), prywatne instalatory testowe (zielone na trzech systemach), podpis Ed25519 sprawdzony na kluczu jednorazowym. Klucze kanałów generuje właściciel. Kanał aktualizacji przy pierwszym wydaniu |
+| VO-014 | Workflow wydania stabilnego (szkic po akceptacji), prywatne instalatory testowe (zielone na trzech systemach). Klucze publiczne Ed25519 obu kanałów w `apps/desktop/src/update/keys.ts`, klucz prywatny w środowisku `production-release` z wymaganym zatwierdzeniem właściciela. Kanał aktualizacji przy pierwszym wydaniu (etap K) |
 | VO-015 | Staging: rejestracja bez potwierdzenia maila, potwierdzona próbą w automacie stagingu. Produkcja bez zmian |
 | VO-016 | Panel administracyjny, Cockpit i Portainer za Access z logowaniem GitHub i kontrolą tokenu na serwerze. Polityka właściciela ustawiona, Studio działa |
 | VO-017 | api-test za Access i bramką serwera. Testy CI z tokenem serwisowym na czas przebiegu. Próba zielona |
@@ -44,3 +44,4 @@ Właściciel wybrał Electron ([ADR-008](../decyzje/008-desktop-electron.md)), b
 | VO-019 | Wdrażanie web: staging z main, produkcja z commita stagingu po akceptacji, powrót sprawdzony |
 | VO-020 | `shared-ui` z galerią `#/ui` i testami e2e. Ikona, znak i gęstość według [ADR-009](../decyzje/009-wyglad.md) |
 | VO-021 | Konta i maile konta na prawdziwym stagingu (testy co noc, sprzątanie kont przez serwer). Zespół Access `verseon`, audyt nazw w Cloudflare czysty |
+| VO-022 | Konta: profil i nazwa, logowanie nazwą, reset, zmiana adresu z anulowaniem, usunięcie konta, poczta konta przez funkcję (Brevo, skrzynka stagingu), CAPTCHA Turnstile, formularz kontaktu przez funkcję, jedna sesja na konto ([ADR-010](../decyzje/010-jedna-sesja.md)), strony logowania i ustawień konta, motyw jasny i ciemny. Zielone w CI i na stagingu. Zostało: zakładki panelu admina (ustawienia maili, skrzynka), odbiór poczty na contact@, okno kontaktu i okno logowania w aplikacji desktopowej |

@@ -18,3 +18,7 @@ Kolejność chroni możliwość powrotu do dawnego produktu bez przenoszenia kon
 Przed modyfikacją odczytać bieżący stan. Sprawdzić współdzielone usługi i zachować działające klucze tam, gdzie pozwala zakres dostępu. Przy braku drogi powrotnej zatrzymać dany krok. Usuwanie danych wymaga odrębnej decyzji o zakresie i retencji. Zamknięcie publicznych stron nie potwierdza wyłączenia zaplecza.
 
 Etap zamykamy po VO-001–005, kiedy dziennik zawiera wyniki i właściciel zna pozostałe ograniczenia. Potwierdzenie wysyłki produkcyjnej jest oddzielnym warunkiem uruchomienia rejestracji.
+
+## Stan · 2026-12-17
+
+VO-001–005 wykonane (dziennik z 15–16 grudnia). Wysyłka maili konta w produkcji czeka na zgodę właściciela (znacznik `mail-function.enabled` na serwerze), rejestracja w produkcji pozostaje zamknięta. VO-006 (BuyCoffee) po stronie właściciela, po etapie 0. Etap 0 zamknięty z tymi ograniczeniami.

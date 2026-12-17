@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-17 · VO-022 · CAPTCHA, strony kont, jedna sesja; zamknięcie etapów 0 i B
+
+Logowanie, rejestracja, reset i formularz kontaktu wymagają tokenu Turnstile. Bezpośrednie logowanie hasłem w GoTrue jest zamknięte na bramce. Na stagingu działa prawdziwy widżet „VerseOn”. Strony `/login/`, `/login/confirm/`, `/login/reset/` i `/account/` są wdrożone na test.verseon.app. Migracje 0003 (kontakt przez funkcję) i 0004 (jedna sesja, [ADR-010](decyzje/010-jedna-sesja.md)) są nałożone na stagingu. Próba funkcji w CI (11 testów), e2e stron kont z atrapą API (24 testy razem z galerią) i próba kont na stagingu są zielone. Panel boczny galerii wysuwa się teraz nad treścią na każdej szerokości. Etap 0 zamknięty z ograniczeniami w karcie, baza pracy wykonana poza VO-008.
+
 ## 2026-12-16 · VO-022 · konta, poczta konta i wsparcie w bazie
 
 Migracja 0002 zakłada profile z nazwą użytkownika, logowanie nazwą, blokady maili (1 h na reset, potwierdzenie i zmianę adresu), stan adresu, anulowanie zmiany adresu, usuwanie konta, dostawców poczty z limitami, lekkie logi oraz zgłoszenia i skrzynkę. Teksty maili konta są w `@verseon/i18n` (pl, en, uk). Wysyłkę wykonuje funkcja kont na serwerze, wywoływana przez hak GoTrue. Na stagingu migracja jest nałożona, a próba `tests/staging` przechodzi: rejestracja, logowanie nazwą, reset, zmiana adresu, usunięcie konta. Produkcja nie wysyła maili konta do czasu zgody właściciela. Szczegóły w prywatnym dzienniku.
