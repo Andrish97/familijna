@@ -43,7 +43,7 @@ test.beforeAll(async () => {
   // --lang ustala język interfejsu niezależnie od systemu maszyny testowej.
   app = await electron.launch({
     ...(packaged ? {executablePath: packaged, args: ['--lang=pl-PL']} : {args: [appDir, '--lang=pl-PL']}),
-    env: {...process.env, VERSEON_USER_DATA: userData, VERSEON_TEST_SITE: origin, VERSEON_TEST_API: origin},
+    env: {...process.env, VERSEON_USER_DATA: userData, VERSEON_TEST_SITE: origin, VERSEON_TEST_API: origin, VERSEON_TEST_LAN_HOST: '127.0.0.1'},
   });
 });
 
@@ -132,7 +132,7 @@ test('lokalna baza: plan zostaje po ponownym uruchomieniu, bez sieci i konta (AD
   const packaged = process.env.VERSEON_APP_PATH;
   app = await electron.launch({
     ...(packaged ? {executablePath: packaged, args: ['--lang=pl-PL']} : {args: [appDir, '--lang=pl-PL']}),
-    env: {...process.env, VERSEON_USER_DATA: userData, VERSEON_TEST_SITE: origin, VERSEON_TEST_API: origin},
+    env: {...process.env, VERSEON_USER_DATA: userData, VERSEON_TEST_SITE: origin, VERSEON_TEST_API: origin, VERSEON_TEST_LAN_HOST: '127.0.0.1'},
   });
   const again = await app.firstWindow();
   expect(await again.evaluate(() => window.verseon!.plans.list(false))).toEqual([plan]);
@@ -170,4 +170,25 @@ test('logowanie w małym oknie: widok CAPTCHA bez mostu, token tylko w procesie 
   await login.screenshot({path: 'tests/test-results/desktop-logowanie.png'});
   if (!login.isClosed()) await login.close();
   await settings.close();
+});
+
+test('serwer LAN tylko po włączeniu: kod z mostu, token przez sieć, odwołanie i zatrzymanie (VO-031)', async () => {
+  const win = await app.firstWindow();
+  const lan = () => win.evaluate(() => window.verseon!.lan.status());
+  expect(await lan()).toMatchObject({running: false, origin: null});
+  const started = await win.evaluate(() => window.verseon!.lan.start());
+  expect(started.origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
+  const grant = await win.evaluate(() => window.verseon!.lan.grant('Pilot', 'material', null));
+  await expect(win.evaluate(() => window.verseon!.lan.grant('Zły', 'root' as never, null))).rejects.toThrow();
+  const claim = (code: string) => fetch(`${started.origin}/api/v1/pairing/claim`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code})});
+  const r = await claim(grant.code);
+  expect(r.status).toBe(200);
+  const {token} = await r.json() as {token: string};
+  const status = await lan();
+  expect(status.sessions).toHaveLength(1);
+  expect(JSON.stringify(status)).not.toContain(token);
+  await win.evaluate(id => window.verseon!.lan.revoke(id), grant.id);
+  expect((await fetch(`${started.origin}/api/v1/session`, {headers: {authorization: `Bearer ${token}`}})).status).toBe(401);
+  expect(await win.evaluate(() => window.verseon!.lan.stop())).toMatchObject({running: false});
+  await expect(claim(grant.code)).rejects.toThrow();
 });

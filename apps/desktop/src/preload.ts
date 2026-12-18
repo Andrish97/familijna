@@ -1,5 +1,5 @@
 import {contextBridge, ipcRenderer} from 'electron';
-import type {AppInfo, DesktopBridge, DesktopLoginResult, DisplayInfo, Plan, ToolWindow} from '@verseon/core';
+import type {AppInfo, DesktopBridge, DesktopLoginResult, DisplayInfo, Grant, LanStatus, Plan, Scope, ToolWindow} from '@verseon/core';
 
 // Wąskie API dla interfejsu. Bez dostępu do Node, plików ani dowolnego IPC.
 const bridge: DesktopBridge = {
@@ -22,6 +22,14 @@ const bridge: DesktopBridge = {
     list: (template: boolean) => ipcRenderer.invoke('plans:list', Boolean(template)) as Promise<Plan[]>,
     get: (id: string) => ipcRenderer.invoke('plans:get', String(id)) as Promise<Plan | null>,
     save: (plan: Plan) => ipcRenderer.invoke('plans:save', plan) as Promise<void>,
+  },
+  lan: {
+    status: () => ipcRenderer.invoke('lan:status') as Promise<LanStatus>,
+    start: () => ipcRenderer.invoke('lan:start') as Promise<LanStatus>,
+    stop: () => ipcRenderer.invoke('lan:stop') as Promise<LanStatus>,
+    grant: (label: string, scope: Scope, outputId: string | null) =>
+      ipcRenderer.invoke('lan:grant', String(label), String(scope), outputId === null ? null : String(outputId)) as Promise<Grant>,
+    revoke: (grantId: string) => ipcRenderer.invoke('lan:revoke', String(grantId)) as Promise<LanStatus>,
   },
 };
 

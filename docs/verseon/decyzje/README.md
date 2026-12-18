@@ -23,5 +23,6 @@ ADR to krótki zapis jednej decyzji, jej uzasadnienia i skutków. Status dotyczy
 | [ADR-017 · Strona „Podłącz” dla ekranów i pilotów, telefon i PWA](017-strona-podlaczania.md) | Przyjęta | 2026-12-18 | Właściciel | VO-022 |
 | [ADR-018 · Logowanie w desktopie w małym oknie z CAPTCHA strony](018-logowanie-desktop-okienko.md) | Przyjęta | 2026-12-18 | Właściciel | VO-022 |
 | [ADR-019 · Jedna przestrzeń robocza bez ekranu projektów](019-bez-ekranu-projektow.md) | Przyjęta | 2026-12-18 | Właściciel | VO-028 |
+| [ADR-020 · Serwer LAN w desktopie: HTTP i WebSocket na `ws`](020-serwer-lan.md) | Przyjęta | 2026-12-18 | Zespół | VO-031 |
 
 Nowy wpis zaczyna się od [szablonu](../szablony/decyzja.md). Jak zastąpić decyzję i zachować historię opisuje [proces](../PROCES.md).

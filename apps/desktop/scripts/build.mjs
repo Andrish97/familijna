@@ -13,7 +13,8 @@ if (!existsSync(join(web, 'index.html'))) throw new Error('Brak apps/web/dist. N
 
 const dist = join(root, 'dist');
 rmSync(dist, {recursive: true, force: true});
-const common = {bundle: true, platform: 'node', format: 'cjs', target: 'node22', external: ['electron'], logLevel: 'warning',
+// ws ma opcjonalne przyspieszacze w kodzie natywnym; bez nich działa w czystym JS, więc nie trafiają do paczki.
+const common = {bundle: true, platform: 'node', format: 'cjs', target: 'node22', external: ['electron', 'bufferutil', 'utf-8-validate'], logLevel: 'warning',
   define: {__VERSEON_CHANNEL__: JSON.stringify(channel)}};
 await build({...common, entryPoints: [join(root, 'src/main.ts')], outfile: join(dist, 'main.cjs')});
 await build({...common, entryPoints: [join(root, 'src/preload.ts')], outfile: join(dist, 'preload.cjs')});

@@ -7,6 +7,7 @@ import {contentType, resolveAppPath} from './protocol';
 import {Workspace} from './data/workspace';
 import {cleanupAssets} from './data/assets';
 import {SqlitePlanRepository} from './data/plans';
+import {LanHost} from './lan/host';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
 const APP_ORIGIN = 'app://verseon';
@@ -150,6 +151,14 @@ void app.whenReady().then(() => {
   ipcMain.handle('auth:login', (e, login: unknown, password: unknown) => passwordLogin(e.sender, apiUrl, login, password));
   ipcMain.handle('login:place', (e, rect: unknown) => placeCaptcha(e.sender, rect));
   ipcMain.handle('login:captcha-state', e => captchaReady(e.sender));
+  // Serwer LAN (VO-031): tylko na jawne polecenie operatora; zamykany razem z aplikacją.
+  const lan = new LanHost(process.env.VERSEON_TEST_LAN_HOST === '127.0.0.1' ? '127.0.0.1' : null);
+  app.on('will-quit', () => { void lan.stop(); });
+  ipcMain.handle('lan:status', () => lan.status());
+  ipcMain.handle('lan:start', () => lan.start());
+  ipcMain.handle('lan:stop', () => lan.stop());
+  ipcMain.handle('lan:grant', (_e, label: unknown, scope: unknown, outputId: unknown) => lan.grant(label, scope, outputId));
+  ipcMain.handle('lan:revoke', (_e, grantId: unknown) => lan.revoke(String(grantId ?? '')));
   ipcMain.handle('app:info', () => ({channel: config.channel, version: app.getVersion(), platform: process.platform}));
   createWindow();
   app.on('activate', () => {

@@ -83,6 +83,25 @@ export interface DesktopBridge {
     get(id: string): Promise<Plan | null>;
     save(plan: Plan): Promise<void>;
   };
+  /**
+   * Lokalny serwer LAN (VO-031, ADR-020): wyłączony, dopóki operator go nie włączy; kody i tokeny według pairing.ts.
+   * Tokeny urządzeń nie trafiają do interfejsu operatora.
+   */
+  lan: {
+    status(): Promise<LanStatus>;
+    start(): Promise<LanStatus>;
+    stop(): Promise<LanStatus>;
+    grant(label: string, scope: Scope, outputId: string | null): Promise<Grant>;
+    revoke(grantId: string): Promise<LanStatus>;
+  };
+}
+
+/** Stan serwera LAN dla operatora: adres, uprawnienia z kodami i połączone urządzenia bez tokenów. */
+export interface LanStatus {
+  running: boolean;
+  origin: string | null;
+  grants: Grant[];
+  sessions: Omit<Session, 'token'>[];
 }
 
 export const TOOL_WINDOWS = ['settings', 'manual', 'contact', 'login'] as const;
@@ -113,3 +132,4 @@ export * from './announcements';
 export * from './media';
 export * from './outputs';
 export * from './pairing';
+import type {Grant, Scope, Session} from './pairing';

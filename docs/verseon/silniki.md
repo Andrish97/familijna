@@ -31,7 +31,7 @@ Repozytorium to przestrzeń robocza npm (Node.js 22). `npm ci` w katalogu głów
 | `npm run test:e2e` | Playwright: pusta strona i interfejs na buildzie przez prawdziwy Worker strony (`tests/site-server.mjs`). Zewnętrzne adresy są blokowane |
 | `npm run screens -- --changed` | Zrzuty scen, których źródła zmieniły się względem `origin/main` (także niezatwierdzone). `--all`, `--scenes=a,b`, `--lang=pl`, `--devices=desktop`. Galeria: `tests/screens/out/index.html` |
 | `npm run build:desktop` | Build interfejsu i procesu Electron do `apps/desktop/dist`. Kanał z `VERSEON_CHANNEL` (`staging` domyślnie, `production`) |
-| `npm run test:desktop` | Smoke Electron: okno, ustawienia izolacji, most, ekrany, blokada nawigacji i ścieżek, osobny katalog danych. Na Linuksie bez ekranu: `xvfb-run -a` |
+| `npm run test:desktop` | Smoke Electron: okno, ustawienia izolacji, most, ekrany, blokada nawigacji i ścieżek, osobny katalog danych, serwer LAN. Na Linuksie bez ekranu: `xvfb-run -a` |
 | `npm run package -w @verseon/desktop -- --dir` | Spakowana aplikacja bez instalatora. Ścieżkę pliku podaje `node apps/desktop/scripts/packaged-path.mjs`, a `VERSEON_APP_PATH` uruchamia na niej ten sam smoke |
 | `npm run package:desktop` | Instalatory bieżącego systemu: NSIS (Windows x64, arm64), DMG i ZIP (macOS x64, arm64), AppImage i deb (Linux x64) |
 | `npm run check` | Lint, typy, testy jednostkowe, build web i panelu, e2e |
@@ -82,6 +82,10 @@ Migracja `0003_kontakt_przez_funkcje.sql` przenosi formularz kontaktu do funkcji
 **CAPTCHA.** Logowanie hasłem, rejestracja, reset, ponowne wysłanie potwierdzenia i formularz kontaktu wymagają tokenu Cloudflare Turnstile (`captcha_token`). Funkcja sprawdza go po stronie serwera razem z nazwą hosta strony. Bezpośrednie logowanie hasłem, rejestracja i reset w GoTrue są zamknięte na bramce, a z GoTrue zostają odświeżenie sesji, weryfikacja linku, wylogowanie i konto zalogowanego. Na stagingu automaty podają testowy token Cloudflare `XXXX.DUMMY.TOKEN.XXXX`.
 
 Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkcja wysyłki dostaje je przy wdrożeniu. Linki w mailach prowadzą na strony `/login/confirm/` i `/login/reset/` z `token_hash` i `lang`. Strona sama weryfikuje token przez `verifyOtp`. Funkcje serwera i ich próba są w prywatnym repozytorium.
+
+## Serwer LAN desktopu (VO-031)
+
+`apps/desktop/src/lan` ([ADR-020](decyzje/020-serwer-lan.md)): `server.ts` (`node:http` i `ws`, bez Electrona) i `host.ts` (rejestr `PairingRegistry` z `@verseon/core` na czas działania aplikacji). Serwer jest wyłączony, dopóki interfejs nie wywoła `window.verseon.lan.start()`; `stop()`, `status()`, `grant(nazwa, zakres, wyjście)` i `revoke(id)` przez kanały `lan:*`. Słucha na pierwszym prywatnym adresie IPv4 (`lanAddress`), nigdy na `0.0.0.0`. Ścieżki: `POST /api/v1/pairing/claim`, `GET /api/v1/session`, gniazdo `/api/v1/ws` (pierwsza wiadomość `{type: 'auth', token}`, potem `{command}` z `ack` albo `error`); reszta 404. Dozwolone tylko własne `Origin` albo brak i dokładny `Host`. Testy: `apps/desktop/src/lan/server.test.ts` (prawdziwe gniazdo) i smoke Electrona „serwer LAN tylko po włączeniu”, który podstawia adres `VERSEON_TEST_LAN_HOST=127.0.0.1` (inna wartość jest pomijana).
 
 ## Lokalna baza desktopu (VO-027)
 

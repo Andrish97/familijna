@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-031 · serwer LAN w desktopie (ADR-020)
+
+Serwer HTTP i WebSocket w procesie głównym (`apps/desktop/src/lan`, zależność `ws` 8.23.3, MIT) na `PairingRegistry`: włączany jawnie przez `window.verseon.lan`, jeden prywatny adres IPv4, tylko trzy ścieżki API, własne `Origin` i dokładny `Host`, token w pierwszej wiadomości gniazda i sprawdzany przy każdym poleceniu, idempotencja, odwołanie zamyka gniazda od razu. Testy: Vitest (nowy `server.test.ts` przez prawdziwe gniazdo, 8 powtórzeń), smoke Electrona 8/8 (nowy: serwer wyłączony po starcie, kod z mostu, token przez sieć, odwołanie, zatrzymanie). Bez zmian wyglądu.
+
 ## 2026-12-18 · VO-022 · krok 7: logowanie w desktopie (ADR-018)
 
 W Ustawieniach desktopu sekcja „Konto”: „Zaloguj się” otwiera małe natywne okno z formularzem, pod którym proces główny kładzie `WebContentsView` ze stroną `/xx/desktop-captcha/` (sam widżet Turnstile, osobna sesja w pamięci, bez mostu). Token idzie tylko fragmentem adresu do procesu głównego, który sprawdza źródło (`captchaToken` w core), woła funkcję logowania i zużywa token przy jednej próbie. Interfejs dostaje tylko stan „gotowe”. Po zalogowaniu zajęcie konta i zamknięcie okna. Pętla zwrotna z ADR-011 (`loopback.ts`, `?desktop=` na stronie logowania) usunięta. Testy: Vitest 127/127, e2e web i strona 42/42 (nowy test strony widżetu, 8 powtórzeń), smoke Electrona 7/7 (nowy: okno, widok bez mostu, jednorazowy token, zapis sesji z atrapą strony i funkcji), budżet. Zrzuty okna logowania i ustawień desktopu obejrzane. Otwarte: próba z prawdziwym widżetem (staging za Access).
