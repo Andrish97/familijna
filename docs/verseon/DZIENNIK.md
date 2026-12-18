@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 7: ADR logowania w desktopie
+
+[ADR-018](decyzje/018-logowanie-desktop-okienko.md) (proponowana) według wskazań właściciela z odrzucenia ADR-011: małe natywne okno z formularzem aplikacji, pod nim widok samej strony `desktop-captcha` kanału z widżetem Turnstile (osobna sesja, bez mostu i Node), token przez fragment adresu do procesu głównego, logowanie przez funkcje kont, rejestracja i reset na stronie. Czeka na akceptację właściciela.
+
 ## 2026-12-18 · VO-022 · krok 6a na stagingu
 
 Commit `b08d3f0` na test.verseon.app i admin-test, migracja 0008 i klucz VAPID stagingu weszły przy starcie, testy stagingu zielone (nowy test: klucz, `sw.js`, manifest, okno ze stanem). Dwie poprawki po drodze: paczka panelu na serwerze przyjmuje tylko znane typy plików, więc manifest to `manifest.json`; stos kopiował tylko `*.ts` funkcji, więc `web-push.js` nie trafiał na serwer i funkcje nie startowały (poprawione w `vps.sh`). Nowy kandydat do produkcji (krok 8).
