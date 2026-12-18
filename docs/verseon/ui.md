@@ -5,6 +5,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 ## Zasady ogólne
 
 - Wygląd tylko ze standardowych klas i komponentów. Bez własnych wariantów i bez stylów w treści HTML (CSP `style-src 'self'`): wartość z danych pokazuje element standardowy (np. `<progress>`). Wyjątek to położenie liczone na żywo (menu, podpowiedzi) ustawiane przez CSSOM, które polityka dopuszcza. Arkusz aplikacji w `@layer page` układa elementy, ale ich nie przerysowuje.
+- **Nic nie jest schowane, ucięte ani przesunięte bez zamiaru** (zasada właściciela 2026-12-18). Element nie może wchodzić pod inny, wychodzić poza okno, być przycięty ani zmieniać miejsca przez brak miejsca. Gdy tak się dzieje, układ przebudowujemy. Gdy dzieje się to tylko przy zbyt małym oknie, blokujemy widok (`WindowGuard`). Zrzuty sprawdzamy także pod tym kątem.
 - **Każdy przycisk ma jedno miejsce.** Ta sama czynność nie powtarza się na jednym ekranie (np. „Zaloguj się” tylko na pasku górnym).
 - **Strefa bez logowania używa stron, aplikacja tylko okien.** Strona główna, instrukcja, polityka, regulamin i 404 to strony z adresem. W aplikacji wszystko poza przestrzenią roboczą otwiera się w oknie (w desktopie w natywnym oknie).
 - Teksty tylko z `@verseon/i18n` w trzech językach. Marka zawsze „VerseOn” (komponent `Brand`).
