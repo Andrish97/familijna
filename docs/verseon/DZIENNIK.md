@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · testy kont
+
+Wydzielono ścieżkę testów funkcji za Access. Weryfikacja całego przepływu czeka na konfigurację stagingu.
+
 ## 2026-12-18 · produkcja `6df787a` i awaria API
 
 Za zgodą właściciela: VPS `migrate` (kopia lokalna i R2, migracja 0009), `prepare`, panel stagingu na `6df787a`, powtórzone testy stagingu (pierwszy przebieg nie zostawił dowodu, bo panel stagingu był starszy), potem aplikacja web i panel na produkcji. Po `prepare` API produkcji odpowiadało 502: start stosu usuwał gniazdo bramki, a bez zmian w compose kontener bramki nie powstawał od nowa. Poprawka w repozytorium serwera (`vps.sh`: `functions` i `gateway` zawsze od nowa, sprawdzenie gniazda), ponowne `prepare`, logowanie na produkcji znów odpowiada. Numery przebiegów w prywatnym dzienniku operacyjnym.

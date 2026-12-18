@@ -16,3 +16,7 @@ Wzorzec z poprzedniego projektu: osobny, ręcznie uruchamiany workflow testów z
 
 ## Weryfikacja i powrót do tematu
 Test jednostkowy `tests/changes.test.mjs` sprawdza wybór zestawów. Przebieg testów stagingu z `auto` po zmianie samej dokumentacji nie uruchamia stosu. Produkcja bez wyniku testów odmawia. Do tematu wracamy, gdy wybór według ścieżek zacznie pomijać realne zależności.
+
+## VO-022 · oddzielenie testów kont od logowania desktopu
+
+Logowanie desktopu wymaga publicznego API stagingu. Testy funkcji korzystają z osobnej ścieżki za Access, aby publiczny klient nie mógł użyć testowego tokenu Turnstile. Poświadczenia przebiegu wysyłamy tylko do tras CI i skrzynki.

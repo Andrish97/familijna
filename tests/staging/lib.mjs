@@ -1,5 +1,5 @@
 /* global fetch, AbortSignal, setTimeout */
-// Testy na prawdziwym stagingu (api-test.verseon.app za Cloudflare Access).
+// Testy na prawdziwym stagingu (trasy CI za Cloudflare Access).
 // Token Access przebiegu tworzy prywatny workflow „VerseOn · testy stagingu” (CI_ACCESS_ID/SECRET).
 // Konta: wyłącznie ci+<przebieg>-<znacznik>@test.verseon.app. Serwer usuwa je przy starcie
 // (starsze niż godzina) i przy zatrzymaniu stagingu. Poczta nie wychodzi poza serwer: Auth
@@ -24,7 +24,7 @@ export async function call(path, {method = 'GET', body, token, headers = {}} = {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(API + path, {method, redirect: 'manual', signal: AbortSignal.timeout(20000),
-        headers: {...access(), ...(body ? {'Content-Type': 'application/json'} : {}), ...(token ? {Authorization: 'Bearer ' + token} : {}), ...headers},
+        headers: {...(path.startsWith('/_ci/') || path.startsWith('/_inbox/') ? access() : {}), ...(body ? {'Content-Type': 'application/json'} : {}), ...(token ? {Authorization: 'Bearer ' + token} : {}), ...headers},
         body: body ? JSON.stringify(body) : undefined});
       const text = await res.text();
       let json = null;
@@ -66,7 +66,7 @@ export async function waitMail(to, {after = 0, timeout = 30000} = {}) {
 }
 
 /** Funkcje kont stagingu (API logowania, usuwanie konta). */
-export const fn = (path, body, token) => call('/functions/v1' + path, {method: 'POST', token,
+export const fn = (path, body, token) => call('/_ci/functions/v1' + path, {method: 'POST', token,
   body: CAPTCHA_ROUTES.includes(path) && !('captcha_token' in (body ?? {})) ? {...body, captcha_token: CAPTCHA} : body ?? {}});
 
 /** Link z maila konta: strona stagingu /login/confirm/ albo /login/reset/ z token_hash. */

@@ -158,6 +158,7 @@ W trybie `auto` zestawy stagingu wynikają ze zmian od ostatniego udanego przebi
 ## Testy na stagingu
 
 `tests/staging` uruchamia prywatny workflow „VerseOn · testy stagingu” (zestawy `konta` i `panel`) z testowanego commita tego repozytorium. Migracje i teksty staging dostaje zawsze z main. Workflow tworzy token Access ważny przez czas przebiegu i po przebiegu go usuwa. Lokalnie, bez tokenu, testy są pomijane.
+Testy funkcji kont używają chronionej ścieżki `/_ci/functions/v1/`. Tylko tam automat może użyć testowej CAPTCHA. Klient desktopowy korzysta ze zwykłej ścieżki i rzeczywistego wyzwania.
 
 - **Konta:** wyłącznie `ci+<przebieg>-<znacznik>@test.verseon.app`, zakładane przez testy. Serwer usuwa je przy zatrzymaniu stagingu, a przy starcie usuwa konta starsze niż godzina. Inne konta stagingu zostają.
 - **Poczta:** Auth stagingu wysyła do lokalnej skrzynki na serwerze, więc nic nie wychodzi na zewnątrz i nie są potrzebne reguły poczty w Cloudflare. Testy czytają skrzynkę przez `api-test.verseon.app/_inbox/api/v1/…`: tylko odczyt i usuwanie, za Access. Po teście usuwają swoje wiadomości.
