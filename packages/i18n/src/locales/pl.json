@@ -536,5 +536,9 @@
   "admin.push.noPermission": "Brak zgody na powiadomienia.",
   "admin.push.enabled": "Powiadomienia włączone na tym urządzeniu.",
   "admin.push.disabled": "Powiadomienia wyłączone na tym urządzeniu.",
-  "admin.push.sent": "Wysłano powiadomienie testowe (urządzenia: {n})."
+  "admin.push.sent": "Wysłano powiadomienie testowe (urządzenia: {n}).",
+  "ws.resize.left": "Szerokość lewej kolumny",
+  "ws.resize.right": "Szerokość kolumny „Wyjścia”",
+  "admin.resize.folders": "Szerokość kolumny folderów",
+  "admin.resize.list": "Szerokość listy wiadomości"
 }

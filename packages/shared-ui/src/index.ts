@@ -12,3 +12,5 @@ export {installKeyboard, revealAboveKeyboard} from './keyboard';
 export {Brand} from './brand';
 export {ThemeProvider, ThemeSwitcher, useTheme, resolveTheme, storedThemePref, THEME_STORAGE_KEY, THEME_PREFS, type ThemePref, type Theme} from './theme';
 export {DocLayout, type DocChapter} from './doc';
+export {Splitter, useStoredWidth} from './splitter';
+export {useFitBar} from './fitbar';

@@ -536,5 +536,9 @@
   "admin.push.noPermission": "Notification permission was not granted.",
   "admin.push.enabled": "Notifications turned on for this device.",
   "admin.push.disabled": "Notifications turned off for this device.",
-  "admin.push.sent": "Test notification sent (devices: {n})."
+  "admin.push.sent": "Test notification sent (devices: {n}).",
+  "ws.resize.left": "Left column width",
+  "ws.resize.right": "“Outputs” column width",
+  "admin.resize.folders": "Folder column width",
+  "admin.resize.list": "Message list width"
 }

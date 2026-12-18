@@ -32,7 +32,7 @@ export function ExclusionsTab() {
   if (!rows) return <EmptyState>{t('admin.loading')}</EmptyState>;
   return (
     <div className="admin-settings" data-testid="exclusions">
-      <section className="card card--inset">
+      <section className="admin-section">
         <div className="admin-section-head">
           <h2>{t('admin.excl.title')}</h2>
           <span className="hint">{t('admin.excl.intro')}</span>

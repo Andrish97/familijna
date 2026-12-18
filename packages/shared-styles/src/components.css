@@ -723,6 +723,14 @@
     opacity: .9;
   }
 
+  /* ── Rozdzielnik kolumn (Splitter w shared-ui) ───────────────────
+     Linia 1 px na całą wysokość kolumn, bez marginesów; chwyt szerszy niż linia (pole 9 px), kursor zmiany szerokości.
+     Przy najechaniu, przeciąganiu i fokusie linia złota. */
+  .splitter { position: relative; z-index: 2; width: 1px; align-self: stretch; background: var(--line); cursor: col-resize; touch-action: none; outline: none; }
+  .splitter::after { content: ''; position: absolute; inset: 0 -4px; }
+  .splitter:is(:hover, .is-active, :focus-visible) { background: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  body:has(.splitter.is-active) { cursor: col-resize; user-select: none; }
+
   /* ── Okno: .overlay > .modal (duże) i .uni-modal (małe) ───────── */
   .overlay {
     position: fixed;

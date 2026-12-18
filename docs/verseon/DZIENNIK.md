@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.5: rozdzielniki, pasek, okna
+
+Według trzeciego przeglądu właściciela. Kolumny aplikacji i skrzynki panelu są płaskie i rozdzielone liniami od paska do dołu okna (`Splitter`): przeciąganie, klawiatura i dwuklik, granice szerokości (środek aplikacji co najmniej 420 px), szerokość zapamiętana. Pomiar paska przeniesiony do `useFitBar`: panel admina też przechodzi na same ikony, gdy napisy się nie mieszczą. Zakładki panelu bez kart, linie sekcji i wierszy do krawędzi okna. Okno w przeglądarce ma nagłówek, treść i przyciski oddzielone liniami; natywne okno desktopu ma przyciski w stopce na dole okna. Linie stopki strony, przełącznika dokumentów i arkusza na telefonie sięgają krawędzi. Nowe zasady w [ui.md](ui.md). Testy: e2e 36/36 (nowy test rozdzielników, 8 powtórzeń), Vitest 75/75, desktop 6/6, zrzuty aplikacji, okien, dokumentów (desktop i telefon, ukraiński) i panelu (1366 i 1000 px) obejrzane.
+
 ## 2026-12-18 · VO-030 · Biblia: zestaw sprzężony
 
 Algorytm §5.2 według ADR-012 w `@verseon/core` (`coupledPayload`, `checkMapping`): sterowanie dowolnym członkiem zestawu, rozszerzenie zaznaczenia do pełnej grupy (Pwt 5,17 → 5,17–20 przy wersecie scalonym), jeden do wielu, brak odpowiednika i brak częściowy, kompaktowanie slotów, przekład spoza zestawu i tryb jednego przekładu. Vitest: 7 nowych testów na danych syntetycznych, całość zielona. Plany (§9): typowana pozycja, ostrzeżenia o brakach źródła, nawigacja z pominięciem, przeciąganie, kopia i szablon (3 testy).

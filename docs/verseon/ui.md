@@ -45,6 +45,8 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `DialogProvider`, `useDialogs` | Potwierdzenie albo informacja wywołana z kodu | `await confirm({...})` |
 | `ToastProvider`, `useToast` | Krótki wynik czynności | Znika po 3 s, błąd zostaje do kliknięcia |
 | `Drawer` | Panel z boku nad treścią | Lewa kolumna aplikacji przy wąskim oknie |
+| `Splitter`, `useStoredWidth` | Rozdzielnik kolumn | Między kolumnami aplikacji i skrzynki panelu: linia 1 px od paska do dołu okna, chwyt szerszy od linii, przeciąganie i klawiatura (strzałki, Home, End) w granicach kolumny, dwuklik przywraca szerokość domyślną; szerokość zapamiętana w przeglądarce. Kolumny płaskie, bez ramek i odstępów między nimi |
+| `useFitBar` | Pasek górny | Pasek w trzech częściach zawsze się mieści: gdy pełne napisy nie wchodzą, same ikony z podpowiedziami (`data-compact`). Aplikacja i panel admina |
 | `.drawer` (szuflada układu) | Spis lub panel, który na wąskim ekranie się chowa | Na komputerze stoi w układzie, ≤ 980 px wysuwa się z lewej |
 | `TooltipLayer` | Podpowiedzi z `title` | Raz na aplikację |
 | Okna natywne (desktop) | Ustawienia, dokumenty (instrukcja, polityka, regulamin), kontakt | `bridge.openWindow(rodzaj)`: osobne okno systemu z jego przyciskami i X, nasz tytuł na pasku; ta sama treść co `Modal` w web. Krótkie potwierdzenia (`useDialogs`) zostają oknami w oknie, jak systemowe arkusze potwierdzeń |

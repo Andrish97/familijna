@@ -90,10 +90,10 @@
   .ws-bar[data-compact] :is(.toggle-label, .btn > span) { display: none; }
   .ws-bar[data-measure] .ws-bar-part > * { flex-shrink: 0; max-width: none; }
   .ws-bar[data-measure] .toggle-item { min-width: max-content; }
-  .ws-grid { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(240px, 320px); gap: var(--gap, 10px); padding: var(--gap, 10px); min-height: calc(100dvh - 48px); }
-  .ws-grid--no-left { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); }
-  .ws-panel { display: grid; gap: var(--gap, 10px); align-content: start; min-width: 0; }
-  .ws-right, .ws-grid > .ws-panel:first-child:not(.ws-center) { border: 1px solid var(--border, rgb(255 255 255 / .08)); border-radius: var(--radius, 8px); padding: var(--gap, 10px); }
+  /* Kolumny płaskie, rozdzielone liniami od paska do dołu okna (Splitter); szerokości lewej i prawej z przeciągania. */
+  .ws-grid { display: grid; grid-template-columns: var(--ws-left, 280px) 1px minmax(0, 1fr) 1px var(--ws-right, 300px); min-height: calc(var(--app-h, 100dvh) - var(--topbar-h, 41px)); }
+  .ws-grid--no-left { grid-template-columns: minmax(0, 1fr) 1px var(--ws-right, 300px); }
+  .ws-panel { display: grid; gap: var(--gap, 10px); align-content: start; min-width: 0; padding: var(--gap, 10px); }
   .ws-full { display: grid; gap: var(--gap, 10px); align-content: start; padding-block: var(--gap, 10px); }
   .ws-settings { display: grid; gap: 8px; }
   .ws-settings .section-title { margin: 4px 0 0; }

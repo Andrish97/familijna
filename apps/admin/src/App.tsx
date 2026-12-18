@@ -1,8 +1,8 @@
 // Panel admina VerseOn (VO-022), jak dawny panel: skrzynka ze zgłoszeniami, wykluczenia, ustawienia maili i logi funkcji poczty.
 // Gdy API środowiska nie odpowiada (staging zatrzymany po testach: 502), jeden czytelny stan zamiast błędów w zakładkach.
 // Wygląd jak aplikacja (uwaga właściciela 2026-12-18): zakładki jako przyciski na górnym pasku, treść na całą szerokość, bez karty.
-import {useEffect, useState} from 'react';
-import {BlockingScreen, Brand, Button, DialogProvider, I18nProvider, Icon, ThemeProvider, ThemeSwitcher, ToastProvider, ToggleGroup, WindowGuard, tabFromUrl, useDeviceAttributes, useGuardState, useI18n} from '@verseon/shared-ui';
+import {useEffect, useRef, useState} from 'react';
+import {BlockingScreen, Brand, Button, DialogProvider, I18nProvider, Icon, ThemeProvider, ThemeSwitcher, ToastProvider, ToggleGroup, WindowGuard, tabFromUrl, useDeviceAttributes, useFitBar, useGuardState, useI18n} from '@verseon/shared-ui';
 import {ApiError, get} from './api';
 import {ExclusionsTab} from './Exclusions';
 import {Mailbox} from './Mailbox';
@@ -43,6 +43,9 @@ function Panel({onPush}: {onPush: () => void}) {
   const check = () => get<{env: string}>('/health').then(r => { setEnv(r.env); setDown(false); },
     e => { setEnv(''); setDown(e instanceof ApiError && (e.status >= 500 || e.code === 'network')); });
   useEffect(() => { void check(); }, []);
+  // Pasek zawsze się mieści: z napisami albo same ikony z podpowiedziami (useFitBar, jak w aplikacji).
+  const bar = useRef<HTMLElement>(null);
+  const compact = useFitBar(bar, [env]);
   const choose = (id: string) => {
     setTab(id as typeof tab);
     const url = new URL(window.location.href);
@@ -52,18 +55,18 @@ function Panel({onPush}: {onPush: () => void}) {
   return (
     <>
     {/* Pasek jak w aplikacji: znak i środowisko, zakładki jako przyciski na środku, motyw i wylogowanie po prawej. */}
-    <header className="topbar admin-bar" data-testid="admin-bar">
+    <header ref={bar} className="topbar admin-bar" data-compact={compact || undefined} data-testid="admin-bar">
       <div className="admin-bar-part">
         <Brand />
         <span className="admin-title">{t('admin.title')}</span>
         {env && <span className={'tag ' + (env === 'production' ? 'tag--gold' : 'tag--info')} data-testid="env">{t(env === 'production' ? 'admin.env.production' : 'admin.env.staging')}</span>}
       </div>
       <ToggleGroup value={tab} onChange={choose} label={t('admin.tabs')} testId="admin-tabs"
-        options={TABS.map(x => ({value: x.id, label: t(`admin.tab.${x.id}`), icon: x.icon}))} />
+        options={TABS.map(x => ({value: x.id, label: t(`admin.tab.${x.id}`), icon: x.icon, title: t(`admin.tab.${x.id}`)}))} />
       <div className="admin-bar-part admin-bar-right">
         <Button icon="bell" size="sm" aria-label={t('admin.push.open')} onClick={onPush} data-testid="push-open" />
         <ThemeSwitcher iconOnly />
-        <a className="btn sm" href="/cdn-cgi/access/logout" data-testid="logout"><Icon name="arrow-right" /><span>{t('admin.logout')}</span></a>
+        <a className="btn sm" href="/cdn-cgi/access/logout" title={t('admin.logout')} aria-label={t('admin.logout')} data-testid="logout"><Icon name="arrow-right" /><span>{t('admin.logout')}</span></a>
       </div>
     </header>
     {down && <BlockingScreen icon="warning" title={t('admin.down.title')} message={t('admin.down.text')} testId="admin-down"

@@ -1,7 +1,7 @@
 // Skrzynka wsparcia jak w dawnym panelu (mailbox.js): foldery, lista, rozmowa, zgłoszenia z numerem i statusem, odpowiedź.
 // Odpowiedź wychodzi od razu przez funkcję serwera (bez kolejki), z Reply-To contact@ i numerem zgłoszenia w temacie.
-import {useCallback, useEffect, useMemo, useState} from 'react';
-import {Button, Checkbox, EmptyState, Icon, Modal, SearchField, Select, ToggleGroup, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
+import {useCallback, useEffect, useMemo, useState, type CSSProperties} from 'react';
+import {Button, Checkbox, EmptyState, Icon, Modal, SearchField, Select, Splitter, ToggleGroup, useDialogs, useI18n, useStoredWidth, useToast} from '@verseon/shared-ui';
 import type {Lang, MessageKey} from '@verseon/i18n';
 import {type AttachmentInfo, type Counts, type Folder, type Message, type MessageRow, type Report, type ReportRow, type ThreadMessage,
   errorKey, get, post} from './api';
@@ -12,6 +12,9 @@ type View = 'inbox' | 'unread' | 'sent' | 'reports' | 'trash';
 type Pane = {kind: 'none'} | {kind: 'message'; id: string} | {kind: 'report'; id: string} | {kind: 'compose'; defaults: ComposeDefaults};
 
 const PAGE = 50;
+/** Kolumny skrzynki przeciągane rozdzielnikami w granicach (uwaga właściciela 2026-12-18). */
+const SIDE = {initial: 196, min: 160, max: 300};
+const LIST = {initial: 320, min: 260, max: 520};
 const FOLDERS: {id: View; icon: string}[] = [
   {id: 'inbox', icon: 'envelope-in'}, {id: 'unread', icon: 'envelope'}, {id: 'sent', icon: 'envelope-out'}, {id: 'reports', icon: 'tag'}, {id: 'trash', icon: 'trash'},
 ];
@@ -76,11 +79,13 @@ export function Mailbox() {
   const shownReports = useMemo(() => !q ? reports : reports.filter(r =>
     [r.ticket_number, r.subject, r.author_email].some(v => (v || '').toLowerCase().includes(q))), [reports, q]);
 
+  const [sideW, setSideW] = useStoredWidth('verseon.admin.side', SIDE.initial, SIDE.min, SIDE.max);
+  const [listW, setListW] = useStoredWidth('verseon.admin.list', LIST.initial, LIST.min, LIST.max);
   const badge = (v: View) => v === 'inbox' || v === 'unread' ? counts?.unread : v === 'reports' ? counts?.open_reports : v === 'trash' ? counts?.trash : 0;
   const active = (id: string) => (pane.kind === 'message' || pane.kind === 'report') && pane.id === id;
 
   return (
-    <div className="mail-client" data-pane={pane.kind} data-testid="mailbox">
+    <div className="mail-client" data-pane={pane.kind} data-testid="mailbox" style={{'--mail-side': sideW + 'px', '--mail-list': listW + 'px'} as CSSProperties}>
       <nav className="mail-sidebar" aria-label={t('admin.folders')}>
         <Button icon="edit-paper" kind="gold" className="mail-compose-btn" onClick={() => setPane({kind: 'compose', defaults: {}})} data-testid="compose">{t('admin.compose')}</Button>
         <div className="mail-folders">
@@ -93,6 +98,7 @@ export function Mailbox() {
           ))}
         </div>
       </nav>
+      <Splitter value={sideW} onChange={setSideW} initial={SIDE.initial} min={SIDE.min} max={SIDE.max} label={t('admin.resize.folders')} testId="split-folders" />
       <section className="mail-list" aria-label={t('admin.list')}>
         <div className="mail-list-toolbar">
           <SearchField value={search} onChange={setSearch} placeholder={t('admin.search')} className="mail-search" testId="mail-search" />
@@ -141,6 +147,7 @@ export function Mailbox() {
         </div>
         {view === 'trash' && rows.length > 0 && <TrashFooter onDone={refresh} />}
       </section>
+      <Splitter value={listW} onChange={setListW} initial={LIST.initial} min={LIST.min} max={LIST.max} label={t('admin.resize.list')} testId="split-list" />
       <section className="mail-conv" aria-label={t('admin.conversation')}>
         {pane.kind !== 'none' && <button type="button" className="btn sm mail-back" onClick={() => setPane({kind: 'none'})}><Icon name="arrow-left" /><span>{t('admin.list')}</span></button>}
         {pane.kind === 'none' && <div className="mail-conv-placeholder"><Icon name="envelope" /><span>{t('admin.pick')}</span></div>}

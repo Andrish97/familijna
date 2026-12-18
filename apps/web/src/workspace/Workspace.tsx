@@ -5,10 +5,10 @@
 //   środek — cztery tryby; w Biblii i Pieśniach dostęp do biblioteki;
 //   prawa  — widoki, kontakt, ustawienia (okno), „?” dokumenty: instrukcja, polityka, regulamin (okno), w web także „Pobierz”.
 // Biblioteka i widoki zastępują całą przestrzeń i mają powrót. W desktopie pasek jest paskiem tytułu okna (ADR-009).
-import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {PAGES, type AppInfo, type DisplayInfo} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
-import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n} from '@verseon/shared-ui';
+import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, useFitBar, useI18n, useStoredWidth} from '@verseon/shared-ui';
 import {desktop} from '../env';
 import {Gallery} from '../Gallery';
 import {AppDocDialog, DocWindowBody, DownloadMenu, SupportButton, type Doc} from '../site/Site';
@@ -28,15 +28,20 @@ function load(): {left: 'plan' | 'history'; leftOpen: boolean; mode: Mode} {
   try { return {left: 'plan', leftOpen: true, mode: 'bible', ...JSON.parse(localStorage.getItem(STORE) || '{}')}; } catch { return {left: 'plan', leftOpen: true, mode: 'bible'}; }
 }
 
-function useWide() {
-  const [wide, setWide] = useState(() => window.innerWidth >= LEFT_INLINE_MIN);
+function useWindowWidth() {
+  const [width, setWidth] = useState(() => window.innerWidth);
   useEffect(() => {
-    const update = () => setWide(window.innerWidth >= LEFT_INLINE_MIN);
+    const update = () => setWidth(window.innerWidth);
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
-  return wide;
+  return width;
 }
+
+/** Granice szerokości kolumn (uwaga właściciela 2026-12-18: przeciąganie „w granicach rozsądku”); środek nie węższy niż CENTER_MIN. */
+const LEFT = {initial: 280, min: 200, max: 440};
+const RIGHT = {initial: 300, min: 240, max: 480};
+const CENTER_MIN = 420;
 
 export function Workspace() {
   const {lang, t} = useI18n();
@@ -51,8 +56,11 @@ export function Workspace() {
   const [displays, setDisplays] = useState<DisplayInfo[] | null>(null);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [gallery, setGallery] = useState(() => window.location.hash === '#/ui');
-  const wide = useWide();
+  const winW = useWindowWidth();
+  const wide = winW >= LEFT_INLINE_MIN;
   const inline = wide && state.leftOpen;
+  const [rightW, setRightW] = useStoredWidth('verseon.ws.right', RIGHT.initial, RIGHT.min, Math.min(RIGHT.max, winW - (inline ? LEFT.min : 0) - CENTER_MIN));
+  const [leftW, setLeftW] = useStoredWidth('verseon.ws.left', LEFT.initial, LEFT.min, Math.min(LEFT.max, winW - rightW - CENTER_MIN));
 
   useEffect(() => consoleWarning(lang), [lang]);
   useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* tryb prywatny */ } }, [state]);
@@ -81,26 +89,7 @@ export function Workspace() {
   // Pasek bez nakładania się części (zasada „nic uciętego”): gdy pełne napisy się nie mieszczą, same ikony z podpowiedziami.
   // Naturalną szerokość mierzymy w trybie pomiaru (data-measure: bez kurczenia i z napisami), zanim przeglądarka narysuje pasek.
   const bar = useRef<HTMLElement>(null);
-  const [compact, setCompact] = useState(false);
-  useLayoutEffect(() => {
-    const el = bar.current;
-    if (!el) return;
-    const measure = () => {
-      const was = el.hasAttribute('data-compact');
-      el.setAttribute('data-measure', '');
-      el.removeAttribute('data-compact');
-      const [l, c, r] = [...el.children].map(p => (p as HTMLElement).scrollWidth);
-      const cs = getComputedStyle(el);
-      const need = (c ?? 0) + 2 * Math.max(l ?? 0, r ?? 0) + 2 * parseFloat(cs.columnGap || '0') + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      el.removeAttribute('data-measure');
-      if (was) el.setAttribute('data-compact', '');
-      setCompact(el.clientWidth < need);
-    };
-    measure();
-    // Zmiana rozmiaru okna, nie obserwacja paska: sam pomiar zmienia na chwilę układ i nie może wywołać kolejnego pomiaru.
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [lang, library, screen, gallery]);
+  const compact = useFitBar(bar, [lang, library, screen, gallery]);
 
   if (gallery) {
     return <>
@@ -146,13 +135,17 @@ export function Workspace() {
           <EmptyState>{t(screen === 'library' ? (state.mode === 'bible' ? 'ws.library.bible' : 'ws.library.songs') : 'ws.views.empty')}</EmptyState>
         </FullScreen>
       ) : (
-        <main className={'ws-grid' + (inline ? '' : ' ws-grid--no-left')} data-testid="ws-work">
-          {inline && leftPanel}
+        <main className={'ws-grid' + (inline ? '' : ' ws-grid--no-left')} data-testid="ws-work"
+          style={{'--ws-left': leftW + 'px', '--ws-right': rightW + 'px'} as CSSProperties}>
+          {inline && <>{leftPanel}<Splitter value={leftW} onChange={setLeftW} initial={LEFT.initial} min={LEFT.min} max={Math.min(LEFT.max, winW - rightW - CENTER_MIN)}
+            label={t('ws.resize.left')} testId="split-left" /></>}
           <section className="ws-panel ws-center" data-testid="ws-center">
             <h1 className="app-title">{t(`ws.mode.${state.mode}` as MessageKey)}</h1>
             <p className={online ? 'callout callout--ok' : 'callout callout--warn'} data-testid="network">{t(online ? 'status.online' : 'status.offline')}</p>
             <EmptyState>{t('ws.mode.empty')}</EmptyState>
           </section>
+          <Splitter value={rightW} onChange={setRightW} initial={RIGHT.initial} min={RIGHT.min} max={Math.min(RIGHT.max, winW - (inline ? leftW : 0) - CENTER_MIN)}
+            side="after" label={t('ws.resize.right')} testId="split-right" />
           <aside className="ws-panel ws-right" data-testid="displays" aria-labelledby="displays-title">
             <h2 id="displays-title" className="section-title">{t('ws.outputs')}</h2>
             {!bridge && <p className="hint">{t('displays.empty')}</p>}

@@ -6,23 +6,30 @@
   .admin-bar-part { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .admin-bar-right { justify-content: flex-end; }
   .admin-title { font-weight: 700; color: var(--text-soft); white-space: nowrap; }
-  /* Przy węższym oknie zakładki nie mieszczą się obok tytułu: zostaje znak i środowisko (nic nie wchodzi pod zakładki). */
-  @media (max-width: 1240px) { .admin-title { display: none; } }
+  /* Za mało miejsca na pełne napisy (useFitBar): bez tytułu, zakładki i wylogowanie same ikony z podpowiedziami. */
+  .admin-bar[data-compact] :is(.toggle-label, .btn > span, .admin-title) { display: none; }
+  .admin-bar[data-measure] .admin-bar-part > * { flex-shrink: 0; max-width: none; }
+  .admin-bar[data-measure] .toggle-item { min-width: max-content; }
   /* Treść na całą szerokość okna. Skrzynka wypełnia wysokość pod paskiem, pozostałe zakładki mają zwykłe marginesy. */
   body:has(.admin-main--mail) { height: var(--app-h, 100dvh); overflow: hidden; }
   body:has(.admin-main--mail) #root { flex: 1 1 auto; min-height: 0; }
   .admin-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .admin-main:not(.admin-main--mail) { padding: var(--gap, 12px) var(--page-pad-right) var(--gap, 12px) var(--page-pad-left); }
+  /* Zakładki bez skrzynki: treść bez bocznych marginesów, żeby linie sekcji, wierszy i list sięgały krawędzi okna;
+     odstęp od krawędzi dają nagłówki, sekcje i skrajne komórki (--pad-l, --pad-r). */
+  .admin-main:not(.admin-main--mail) { --pad-l: var(--page-pad-left); --pad-r: var(--page-pad-right); padding: var(--gap, 12px) 0; }
+  .admin-main:not(.admin-main--mail) :is(.admin-section-head, .admin-stats, .admin-savebar, .admin-excl-form, .empty-state) { margin-inline: var(--pad-l) var(--pad-r); }
+  .admin-table :is(td, th):first-child { padding-left: var(--pad-l, 8px); }
+  .admin-table :is(td, th):last-child { padding-right: var(--pad-r, 8px); }
 
   /* ── Skrzynka ── */
   .mail-client {
     display: grid;
-    grid-template-columns: 196px minmax(260px, 320px) minmax(0, 1fr);
+    grid-template-columns: var(--mail-side, 196px) 1px var(--mail-list, 320px) 1px minmax(0, 1fr);
     flex: 1 1 auto;
     min-height: 0;
     overflow: hidden;
   }
-  .mail-sidebar { --under: var(--surface-1); background: transparent; border-right: 1px solid var(--w-8); padding: 14px 10px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+  .mail-sidebar { --under: var(--surface-1); background: transparent; padding: 14px 10px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
   .mail-compose-btn { width: 100%; margin-bottom: 16px; }
   .mail-folders { display: flex; flex-direction: column; gap: 2px; }
   .mail-folder {
@@ -34,7 +41,7 @@
   .mail-folder-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mail-folder .badge { position: static; }
 
-  .mail-list { border-right: 1px solid var(--w-8); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .mail-list { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .mail-list-toolbar { display: flex; align-items: center; gap: 6px; padding: 10px 10px 8px; border-bottom: 1px solid var(--w-8); }
   .mail-search { flex: 1; min-width: 0; }
   .mail-list-filter { padding: 8px 10px; border-bottom: 1px solid var(--w-8); }
@@ -97,14 +104,21 @@
   .compose-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--w-8); }
 
   /* ── Ustawienia i logi ── */
-  .admin-settings { display: grid; gap: 14px; }
+  .admin-settings { display: grid; }
+  /* Sekcje zakładek płasko, jak Logi (uwaga właściciela 2026-12-18: bez zbędnych warstw kart); między sekcjami linia
+     od krawędzi do krawędzi okna (wychodzi na boczne marginesy treści). */
+  .admin-section { padding: 4px 0 16px; }
+  .admin-section + .admin-section { border-top: 1px solid var(--line); padding-top: 16px; }
+  /* Sekcja kończąca się listą: linia ostatniego wiersza jest zarazem linią między sekcjami. */
+  .admin-section:has(> .provider-list:last-child) { padding-bottom: 0; }
+  .admin-section:has(> .provider-list:last-child) + .admin-section { border-top: 0; }
   .admin-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
   .admin-section-head h2 { margin: 0; font-size: 1.05rem; }
   .admin-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .provider-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .provider-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
   .provider {
     display: grid; grid-template-columns: auto minmax(200px, 280px) 130px 130px minmax(180px, 320px); justify-content: start; align-items: center; gap: 10px 24px;
-    padding: 10px 12px; border: 1px solid var(--w-8); border-radius: var(--r-sm); background: var(--w-4);
+    padding: 10px var(--pad-r) 10px var(--pad-l); border-bottom: 1px solid var(--line);
   }
   .provider.is-off { opacity: .7; }
   .provider-order { display: inline-flex; flex-direction: column; gap: 2px; }
@@ -122,8 +136,8 @@
   .usage-bar.is-high::-moz-progress-bar { background: var(--bad-text); }
   .admin-table-wrap { overflow-x: auto; }
   .admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .admin-table th { text-align: left; font-size: 11.5px; color: var(--text-muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--w-14); }
-  .admin-table td { padding: 7px 8px; border-bottom: 1px solid var(--w-8); vertical-align: top; }
+  .admin-table th { text-align: left; font-size: 11.5px; color: var(--text-muted); font-weight: 700; padding: 6px 8px; border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); }
+  .admin-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   .admin-num { width: 100px; }
   .admin-table--cd td { vertical-align: middle; }
   /* Wykluczenia: wzorzec, opis, liczba, akcja po prawej; formularz dodania pod tabelą. */
@@ -149,6 +163,7 @@
 
   @media (max-width: 980px) {
     .mail-client { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .mail-client > .splitter { display: none; }
     .mail-sidebar { border-right: 0; border-bottom: 1px solid var(--w-8); padding: 8px; }
     .mail-folders { flex-direction: row; flex-wrap: wrap; }
     .mail-folder { width: auto; }

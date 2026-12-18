@@ -162,3 +162,33 @@ test('pasek aplikacji bez nakładania się: przy wąskim oknie same ikony z podp
   await page.setViewportSize({width: 1600, height: 900});
   await expect(bar).not.toHaveAttribute('data-compact');
 });
+
+test('kolumny: rozdzielnik od paska do dołu, przeciąganie i klawiatura w granicach, szerokość zapamiętana', async ({page}) => {
+  await page.addInitScript(SESSION);
+  await page.setViewportSize({width: 1400, height: 800});
+  await page.goto('/pl/app/');
+  const left = page.getByTestId('ws-left');
+  const split = page.getByTestId('split-left');
+  const w0 = (await left.boundingBox())!.width;
+  const s = (await split.boundingBox())!;
+  const bar = (await page.getByTestId('app-topbar').boundingBox())!;
+  expect(s.y).toBeLessThanOrEqual(bar.y + bar.height + 1);
+  expect(s.y + s.height).toBeGreaterThanOrEqual(799);
+  await page.mouse.move(s.x, s.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(s.x + 60, s.y + 200, {steps: 4});
+  await page.mouse.up();
+  await expect.poll(async () => (await left.boundingBox())!.width).toBeCloseTo(w0 + 60, -1);
+  await split.focus();
+  await page.keyboard.press('End');
+  await expect(split).toHaveAttribute('aria-valuenow', '440');
+  await page.keyboard.press('Home');
+  await expect(split).toHaveAttribute('aria-valuenow', '200');
+  await page.keyboard.press('ArrowRight');
+  await page.reload();
+  await expect(page.getByTestId('split-left')).toHaveAttribute('aria-valuenow', '216');
+  const right = page.getByTestId('split-right');
+  await right.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(right).toHaveAttribute('aria-valuenow', '316');
+});
