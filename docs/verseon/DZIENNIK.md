@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · produkcja `6df787a` i awaria API
+
+Za zgodą właściciela: VPS `migrate` (kopia lokalna i R2, migracja 0009), `prepare`, panel stagingu na `6df787a`, powtórzone testy stagingu (pierwszy przebieg nie zostawił dowodu, bo panel stagingu był starszy), potem aplikacja web i panel na produkcji. Po `prepare` API produkcji odpowiadało 502: start stosu usuwał gniazdo bramki, a bez zmian w compose kontener bramki nie powstawał od nowa. Poprawka w repozytorium serwera (`vps.sh`: `functions` i `gateway` zawsze od nowa, sprawdzenie gniazda), ponowne `prepare`, logowanie na produkcji znów odpowiada. Numery przebiegów w prywatnym dzienniku operacyjnym.
+
 ## 2026-12-18 · VO-022 · krok 6.4: kod Global w funkcji serwera
 
 Według ADR-017 i `connect-code.js` z poprzedniego projektu: funkcja `POST /functions/v1/connect/resolve` (repozytorium serwera) liczy tylko nieudane próby (10 na 10 minut z adresu, 200 na godzinę łącznie), po łącznym limicie wymaga CAPTCHA. Migracja `0009_kody_podlaczenia.sql`: kody z długim kluczem urządzenia, wydawanie, rozstrzyganie i odwołanie tylko dla `service_role`. Strona „Podłącz” pyta funkcję, a po `captcha_required` pokazuje widżet Turnstile pod polem; kody pokazowe zostały tylko poza produkcją, w funkcji. Testy: próba funkcji z migracją 0009 (18/18, nowy test kodu, odwołania, limitów i CAPTCHA), e2e strony z atrapą funkcji (5 testów, 8 powtórzeń), zrzuty `connect`, `connect-error`, `connect-captcha`, `connect-done` w trzech językach, komputer i telefon, obejrzane.
