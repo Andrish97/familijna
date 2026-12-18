@@ -28,7 +28,8 @@ function secure(res: Response, env: Env, extra: Record<string, string> = {}): Re
 async function page(request: Request, env: Env, status: 200 | 404, lang: string): Promise<Response> {
   const index = await env.ASSETS.fetch(new Request(new URL('/', request.url), {headers: request.headers}));
   const res = new Response(request.method === 'HEAD' ? null : index.body, {status, headers: index.headers});
-  return secure(res, env, {'Content-Language': lang, 'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=utf-8'});
+  // no-transform: Cloudflare nie wstrzykuje do strony skryptu Web Analytics, który łamałby CSP (script-src bez jego hosta).
+  return secure(res, env, {'Content-Language': lang, 'Cache-Control': 'no-store, no-transform', 'Content-Type': 'text/html; charset=utf-8'});
 }
 
 export default {
@@ -42,7 +43,7 @@ export default {
     if (r.kind === 'asset') {
       const res = await env.ASSETS.fetch(request);
       if (res.status !== 404) {
-        return secure(res, env, {'Cache-Control': url.pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-store'});
+        return secure(res, env, {'Cache-Control': url.pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-store, no-transform'});
       }
       return page(request, env, 404, langFromAccept(request.headers.get('Accept-Language')));
     }

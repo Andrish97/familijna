@@ -39,6 +39,12 @@ test('dawne adresy i linki z maili trafiają na adres z tagiem, parametry zostaj
   await expect(page.getByTestId('manual-page')).toBeVisible();
 });
 
+test('strony HTML z no-transform: Cloudflare nie wstrzykuje skryptu łamiącego CSP', async ({request}) => {
+  for (const path of ['/pl/', '/pl/manual/', '/en/nie-ma/']) {
+    expect((await request.get(path)).headers()['cache-control'], path).toBe('no-store, no-transform');
+  }
+});
+
 test('strona 404: kod 404, adres zostaje w pasku, język z tagu', async ({page}) => {
   const res = await page.goto('/en/nie-ma-takiej/');
   expect(res?.status()).toBe(404);
