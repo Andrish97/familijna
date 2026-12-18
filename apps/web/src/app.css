@@ -87,6 +87,20 @@
   .ws-bar-part { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; padding: max(6px, env(safe-area-inset-top)) 10px 6px; }
   .ws-bar-line { width: 1px; background: var(--line); }
   .ws-bar-spacer { flex: 1 1 auto; min-width: 0; }
+  /* Animacje (uwaga właściciela 2026-12-18): zmiana ikony przycisku obrotem i pojawieniem, treść po przełączeniu trybu albo
+     Plan/Historia łagodnie wchodzi, przejście kolumna ↔ zasłonka przez View Transitions (kolumny i części paska razem). */
+  .ico-swap { animation: ico-swap var(--dur-base) var(--ease-out); }
+  @keyframes ico-swap { from { opacity: 0; transform: rotate(-90deg) scale(.6); } }
+  .ws-swap { animation: ws-swap var(--dur-slow) var(--ease-out); }
+  @keyframes ws-swap { from { opacity: 0; transform: translateY(4px); } }
+  .ws-grid > .ws-panel[data-testid="ws-left"] { view-transition-name: ws-left; }
+  .ws-grid > .ws-center { view-transition-name: ws-center; }
+  .ws-grid > .ws-right { view-transition-name: ws-right; }
+  .ws-bar > .ws-bar-left { view-transition-name: ws-bar-left; }
+  .ws-bar > .ws-bar-center { view-transition-name: ws-bar-center; }
+  .ws-bar > .ws-bar-right { view-transition-name: ws-bar-right; }
+  ::view-transition-group(*) { animation-duration: var(--dur-slow); animation-timing-function: var(--ease-out); }
+  @media (prefers-reduced-motion: reduce) { .ico-swap, .ws-swap { animation: none; } }
   .ws-bar-group { display: inline-flex; align-items: center; gap: 6px; }
   .ws-bar-group + .ws-bar-group { margin-left: 6px; }
   /* Za mało miejsca na pełne napisy (mierzone w Workspace): same ikony, napis w podpowiedzi. */
@@ -101,7 +115,9 @@
   .ws-full { display: grid; gap: var(--gap, 10px); align-content: start; padding-block: var(--gap, 10px); }
   .ws-settings { display: grid; gap: 8px; }
   .ws-settings .section-title { margin: 4px 0 0; }
-  .drawer .ws-panel { padding: var(--gap, 10px); }
+  .drawer .ws-panel { padding: var(--gap, 10px) 0; }
+  /* Głowa zasłonki planu: przełącznik Plan/Historia po lewej, „przypnij” po prawej, linia do krawędzi zasłonki. */
+  .ws-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -16px -14px 0; padding: 8px 14px; border-bottom: 1px solid var(--line); }
 }
 @layer page {
   /* Kontakt w natywnym oknie desktopu: ta sama treść co okno Modal, przyciski pod formularzem. */

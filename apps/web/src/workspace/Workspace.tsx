@@ -6,6 +6,7 @@
 //   prawa  — widoki, kontakt, ustawienia (okno), „?” dokumenty: instrukcja, polityka, regulamin (okno), w web także „Pobierz”.
 // Biblioteka i widoki zastępują całą przestrzeń i mają powrót. W desktopie pasek jest paskiem tytułu okna (ADR-009).
 import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import {flushSync} from 'react-dom';
 import {PAGES, type AppInfo, type DisplayInfo} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
 import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n, useStoredWidth} from '@verseon/shared-ui';
@@ -18,7 +19,7 @@ import {ContactDialog} from '../support/ContactDialog';
 const MODES = ['bible', 'songs', 'announcements', 'media'] as const;
 type Mode = (typeof MODES)[number];
 /** Ikony trybów: te same co na stronie głównej (Biblia, Pieśni), ogłoszenia i multimedia. */
-const MODE_ICON: Record<Mode, string> = {bible: 'file-doc', songs: 'text', announcements: 'megaphone', media: 'image'};
+const MODE_ICON: Record<Mode, string> = {bible: 'bible', songs: 'music', announcements: 'megaphone', media: 'image'};
 type Screen = 'work' | 'library' | 'views';
 /** Poniżej tej szerokości lewa kolumna jest zawsze zasłonką. */
 const LEFT_INLINE_MIN = 1200;
@@ -90,15 +91,20 @@ export function Workspace() {
 
   const set = (patch: Partial<typeof state>) => setState(s => ({...s, ...patch}));
   const channel = bridge ? t(bridge.channel === 'staging' ? 'app.channel.staging' : 'app.channel.production') : '';
-  // Przycisk przy kolumnie planu (uwagi właściciela 2026-12-18). Szerokie okno: przełącza kolumnę przypiętą i tryb bocznej
-  // zasłonki (w nim Plan i Historia wysuwają zasłonkę nad treść). Wąskie okno (bez miejsca na kolumnę): wysuwa i chowa
-  // zasłonkę, przy wysuniętej ikona zmienia się w X.
-  const leftToggle = () => {
-    if (!wide) { setDrawer(d => !d); return; }
-    setDrawer(false);
-    set({leftOpen: !state.leftOpen});
+  // Kolumna planu (uwagi właściciela 2026-12-18) ma dwa tryby. Przypięta: w pasku Plan/Historia i przycisk trybu („zasłonka”).
+  // Zasłonka: w pasku przycisk wysuwający (przy wysuniętej X) i na szerokim oknie przycisk trybu („przypnij”);
+  // Plan/Historia są w środku zasłonki. Wąskie okno to zawsze zasłonka. Każdy przycisk w jednym miejscu.
+  // Przejście trybu kolumny animowane (View Transitions): kolumny i części paska przesuwają się razem.
+  // Bez wsparcia przeglądarki albo przy ograniczeniu ruchu zmiana jest natychmiastowa.
+  const animate = (fn: () => void) => {
+    const doc = document as Document & {startViewTransition?: (cb: () => void) => unknown};
+    if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { fn(); return; }
+    doc.startViewTransition(() => flushSync(fn));
   };
-  const pinLabel = t(!wide ? (drawer ? 'ws.left.close' : 'ws.left.open') : inline ? 'ws.left.unpin' : 'ws.left.pin');
+  const unpin = () => animate(() => { setDrawer(false); set({leftOpen: false}); });
+  const pin = () => animate(() => { setDrawer(false); set({leftOpen: true}); });
+  const leftTabs = <ToggleGroup size="sm" value={state.left} onChange={v => { set({left: v as 'plan' | 'history'}); }} testId="left-tab"
+    options={[{value: 'plan', label: t('ws.plan'), icon: 'calendar', title: t('ws.plan')}, {value: 'history', label: t('ws.history'), icon: 'hourglass', title: t('ws.history')}]} />;
   const library = state.mode === 'bible' || state.mode === 'songs';
 
   // Pasek podzielony jak kolumny (uwaga właściciela 2026-12-18): części paska mają szerokości kolumn pod nimi, rozdzielniki
@@ -141,7 +147,7 @@ export function Workspace() {
   const splitRight = (id: string) => <Splitter value={rightW} onChange={setRightW} initial={RIGHT.initial} min={minR} max={maxR} side="after" label={t('ws.resize.right')} testId={id} />;
 
   const leftPanel = (
-    <div className="ws-panel" data-testid="ws-left">
+    <div key={state.left} className="ws-panel ws-swap" data-testid="ws-left">
       <EmptyState>{t(state.left === 'plan' ? 'ws.plan.empty' : 'ws.history.empty')}</EmptyState>
     </div>
   );
@@ -151,11 +157,17 @@ export function Workspace() {
       <header ref={bar} className="topbar app-topbar ws-bar" data-testid="app-topbar" style={cols}>
         {/* Zasada paska (uwaga właściciela 2026-12-18): w każdej części po lewej to, co dotyczy kolumny pod nią, po prawej reszta. */}
         <div className="ws-bar-part ws-bar-left" data-compact={compact.l || undefined}>
-          <ToggleGroup size="sm" value={state.left} onChange={v => { set({left: v as 'plan' | 'history'}); if (!inline) setDrawer(true); }} onPick={() => { if (!inline) setDrawer(true); }} testId="left-tab"
-            options={[{value: 'plan', label: t('ws.plan'), icon: 'calendar', title: t('ws.plan')}, {value: 'history', label: t('ws.history'), icon: 'hourglass', title: t('ws.history')}]} />
+          {/* Przy przypiętej kolumnie: Plan/Historia. W trybie zasłonki: wysuń/schowaj (X przy wysuniętej), Plan/Historia w zasłonce. */}
+          {inline ? leftTabs : (
+            <button type="button" className={'btn sm' + (drawer ? ' gold' : '')} onClick={() => setDrawer(d => !d)} aria-expanded={drawer} data-testid="left-toggle"
+              title={t(drawer ? 'ws.left.close' : 'ws.left.open')} aria-label={t(drawer ? 'ws.left.close' : 'ws.left.open')}>
+              <Icon key={drawer ? 'x' : 'o'} className="ico-swap" name={drawer ? 'close' : 'sidebar-open'} /></button>
+          )}
           <span className="ws-bar-spacer" />
-          <button type="button" className={'btn sm' + (inline ? ' gold' : '')} onClick={leftToggle} aria-pressed={wide ? inline : drawer} data-testid="left-toggle"
-            title={pinLabel} aria-label={pinLabel}><Icon name={!wide ? (drawer ? 'close' : 'sidebar-open') : inline ? 'sidebar-close' : 'sidebar-open'} /></button>
+          {/* Jeden przycisk trybu w tym samym miejscu: kolumna przypięta (wciśnięty) albo zasłonka. Wąskie okno: zawsze zasłonka. */}
+          {wide && <button type="button" className={'btn sm' + (inline ? ' gold' : '')} onClick={inline ? unpin : pin} aria-pressed={inline} data-testid="left-mode"
+            title={t(inline ? 'ws.left.unpin' : 'ws.left.pin')} aria-label={t(inline ? 'ws.left.unpin' : 'ws.left.pin')}>
+            <Icon key={inline ? 'p' : 'u'} className="ico-swap" name={inline ? 'sidebar-close' : 'pin'} /></button>}
         </div>
         {inline ? splitLeft('split-left-bar') : <span className="ws-bar-line" aria-hidden="true" />}
         <div className="ws-bar-part ws-bar-center" data-compact={compact.c || undefined}>
@@ -187,7 +199,7 @@ export function Workspace() {
       ) : (
         <main className={'ws-grid' + (inline ? '' : ' ws-grid--no-left')} data-testid="ws-work" style={cols}>
           {inline && <>{leftPanel}{splitLeft('split-left')}</>}
-          <section className="ws-panel ws-center" data-testid="ws-center">
+          <section key={state.mode} className="ws-panel ws-center ws-swap" data-testid="ws-center">
             <h1 className="app-title">{t(`ws.mode.${state.mode}` as MessageKey)}</h1>
             <p className={online ? 'callout callout--ok' : 'callout callout--warn'} data-testid="network">{t(online ? 'status.online' : 'status.offline')}</p>
             <EmptyState>{t('ws.mode.empty')}</EmptyState>
@@ -207,7 +219,12 @@ export function Workspace() {
         </main>
       )}
 
-      {!inline && <Drawer open={drawer} onClose={() => setDrawer(false)} side="left" below label={t(state.left === 'plan' ? 'ws.plan' : 'ws.history')}>{leftPanel}</Drawer>}
+      {!inline && <Drawer open={drawer} onClose={() => setDrawer(false)} side="left" below label={t(state.left === 'plan' ? 'ws.plan' : 'ws.history')}>
+        <div className="ws-drawer-head" data-testid="drawer-head">
+          {leftTabs}
+        </div>
+        {leftPanel}
+      </Drawer>}
 
       <Modal open={settings} title={t('app.settings')} onClose={() => setSettings(false)} testId="settings-dialog">
         <SettingsBody onClose={() => setSettings(false)} />

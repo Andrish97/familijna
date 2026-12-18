@@ -58,9 +58,8 @@ export interface ToggleOption {value: string; label: string; icon?: string; titl
 /**
  * Przełącznik kilku stanów (.toggle-group): wszystkie wartości widoczne, wybrana wyróżniona.
  * onChange może zwrócić false (lub rzucić), wtedy wybór się cofa; na czas zapisu grupa jest zablokowana.
- * onPick: kliknięcie dowolnej opcji, także już wybranej (np. wysunięcie zasłonki z tą zawartością).
  */
-export function ToggleGroup({value, options, onChange, onPick, label, size, testId}: {value: string; options: ToggleOption[]; onChange: (v: string) => boolean | void | Promise<boolean | void>; onPick?: (v: string) => void; label?: string; size?: 'sm'; testId?: string}) {
+export function ToggleGroup({value, options, onChange, label, size, testId}: {value: string; options: ToggleOption[]; onChange: (v: string) => boolean | void | Promise<boolean | void>; label?: string; size?: 'sm'; testId?: string}) {
   const name = useId();
   const [pending, setPending] = useState(false);
   const choose = async (next: string) => {
@@ -71,7 +70,7 @@ export function ToggleGroup({value, options, onChange, onPick, label, size, test
   return (
     <div className={'toggle-group' + (size ? ' toggle-group--' + size : '')} role="radiogroup" aria-label={label} data-value={value} data-testid={testId}>
       {options.map(o => (
-        <label key={o.value} className="toggle-item" title={o.title} onClick={onPick && (() => onPick(o.value))}>
+        <label key={o.value} className="toggle-item" title={o.title}>
           <input type="radio" name={name} value={o.value} checked={o.value === value} disabled={pending} aria-label={o.title}
             onChange={e => { if (e.target.checked) void choose(o.value); }} />
           <span className="toggle-slider">{o.icon && <Icon name={o.icon} />}<span className="toggle-label">{o.label}</span></span>

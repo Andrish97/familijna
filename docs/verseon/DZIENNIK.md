@@ -4,7 +4,7 @@
 
 ## 2026-12-18 · VO-022 · krok 6.5: przycisk kolumny planu
 
-Według uwagi właściciela: nowa ikona panelu bocznego zamiast szuflady. Szerokie okno: przycisk przełącza kolumnę przypiętą i tryb bocznej zasłonki (w nim Plan i Historia wysuwają zasłonkę); wąskie: wysuwa i chowa zasłonkę, przy wysuniętej X. Zasłonka planu wysuwa się z lewej pod paskiem (wcześniej z prawej i zasłaniała przycisk). Test e2e (8 powtórzeń), zrzuty 1024 i 1400 px po ukraińsku.
+Według uwag właściciela: ikona panelu bocznego zamiast szuflady. Jeden przycisk trybu w stałym miejscu (kolumna przypięta albo zasłonka), w trybie zasłonki dodatkowo wysuń/schowaj (X), Plan/Historia w środku zasłonki tylko w tym trybie. Animacje zmiany ikon, treści i przejścia kolumna ↔ zasłonka. Nowe ikony: Biblia (książka z krzyżem), Pieśni (nuta). Zasłonka planu wysuwa się z lewej pod paskiem (wcześniej z prawej i zasłaniała przycisk). Test e2e (8 powtórzeń), zrzuty 1024 i 1400 px po ukraińsku.
 
 ## 2026-12-18 · VO-022 · produkcja `2809670`
 

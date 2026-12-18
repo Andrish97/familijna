@@ -131,7 +131,7 @@ export function SupportButton() {
 
 // ── Strona główna ──────────────────────────────────────────────────
 const FEATURES = ['bible', 'songs', 'screens', 'offline'] as const;
-const FEATURE_ICON: Record<(typeof FEATURES)[number], string> = {bible: 'file-doc', songs: 'text', screens: 'display', offline: 'shield'};
+const FEATURE_ICON: Record<(typeof FEATURES)[number], string> = {bible: 'bible', songs: 'music', screens: 'display', offline: 'shield'};
 
 /** Strona główna tylko bez logowania: zalogowany trafia od razu do aplikacji. */
 export function HomePage() {

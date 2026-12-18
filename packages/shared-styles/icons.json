@@ -106,5 +106,8 @@
  "select-all": "sharing/select-all.svg",
  "more": "navigation/more.svg",
  "sidebar-close": "navigation/sidebar-close.svg",
- "sidebar-open": "navigation/sidebar-open.svg"
+ "sidebar-open": "navigation/sidebar-open.svg",
+ "bible": "files/bible.svg",
+ "music": "media/music.svg",
+ "pin": "navigation/pin.svg"
 }
