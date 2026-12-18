@@ -131,9 +131,9 @@ test('aplikacja bez przeładowań: dokumenty pod „?”, kontakt na pasku, „P
   await expect(page.getByTestId('download-dialog')).toContainText('Windows');
   await page.keyboard.press('Escape');
   // Tryby, biblioteka tylko w Biblii i Pieśniach, widoki zastępują całość z powrotem, kolumna planu zwijana.
-  await page.getByTestId('modes').getByTitle('Ogłoszenia').click();
+  await page.getByTestId('modes').locator('label', {has: page.getByRole('radio', {name: 'Ogłoszenia'})}).click();
   await expect(page.getByTestId('library-open')).toHaveCount(0);
-  await page.getByTestId('modes').getByTitle('Pieśni').click();
+  await page.getByTestId('modes').locator('label', {has: page.getByRole('radio', {name: 'Pieśni'})}).click();
   await page.getByTestId('library-open').click();
   await expect(page.getByTestId('ws-library')).toBeVisible();
   await page.getByTestId('ws-back').click();
@@ -158,7 +158,7 @@ test('pasek aplikacji bez nakładania się: przy wąskim oknie same ikony z podp
   await expect(bar).toHaveAttribute('data-compact');
   const parts = await bar.locator('.ws-bar-part').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right] as [number, number]; }));
   for (let i = 1; i < parts.length; i++) expect(parts[i]![0]).toBeGreaterThanOrEqual(parts[i - 1]![1] as number);
-  await expect(page.getByTestId('views-open')).toHaveAttribute('title', /.+/);
+  await expect(page.getByTestId('views-open')).toHaveAttribute('aria-label', /.+/);
   await page.setViewportSize({width: 1600, height: 900});
   await expect(bar).not.toHaveAttribute('data-compact');
 });

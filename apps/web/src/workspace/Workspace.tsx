@@ -97,9 +97,9 @@ export function Workspace() {
       setCompact(el.clientWidth < need);
     };
     measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
+    // Zmiana rozmiaru okna, nie obserwacja paska: sam pomiar zmienia na chwilę układ i nie może wywołać kolejnego pomiaru.
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, [lang, library, screen, gallery]);
 
   if (gallery) {
@@ -128,12 +128,12 @@ export function Workspace() {
         <div className="ws-bar-part ws-bar-center">
           <ToggleGroup size="sm" value={state.mode} onChange={v => { set({mode: v as Mode}); setScreen('work'); }} testId="modes"
             options={MODES.map(m => ({value: m, label: t(`ws.mode.${m}` as MessageKey), icon: MODE_ICON[m], title: t(`ws.mode.${m}` as MessageKey)}))} />
-          {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open" title={t('ws.library')}><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
+          {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open" title={t('ws.library')} aria-label={t('ws.library')}><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
         </div>
         <div className="ws-bar-part ws-bar-right">
           <span className="badge" data-testid="channel">{channel}</span>
           {!bridge && <DownloadMenu />}
-          <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open" title={t('ws.views')}><Icon name="display" /><span>{t('ws.views')}</span></button>
+          <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open" title={t('ws.views')} aria-label={t('ws.views')}><Icon name="display" /><span>{t('ws.views')}</span></button>
           {/* Kontakt w widocznym miejscu (uwaga właściciela 2026-12-18), tylko tutaj. */}
           <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('contact', lang) : setContact(true))} data-testid="contact-link" title={t('contact.open')} aria-label={t('contact.open')}><Icon name="envelope" /></button>
           <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('settings', lang) : setSettings(true))} data-testid="settings-open" title={t('app.settings')} aria-label={t('app.settings')}><Icon name="settings" /></button>
