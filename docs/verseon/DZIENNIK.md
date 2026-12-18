@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6a na stagingu
+
+Commit `b08d3f0` na test.verseon.app i admin-test, migracja 0008 i klucz VAPID stagingu weszły przy starcie, testy stagingu zielone (nowy test: klucz, `sw.js`, manifest, okno ze stanem). Dwie poprawki po drodze: paczka panelu na serwerze przyjmuje tylko znane typy plików, więc manifest to `manifest.json`; stos kopiował tylko `*.ts` funkcji, więc `web-push.js` nie trafiał na serwer i funkcje nie startowały (poprawione w `vps.sh`). Nowy kandydat do produkcji (krok 8).
+
 ## 2026-12-18 · VO-022 · krok 6a: powiadomienia panelu admina
 
 Web Push z VAPID jak w poprzednim projekcie, bez kolejki: funkcja serwera wysyła od razu po zapisie maila (rodzaj `mail`, odpowiedź w zgłoszeniu: `ticket`) i zgłoszenia z formularza (`ticket`), nadawcy wykluczeni są pomijani. Migracja 0008 (dawna gałąź WIP z numerem 0006), w panelu `sw.js`, manifest PWA i okno „Powiadomienia” z wyborem zdarzeń i testem. Na telefonie panel zostaje zablokowany, ale blokada ma przycisk „Powiadomienia” (PWA na iPhonie po dodaniu do ekranu początkowego). Przy okazji: tytuł „Panel admina” znika poniżej 1240 px, bo przy 1024 px zakładki nachodziły na znacznik środowiska. Testy: migracje na obrazie bazy, próba funkcji 17/17 (odszyfrowanie treści jak w przeglądarce, wykluczeni, wygasłe urządzenie), RFC 8291 i VAPID, e2e 35/35, zrzuty panelu 980–1366 px i telefon obejrzane.
