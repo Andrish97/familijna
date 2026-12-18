@@ -4,7 +4,7 @@
 
 ## 2026-12-18 · VO-030 · Biblia: zestaw sprzężony
 
-Algorytm §5.2 według ADR-012 w `@verseon/core` (`coupledPayload`, `checkMapping`): sterowanie dowolnym członkiem zestawu, rozszerzenie zaznaczenia do pełnej grupy (Pwt 5,17 → 5,17–20 przy wersecie scalonym), jeden do wielu, brak odpowiednika i brak częściowy, kompaktowanie slotów, przekład spoza zestawu i tryb jednego przekładu. Vitest: 7 nowych testów na danych syntetycznych, całość zielona.
+Algorytm §5.2 według ADR-012 w `@verseon/core` (`coupledPayload`, `checkMapping`): sterowanie dowolnym członkiem zestawu, rozszerzenie zaznaczenia do pełnej grupy (Pwt 5,17 → 5,17–20 przy wersecie scalonym), jeden do wielu, brak odpowiednika i brak częściowy, kompaktowanie slotów, przekład spoza zestawu i tryb jednego przekładu. Vitest: 7 nowych testów na danych syntetycznych, całość zielona. Plany (§9): typowana pozycja, ostrzeżenia o brakach źródła, nawigacja z pominięciem, przeciąganie, kopia i szablon (3 testy).
 
 ## 2026-12-18 · VO-030 · pieśni i śpiewniki: model i kontrakt
 
