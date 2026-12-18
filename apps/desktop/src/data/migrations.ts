@@ -122,4 +122,31 @@ CREATE INDEX announcements_recent_idx ON announcements (updated_at DESC);
 CREATE INDEX announcements_category_idx ON announcements (category_id);
 `,
   },
+  {
+    // VO-030: multimedia (§8.1). Folder nie ma rodzica, więc drzewo ma najwyżej jeden poziom; wpis wskazuje plik magazynu (VO-029).
+    version: 5,
+    name: 'multimedia',
+    sql: `
+CREATE TABLE media_folders (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  root TEXT NOT NULL CHECK (root IN ('local', 'cloud')),
+  name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 255),
+  sort_by TEXT NOT NULL DEFAULT 'name' CHECK (sort_by IN ('name', 'date', 'type', 'size')),
+  sort_dir TEXT NOT NULL DEFAULT 'asc' CHECK (sort_dir IN ('asc', 'desc')),
+  UNIQUE (id, root)
+) STRICT;
+CREATE UNIQUE INDEX media_folders_name_idx ON media_folders (root, lower(trim(name)));
+CREATE TABLE media_items (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  root TEXT NOT NULL CHECK (root IN ('local', 'cloud')),
+  folder_id TEXT,
+  asset_id TEXT NOT NULL REFERENCES assets (id) ON DELETE CASCADE,
+  name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 255),
+  media_type TEXT NOT NULL CHECK (media_type IN ('image', 'video', 'audio', 'pdf', 'slides', 'other')),
+  created_at TEXT NOT NULL,
+  FOREIGN KEY (folder_id, root) REFERENCES media_folders (id, root) ON DELETE RESTRICT
+) STRICT;
+CREATE INDEX media_items_folder_idx ON media_items (root, folder_id);
+`,
+  },
 ];

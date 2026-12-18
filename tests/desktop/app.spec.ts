@@ -89,7 +89,7 @@ test('dane w katalogu testowym, nie w profilu użytkownika', async () => {
 
 test('lokalna baza: projekt zostaje po ponownym uruchomieniu, bez sieci i konta', async () => {
   const win = await app.firstWindow();
-  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 4});
+  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 5});
   const created = await win.evaluate(() => window.verseon!.projects.create('Nabożeństwo próbne'));
   expect(created.name).toBe('Nabożeństwo próbne');
   await expect(win.evaluate(() => window.verseon!.projects.create('   '))).rejects.toThrow(/invalid_name/);

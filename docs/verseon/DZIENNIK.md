@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-030 · multimedia: drzewo i kontrakt
+
+Model multimediów w `@verseon/core` (§8.1) nad magazynem VO-029: korzenie lokalny i chmura, jeden poziom folderów wymuszony budową modelu i bazy, sortowanie, rodzaj materiału, brak przenoszenia między korzeniami bez jawnej kopii. Rozstrzygnięta reguła z §8.1: folder w planie rozwija aktualną zawartość w sortowaniu folderu. Kontrakt `MediaRepository` ze wspólnym zestawem testów dla pamięci i SQLite (migracja 5, powiązania `media` w magazynie). Testy: Vitest 100/100, desktop 6/6.
+
 ## 2026-12-18 · VO-030 · ogłoszenia: model i kontrakt
 
 Kolejny wycinek w tym samym wzorcu co pieśni: model ogłoszeń w `@verseon/core` (§7): dokument JSON zwalidowany bez HTML (linki tylko http(s) i mailto jako tekst), proporcje rozmiarów 1–10 z dopasowaniem całego dokumentu do pola i ostrzeżeniem o zbyt małym tekście, kategorie, status i `revision` z wykrywaniem konfliktu. Kontrakt `AnnouncementRepository` ze wspólnym zestawem testów dla pamięci i SQLite, migracja 4 lokalnej bazy. Testy: Vitest 90/90, desktop 6/6.
