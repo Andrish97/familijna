@@ -517,8 +517,9 @@
     content: "";
     position: absolute;
     top: 8px;
-    left: var(--footer-edge-l);
-    right: var(--footer-edge-r);
+    /* Linia stopki od krawędzi do krawędzi okna (zasada rozdzielników, ui.md). */
+    left: 0;
+    right: 0;
     height: 1px;
     background: var(--line);
   }
@@ -1066,9 +1067,19 @@
   }
   /* Podpowiedź pod tytułem okna: wyśrodkowana. */
   .uni-hint { text-align: center; }
-  /* Stopka okna bez linii nad przyciskami (uwaga użytkownika 2026-10-24):
-     w oknie jest jeden separator -- pod paskiem tytułu w arkuszu. */
   .uni-foot { margin-top: 16px; }
+  /* Okno w przeglądarce (uwaga właściciela 2026-12-18): nagłówek, treść i przyciski to osobne pasy, rozdzielone liniami
+     od krawędzi do krawędzi okna (zasada rozdzielników, ui.md). W natywnym oknie desktopu nagłówkiem jest pasek okna.
+     Arkusz na telefonie ma własny układ (.sheet-modal-top). */
+  .overlay:not(.sheet-active) > .modal.uni-modal { padding: 0; }
+  .overlay:not(.sheet-active) > .uni-modal > .uni-head { padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
+  .overlay:not(.sheet-active) > .uni-modal > .mSub { padding: 14px 18px 0; }
+  .overlay:not(.sheet-active) > .uni-modal > .uni-body { margin: 0; padding: 16px 18px 18px; }
+  .overlay:not(.sheet-active) > .uni-modal > .uni-foot { margin: 0; padding: 12px 18px; border-top: 1px solid var(--line); }
+  /* Dokument w oknie: linia pod przełącznikiem i linia spisu od krawędzi do krawędzi okna. */
+  .overlay:not(.sheet-active) > .uni-modal > .uni-body:has(> .doc-layout) { padding: 0; }
+  .uni-body > .doc-layout > .doc-top { padding-inline: 18px; }
+  .uni-body > .doc-layout > .doc-article { padding: 0 18px 18px 0; }
   /* Rząd przycisków w stopce okna: do prawej (główna akcja ostatnia),
      komunikat (.importMsg) zawsze po lewej. */
   .modal-actions {
@@ -2872,6 +2883,9 @@
     flex-direction: column;
     min-height: 0;
   }
+  /* Linia pod paskiem arkusza od krawędzi do krawędzi (zasada rozdzielników): pasek wychodzi na boczne marginesy okna. */
+  :where(:root[data-sheet]) .modal--sheet.sheet-active .sheet-modal-top,
+  :where(:root[data-sheet]) .modal--sheet.sheet-active .sheet-modal-top:not(.is-inline) > .sheet-modal-actions { margin-inline: -16px; padding-inline: 16px; }
   :where(:root[data-sheet]) .modal--sheet.sheet-active .sheet-modal-top {
     position: relative;
     z-index: 2;
@@ -3276,6 +3290,11 @@
   .doc-side { grid-column: 1; }
   .doc-article { grid-column: 2; }
   .modal .doc-layout, .tool-window .doc-layout { --doc-top: 0px; }
+  /* Na stronie i w natywnym oknie linia pod przełącznikiem sięga krawędzi okna, a linia spisu dochodzi do linii stopki. */
+  .wrap > .doc-layout > .doc-top { margin-inline: calc(-1 * var(--page-pad-left)) calc(-1 * var(--page-pad-right)); padding-inline: var(--page-pad-left) var(--page-pad-right); }
+  main.wrap:has(> .doc-layout) { padding-bottom: 0; display: flex; flex-direction: column; }
+  main.wrap:has(> .doc-layout) > .doc-layout { flex: 1 1 auto; }
+  main.wrap:has(> .doc-layout) + .footer::before { top: 0; }
   .doc-actionbar { display: none; }
   .doc-side {
     position: sticky;
@@ -3359,7 +3378,7 @@
 }
 @layer states {
   @media (max-width: 980px) {
-    .doc-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .doc-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; align-content: start; }
     .doc-layout::before { display: none; }
     .doc-side, .doc-article { grid-row: auto; grid-column: 1; }
     .doc-actionbar {

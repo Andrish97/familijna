@@ -103,4 +103,10 @@
   /* Kontakt w natywnym oknie desktopu: ta sama treść co okno Modal, przyciski pod formularzem. */
   .contact-window { display: grid; gap: var(--gap, 12px); align-content: start; }
   .contact-window .hint { margin: 0; }
+  /* Natywne okno desktopu: górą pasek okna, przyciski w stopce przyklejonej do dołu, za linią od krawędzi do krawędzi. */
+  .tool-window:has(.contact-window) { min-height: calc(var(--app-h, 100dvh) - var(--topbar-h, 41px)); display: flex; flex-direction: column; padding-bottom: var(--gap, 10px); }
+  .tool-window .contact-window { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .tool-window .contact-window > .uni-foot { margin-top: auto; }
+  .tool-window .uni-foot { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--page-pad-right)) calc(-1 * var(--gap, 10px)) calc(-1 * var(--page-pad-left));
+    padding: 12px var(--page-pad-right) 12px var(--page-pad-left); border-top: 1px solid var(--line); background: var(--bg); }
 }
