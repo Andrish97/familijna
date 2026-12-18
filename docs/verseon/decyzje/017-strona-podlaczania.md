@@ -1,6 +1,6 @@
 # ADR-017 · Strona „Podłącz” dla ekranów i pilotów, telefon i PWA
 
-**Stan: Proponowana** · 2026-12-18 · decyduje właściciel · VO-022 · specyfikacja 1.6 §12.3–12.5, §14 · powiązane: [ADR-014](014-strony-i-aplikacja-web.md), [ADR-016](016-kolumna-wyjscia.md)
+**Stan: Przyjęta** (właściciel, 2026-12-18) · 2026-12-18 · decyduje właściciel · VO-022 · specyfikacja 1.6 §12.3–12.5, §14 · powiązane: [ADR-014](014-strony-i-aplikacja-web.md), [ADR-016](016-kolumna-wyjscia.md)
 
 ## Problem i ograniczenia
 

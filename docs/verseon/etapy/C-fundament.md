@@ -7,7 +7,7 @@ Cel z §§16–17 i 20–23 specyfikacji 1.6. Modele, lokalna baza SQLite z migr
 | ID | Zakres | Stan |
 |---|---|---|
 | VO-027 | §16.1 · lokalna baza SQLite w procesie głównym desktopu: katalogi danych, migracje z rejestrem sum, transakcje, projekty | w toku (2026-12-17): baza, migracja 1, most `projects` i test restartu zielone lokalnie |
-| VO-028 | Ekran projektów w interfejsie: lista, nowy projekt, ostatnio otwarty po starcie | wstrzymane: [ADR-019](../decyzje/019-bez-ekranu-projektow.md) proponuje jedną przestrzeń bez ekranu projektów (specyfikacja nie zna projektów), czeka na właściciela |
+| VO-028 | Ekran projektów w interfejsie: lista, nowy projekt, ostatnio otwarty po starcie | zamknięte bez wykonania: [ADR-019](../decyzje/019-bez-ekranu-projektow.md) przyjęta 2026-12-18 (jedna przestrzeń, bez ekranu projektów; tabela `projects` zniknie z pierwszymi tabelami planów) |
 | VO-029 | Magazyn plików (§16.1): import do `assets/`, suma SHA-256, sprzątanie częściowych zapisów, ostrzeżenie przy usuwaniu używanego pliku | w toku (2026-12-18): magazyn w procesie głównym, migracja 2, testy zielone; zostaje interfejs w module Multimedia (most `assets` razem z nim) |
 | VO-030 | Modele domeny i kontrakty repozytoriów wspólne dla SQLite i PostgreSQL (§§17, 20) | w toku (2026-12-18): pieśni i śpiewniki (model, payload części, kontrakt, adapter SQLite), Biblia: zestaw sprzężony i mapy (algorytm), plany (typowana pozycja, ostrzeżenia o brakach); dalej ogłoszenia, multimedia, repozytoria Biblii i planów |
 | VO-031 | Lokalne API i WebSocket dla LAN (§20), czysta instalacja offline na trzech systemach w CI | planowane |

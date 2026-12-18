@@ -1,6 +1,6 @@
 # ADR-016 · Kolumna „Wyjścia” w aplikacji
 
-**Stan: Proponowana** · 2026-12-18 · decyduje właściciel · VO-022 · specyfikacja 1.6 §3.1, §3.3, §12, §13 · powiązane: [ADR-014](014-strony-i-aplikacja-web.md)
+**Stan: Przyjęta** (właściciel, 2026-12-18, z uwagą o przewijaniu) · 2026-12-18 · decyduje właściciel · VO-022 · specyfikacja 1.6 §3.1, §3.3, §12, §13 · powiązane: [ADR-014](014-strony-i-aplikacja-web.md)
 
 ## Problem i ograniczenia
 
@@ -18,7 +18,7 @@ Specyfikacja: prawy panel pokazuje karty aktywnych **zwykłych** wyjść, każda
 
 - Prawa kolumna „Wyjścia” w web i desktopie pokazuje karty aktywnych zwykłych wyjść: przypisanych i włączonych w module Widoki i mających co najmniej jeden połączony odbiornik (okno, monitor, ekran web, inne urządzenie przez Global). Wyjście bez odbiornika ma kartę ze stanem „rozłączone”, gdy jest włączone.
 - Karta: nazwa wyjścia, transporty (ikony Kabel, LAN, Global), stan (sprzężone, zamrożone, niezależne, wyczernione, rozłączone), podgląd „Teraz” (co jest wyświetlane w tej chwili) i „Następnie” (przygotowane). Podgląd to ta sama definicja widoku w małej skali.
-- W kolumnie mieszczą się najwyżej cztery karty. Kolejność ustala operator w module Widoki (przeciągnięcie albo strzałki), zapis na koncie. Kolejne wyjścia są w module Widoki, bez przewijanej listy w kolumnie (zasada „nic schowanego bez zamiaru”). Przy niskim oknie kolumna pokazuje tylko „Teraz” zamiast ucinać karty.
+- W kolumnie mieszczą się cztery karty, dalsze są dostępne przez przewijanie kolumny (uwaga właściciela przy przyjęciu, 2026-12-18). Kolejność kart i to, które wyjścia trafiają do kolumny, ustala operator w module Widoki (przeciągnięcie albo strzałki, włączenie w kolumnie), zapis na koncie. Przy niskim oknie karta pokazuje tylko „Teraz” zamiast ucinać treść.
 - Widoki OBS nie trafiają do kolumny (§3.1). Ich stan i sterowanie są w module Widoki.
 - Zalążek do czasu runtime: karta z danymi testowymi w galerii `#/ui` i w kolumnie (komponent `OutputCard` w `shared-ui`), bez transportu. Pełne działanie przychodzi z runtime prezentacji i Global.
 

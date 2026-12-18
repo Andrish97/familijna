@@ -1,6 +1,6 @@
 # ADR-018 · Logowanie w aplikacji desktopowej w małym oknie z CAPTCHA strony
 
-Data 2026-12-18 · Status: **Proponowana** · Decyduje: właściciel · VO-022 · §16 specyfikacji · zastępuje odrzuconą [ADR-011](011-logowanie-desktop.md) · powiązane: [ADR-008](008-desktop-electron.md), [ADR-010](010-jedna-sesja.md), [ADR-014](014-strony-i-aplikacja-web.md)
+Data 2026-12-18 · Status: **Przyjęta** (właściciel, 2026-12-18) · Decyduje: właściciel · VO-022 · §16 specyfikacji · zastępuje odrzuconą [ADR-011](011-logowanie-desktop.md) · powiązane: [ADR-008](008-desktop-electron.md), [ADR-010](010-jedna-sesja.md), [ADR-014](014-strony-i-aplikacja-web.md)
 
 ## Problem i ograniczenia
 Aplikacja desktopowa potrzebuje sesji konta. Logowanie hasłem przechodzi przez funkcje kont z tokenem Cloudflare Turnstile (`/functions/v1/auth/login`, akcja `login`). Widżet Turnstile działa tylko na domenach widżetu (`verseon.app`, `test.verseon.app`), a nie pod `app://verseon`. Właściciel odrzucił przeglądarkę systemową (ADR-011), pełne okno i osobną stronę logowania w aplikacji. Wskazał kierunek: małe okienko z formularzem w aplikacji i token CAPTCHA z małego widoku strony verseon.app pod formularzem. Nie sprawdzaliśmy jeszcze, jak Turnstile ocenia widok osadzony w Electronie (agent użytkownika z „Electron”).

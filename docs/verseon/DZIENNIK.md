@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · decyzje: ADR-016–019 przyjęte
+
+Właściciel przyjął ADR-016 (kolumna „Wyjścia”) z uwagą: cztery karty widoczne, dalsze przewijaniem, kolejność i wybór kart w module Widoki; ADR-017 (strona „Podłącz”, telefon i PWA), ADR-018 (logowanie w desktopie w małym oknie, zastępuje ADR-011) i ADR-019 (bez ekranu projektów, VO-028 zamknięte) bez zmian. Kroki 6.3, 6.4 i 7 odblokowane.
+
 ## 2026-12-18 · VO-030 · multimedia: drzewo i kontrakt
 
 Model multimediów w `@verseon/core` (§8.1) nad magazynem VO-029: korzenie lokalny i chmura, jeden poziom folderów wymuszony budową modelu i bazy, sortowanie, rodzaj materiału, brak przenoszenia między korzeniami bez jawnej kopii. Rozstrzygnięta reguła z §8.1: folder w planie rozwija aktualną zawartość w sortowaniu folderu. Kontrakt `MediaRepository` ze wspólnym zestawem testów dla pamięci i SQLite (migracja 5, powiązania `media` w magazynie). Testy: Vitest 100/100, desktop 6/6.

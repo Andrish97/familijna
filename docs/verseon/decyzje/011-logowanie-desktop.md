@@ -1,6 +1,6 @@
 # ADR-011 · Logowanie w aplikacji desktopowej przez przeglądarkę systemową
 
-Data 2026-12-17 · Status: **Odrzucona** (właściciel, 2026-12-17) · Decyduje: właściciel · VO-022 · §16 specyfikacji · powiązane: [ADR-008](008-desktop-electron.md), [ADR-010](010-jedna-sesja.md)
+Data 2026-12-17 · Status: **Odrzucona** (właściciel, 2026-12-17), zastąpiona przez [ADR-018](018-logowanie-desktop-okienko.md) · Decyduje: właściciel · VO-022 · §16 specyfikacji · powiązane: [ADR-008](008-desktop-electron.md), [ADR-010](010-jedna-sesja.md)
 
 ## Problem i ograniczenia
 Logowanie hasłem wymaga tokenu Cloudflare Turnstile. Widżet nie działa pod `app://verseon`, bo Turnstile przyjmuje tylko domeny widżetu (`verseon.app`, `test.verseon.app`). Aplikacja musi jednak dostać sesję konta.
