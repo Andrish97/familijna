@@ -90,3 +90,4 @@ export type DesktopLoginResult =
   | {ok: false; error: 'login_timeout' | 'login_cancelled' | 'login_busy' | 'network' | 'invalid_session'};
 
 export * from './nav';
+export * from './songs';

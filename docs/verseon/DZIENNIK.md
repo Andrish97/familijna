@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-030 · pieśni i śpiewniki: model i kontrakt
+
+Pierwszy wycinek modeli: pieśni i śpiewniki w `@verseon/core` (§6), payload części z kompaktowaniem, kontekstem jednej poprzedniej i jednej następnej części i trybem jednego tłumaczenia, kontrakt `SongRepository` ze wspólnym zestawem testów, adapter SQLite desktopu (migracja 3 lokalnej bazy). Testy: Vitest 65/65 (kontrakt dla pamięci i SQLite, przykład ze specyfikacji §6.3), desktop 6/6.
+
 ## 2026-12-18 · VO-028 · ADR-019: bez ekranu projektów
 
 [ADR-019](decyzje/019-bez-ekranu-projektow.md) (proponowana): specyfikacja opisuje jedną przestrzeń roboczą i plany (§9, §17.1), a nie projekty, więc zamiast ekranu projektów aplikacja startuje prosto w „Wyświetlanie”, a tabela `projects` zniknie razem z pierwszymi tabelami planów. VO-028 wstrzymane do decyzji właściciela.

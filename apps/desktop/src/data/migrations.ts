@@ -50,4 +50,54 @@ CREATE TABLE asset_links (
 CREATE INDEX asset_links_owner_idx ON asset_links (owner_kind, owner_id);
 `,
   },
+  {
+    // VO-030: śpiewniki i pieśni (§6, §21.2). Najwyżej cztery wersje językowe wymusza pozycja 0–3 unikalna w pieśni.
+    version: 3,
+    name: 'piesni',
+    sql: `
+CREATE TABLE songbooks (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  title TEXT NOT NULL CHECK (length(title) <= 300),
+  description TEXT NOT NULL DEFAULT '',
+  authors TEXT NOT NULL DEFAULT '',
+  edition TEXT NOT NULL DEFAULT '',
+  languages TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(languages)),
+  license TEXT NOT NULL DEFAULT '',
+  read_only INTEGER NOT NULL DEFAULT 0 CHECK (read_only IN (0, 1))
+) STRICT;
+CREATE TABLE songs (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  songbook_id TEXT NOT NULL REFERENCES songbooks (id) ON DELETE CASCADE,
+  number TEXT NOT NULL DEFAULT '' CHECK (length(number) <= 20),
+  authors TEXT NOT NULL DEFAULT ''
+) STRICT;
+CREATE UNIQUE INDEX songs_number_idx ON songs (songbook_id, number) WHERE number <> '';
+CREATE TABLE song_versions (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  song_id TEXT NOT NULL REFERENCES songs (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL CHECK (position BETWEEN 0 AND 3),
+  language TEXT NOT NULL COLLATE NOCASE CHECK (length(trim(language)) BETWEEN 1 AND 20),
+  title TEXT NOT NULL DEFAULT '',
+  author TEXT NOT NULL DEFAULT '',
+  translator TEXT NOT NULL DEFAULT '',
+  UNIQUE (song_id, position),
+  UNIQUE (song_id, language)
+) STRICT;
+CREATE TABLE song_sections (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  song_id TEXT NOT NULL REFERENCES songs (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL CHECK (position >= 0),
+  type TEXT NOT NULL CHECK (type IN ('verse', 'chorus', 'prechorus', 'bridge', 'intro', 'outro', 'other')),
+  number INTEGER CHECK (number IS NULL OR number >= 1),
+  name TEXT NOT NULL DEFAULT '',
+  UNIQUE (song_id, position)
+) STRICT;
+CREATE TABLE song_section_texts (
+  section_id TEXT NOT NULL REFERENCES song_sections (id) ON DELETE CASCADE,
+  version_id TEXT NOT NULL REFERENCES song_versions (id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  PRIMARY KEY (section_id, version_id)
+) STRICT;
+`,
+  },
 ];
