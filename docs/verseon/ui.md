@@ -38,6 +38,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `SearchField` | Filtrowanie listy | X czyści, Escape czyści |
 | `Checkbox` | Włącz/wyłącz z opisem | |
 | `EmptyState` | Pusta lista albo widok w przygotowaniu | |
+| `OutputCard` (`.output-list`) | Karta wyjścia w kolumnie „Wyjścia” (ADR-016), web i desktop | Nazwa, transporty (ikony `cable`, `lan`, `globe`), stan jako `.tag` (sprzężone, zamrożone, niezależne, wyczernione, rozłączone), podglądy „Teraz” i „Następnie” 16:9. W kolumnie cztery karty dzielą wysokość (`--output-card-h`), dalsze przewijaniem listy; za niska karta pokazuje sam „Teraz”. Galeria: zakładka „Wyjścia” |
 
 ## Okna i warstwy
 

@@ -18,8 +18,25 @@ test('interfejs startuje bez konta i bez usług', async ({page}) => {
   await expect(page.getByTestId('app-topbar')).toBeVisible();
   await expect(page.getByTestId('app-topbar').locator('.brand')).toHaveCount(0);
   await expect(page.getByTestId('channel')).toHaveCount(0);
-  await expect(page.getByTestId('displays')).toContainText('aplikacji na komputer');
   expect(errors).toEqual([]);
+});
+
+test('kolumna „Wyjścia”: cztery karty mieszczą się w kolumnie, piąta po przewinięciu (ADR-016)', async ({page}) => {
+  await page.setViewportSize({width: 1366, height: 768});
+  await page.goto('/pl/app/');
+  const list = page.getByTestId('output-list');
+  const cards = list.locator('.output-card');
+  await expect(cards).toHaveCount(5);
+  const box = (await list.boundingBox())!;
+  for (let i = 0; i < 4; i++) {
+    const c = (await cards.nth(i).boundingBox())!;
+    expect(c.y + c.height).toBeLessThanOrEqual(box.y + box.height + 1);
+  }
+  await expect(page.getByTestId('output-o-main').getByTestId('output-state')).toHaveText('Sprzężone');
+  await expect(page.getByTestId('output-o-foyer').getByTestId('output-state')).toHaveText('Rozłączone');
+  await cards.nth(4).scrollIntoViewIfNeeded();
+  await expect(cards.nth(4)).toBeInViewport();
+  await expect(page.getByTestId('output-o-stream')).toHaveCount(0);
 });
 
 test('pokazuje pracę bez internetu', async ({page, context}) => {

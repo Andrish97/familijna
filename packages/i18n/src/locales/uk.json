@@ -542,5 +542,18 @@
   "ws.left.pin": "Закріпити колонку плану",
   "ws.left.unpin": "План як бічна шторка",
   "ws.left.open": "Відкрити план",
-  "ws.left.close": "Сховати план"
+  "ws.left.close": "Сховати план",
+  "output.now": "Зараз",
+  "output.next": "Далі",
+  "output.blank": "Порожній екран",
+  "output.state.coupled": "Спряжено",
+  "output.state.frozen": "Заморожено",
+  "output.state.independent": "Незалежно",
+  "output.state.blackout": "Затемнено",
+  "output.state.disconnected": "Відключено",
+  "output.transport.cable": "Кабель",
+  "output.transport.lan": "LAN",
+  "output.transport.global": "Global",
+  "ws.outputs.none": "Немає увімкнених виходів. Виходи призначає й вмикає модуль «Види».",
+  "gallery.outputs": "Виходи"
 }

@@ -16,6 +16,8 @@ test('zakładki: klik i strzałki', async ({page}) => {
   await expect(tabs.getByRole('tab', {name: 'Pola i wyszukiwanie'})).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByTestId('gallery-fields')).toBeVisible();
   await page.keyboard.press('End');
+  await expect(page.getByTestId('gallery-outputs')).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
   await expect(page.getByTestId('gallery-windows')).toBeVisible();
 });
 

@@ -20,7 +20,7 @@ Specyfikacja: prawy panel pokazuje karty aktywnych **zwykłych** wyjść, każda
 - Karta: nazwa wyjścia, transporty (ikony Kabel, LAN, Global), stan (sprzężone, zamrożone, niezależne, wyczernione, rozłączone), podgląd „Teraz” (co jest wyświetlane w tej chwili) i „Następnie” (przygotowane). Podgląd to ta sama definicja widoku w małej skali.
 - W kolumnie mieszczą się cztery karty, dalsze są dostępne przez przewijanie kolumny (uwaga właściciela przy przyjęciu, 2026-12-18). Kolejność kart i to, które wyjścia trafiają do kolumny, ustala operator w module Widoki (przeciągnięcie albo strzałki, włączenie w kolumnie), zapis na koncie. Przy niskim oknie karta pokazuje tylko „Teraz” zamiast ucinać treść.
 - Widoki OBS nie trafiają do kolumny (§3.1). Ich stan i sterowanie są w module Widoki.
-- Zalążek do czasu runtime: karta z danymi testowymi w galerii `#/ui` i w kolumnie (komponent `OutputCard` w `shared-ui`), bez transportu. Pełne działanie przychodzi z runtime prezentacji i Global.
+- Zalążek do czasu runtime: karta z danymi testowymi w galerii `#/ui` i w kolumnie (komponent `OutputCard` w `shared-ui`), bez transportu. Pełne działanie przychodzi z runtime prezentacji i Global. Zrobione 2026-12-18: model `outputs.ts` w `@verseon/core` (`columnOutputs`, `moveOutput`), `OutputCard` w `shared-ui`, dane testowe w kolumnie tylko na stagingu i lokalnie (produkcja pokazuje pusty stan), nowe ikony `cable` i `lan`.
 
 ## Weryfikacja i powrót do tematu
 

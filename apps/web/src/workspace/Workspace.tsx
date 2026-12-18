@@ -7,9 +7,10 @@
 // Biblioteka i widoki zastępują całą przestrzeń i mają powrót. W desktopie pasek jest paskiem tytułu okna (ADR-009).
 import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {flushSync} from 'react-dom';
-import {PAGES, type AppInfo, type DisplayInfo} from '@verseon/core';
+import {PAGES, SAMPLE_OUTPUTS, columnOutputs, type AppInfo, type DisplayInfo} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
-import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n, useStoredWidth} from '@verseon/shared-ui';
+import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, OutputCard, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n, useStoredWidth} from '@verseon/shared-ui';
+import {currentChannel} from '../account/api';
 import {desktop} from '../env';
 import {Gallery} from '../Gallery';
 import {AppDocDialog, DocWindowBody, DownloadMenu, SupportButton, type Doc} from '../site/Site';
@@ -90,6 +91,7 @@ export function Workspace() {
   }, []);
 
   const set = (patch: Partial<typeof state>) => setState(s => ({...s, ...patch}));
+  const outputs = currentChannel() === 'staging' ? columnOutputs(SAMPLE_OUTPUTS) : [];
   const channel = bridge ? t(bridge.channel === 'staging' ? 'app.channel.staging' : 'app.channel.production') : '';
   // Kolumna planu (uwagi właściciela 2026-12-18) ma dwa tryby. Przypięta: w pasku Plan/Historia i przycisk trybu („zasłonka”).
   // Zasłonka: w pasku przycisk wysuwający (przy wysuniętej X) i na szerokim oknie przycisk trybu („przypnij”);
@@ -207,14 +209,14 @@ export function Workspace() {
           {splitRight('split-right')}
           <aside className="ws-panel ws-right" data-testid="displays" aria-labelledby="displays-title">
             <h2 id="displays-title" className="section-title">{t('ws.outputs')}</h2>
-            {!bridge && <p className="hint">{t('displays.empty')}</p>}
-            {displays && <>
-              <p className="hint">{t('displays.count', {count: displays.length})}</p>
-              <ul className="display-list">{displays.map(d => (
-                <li key={d.id}>{d.label || `#${d.id}`} · {d.bounds.width}×{d.bounds.height}{d.primary && <span className="badge badge--muted">{t('displays.primary')}</span>}</li>
-              ))}</ul>
-            </>}
-            {info && <p className="hint app-version" data-testid="version">v{info.version} · {info.platform}</p>}
+            {/* ADR-016: karty włączonych wyjść, cztery mieszczą się w kolumnie, dalsze przewijaniem. Do czasu runtime prezentacji
+                dane testowe tylko na stagingu i lokalnie; produkcja pokazuje pusty stan. */}
+            {outputs.length ? (
+              <div className="output-list" data-testid="output-list">{outputs.map(o => <OutputCard key={o.id} output={o} />)}</div>
+            ) : <EmptyState>{t('ws.outputs.none')}</EmptyState>}
+            {bridge && (displays || info) && <p className="hint app-version" data-testid="version">
+              {displays && t('displays.count', {count: displays.length})}{displays && info && ' · '}{info && `v${info.version} · ${info.platform}`}
+            </p>}
           </aside>
         </main>
       )}

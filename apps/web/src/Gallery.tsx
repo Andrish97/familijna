@@ -1,5 +1,6 @@
 import {useState} from 'react';
-import {Brand, Button, Checkbox, Drawer, EmptyState, Field, Menu, Modal, SearchField, Select, TabsCard, ToggleGroup, WindowGuard, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
+import {SAMPLE_OUTPUTS} from '@verseon/core';
+import {Brand, Button, Checkbox, Drawer, EmptyState, Field, Menu, Modal, OutputCard, SearchField, Select, TabsCard, ToggleGroup, WindowGuard, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
 
 /** Galeria komponentów (#/ui): podgląd na żywo, sceny zrzutów i testy e2e działania. */
 export function Gallery() {
@@ -30,7 +31,7 @@ export function Gallery() {
     <main className="wrap app-main gallery" data-testid="gallery">
       <h1 className="app-title">{t('gallery.title')}</h1>
       <TabsCard label={t('gallery.title')} value={tab} onChange={setTab} testId="gallery-tabs" className="gallery-card"
-        items={[{id: 'buttons', label: t('gallery.buttons')}, {id: 'fields', label: t('gallery.fields')}, {id: 'choices', label: t('gallery.choices')}, {id: 'windows', label: t('gallery.windows')}]}>
+        items={[{id: 'buttons', label: t('gallery.buttons')}, {id: 'fields', label: t('gallery.fields')}, {id: 'choices', label: t('gallery.choices')}, {id: 'windows', label: t('gallery.windows')}, {id: 'outputs', label: t('gallery.outputs')}]}>
 
       <section className="gallery-panel" hidden={tab !== 'buttons'} data-testid="gallery-buttons">
         <div className="btn-group">
@@ -81,6 +82,10 @@ export function Gallery() {
           <Button onClick={() => setDrawer(true)} data-testid="open-drawer">{t('gallery.drawer')}</Button>
           <Button onClick={() => setGuard(true)} data-testid="open-guard">{t('gallery.guard')}</Button>
         </div>
+      </section>
+      <section className="gallery-panel" hidden={tab !== 'outputs'} data-testid="gallery-outputs">
+        {/* Karta wyjścia (ADR-016) we wszystkich stanach, na danych testowych; w kolumnie aplikacji ta sama karta. */}
+        <div className="output-list gallery-outputs">{SAMPLE_OUTPUTS.map(o => <OutputCard key={o.id} output={o.transports.length ? o : {...o, state: 'disconnected'}} />)}</div>
       </section>
       </TabsCard>
       <p className="hint" data-testid="gallery-result">{result}</p>

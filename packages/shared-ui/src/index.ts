@@ -14,3 +14,4 @@ export {ThemeProvider, ThemeSwitcher, useTheme, resolveTheme, storedThemePref, T
 export {DocLayout, type DocChapter} from './doc';
 export {Splitter, useStoredWidth} from './splitter';
 export {useFitBar} from './fitbar';
+export {OutputCard, type OutputCardData} from './output';

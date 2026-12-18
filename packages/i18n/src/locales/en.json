@@ -542,5 +542,18 @@
   "ws.left.pin": "Pin the plan column",
   "ws.left.unpin": "Plan as a side panel",
   "ws.left.open": "Open the plan",
-  "ws.left.close": "Close the plan"
+  "ws.left.close": "Close the plan",
+  "output.now": "Now",
+  "output.next": "Next",
+  "output.blank": "Blank screen",
+  "output.state.coupled": "Coupled",
+  "output.state.frozen": "Frozen",
+  "output.state.independent": "Independent",
+  "output.state.blackout": "Blacked out",
+  "output.state.disconnected": "Disconnected",
+  "output.transport.cable": "Cable",
+  "output.transport.lan": "LAN",
+  "output.transport.global": "Global",
+  "ws.outputs.none": "No outputs enabled. Outputs are assigned and enabled in Views.",
+  "gallery.outputs": "Outputs"
 }

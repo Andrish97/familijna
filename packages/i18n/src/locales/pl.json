@@ -542,5 +542,18 @@
   "ws.left.pin": "Przypnij kolumnę planu",
   "ws.left.unpin": "Plan jako boczna zasłonka",
   "ws.left.open": "Wysuń plan",
-  "ws.left.close": "Schowaj plan"
+  "ws.left.close": "Schowaj plan",
+  "output.now": "Teraz",
+  "output.next": "Następnie",
+  "output.blank": "Pusty ekran",
+  "output.state.coupled": "Sprzężone",
+  "output.state.frozen": "Zamrożone",
+  "output.state.independent": "Niezależne",
+  "output.state.blackout": "Wyczernione",
+  "output.state.disconnected": "Rozłączone",
+  "output.transport.cable": "Kabel",
+  "output.transport.lan": "LAN",
+  "output.transport.global": "Global",
+  "ws.outputs.none": "Brak włączonych wyjść. Wyjścia przypisuje i włącza moduł Widoki.",
+  "gallery.outputs": "Wyjścia"
 }

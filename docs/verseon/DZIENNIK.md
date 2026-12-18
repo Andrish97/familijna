@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.3: kolumna „Wyjścia”
+
+Według przyjętej ADR-016: karta wyjścia `OutputCard` w `shared-ui` (nazwa, transporty, stan, podglądy „Teraz” i „Następnie”), model kolumny w `@verseon/core` (tylko włączone zwykłe wyjścia, OBS poza kolumną, bez odbiornika „rozłączone”, kolejność i schowane z Widoków). Cztery karty dzielą wysokość kolumny, dalsze przewijaniem. Dane testowe w kolumnie tylko na stagingu i lokalnie, produkcja pokazuje pusty stan. W desktopie liczba ekranów i wersja w jednej linii pod kartami. Nowe ikony `cable` i `lan`, zakładka „Wyjścia” w galerii. Zrzuty 1366×768 (pl), 1280×600 (uk), 1024×640 (en) i galeria w ciemnym motywie obejrzane. Testy: e2e 38/38 (nowy test kolumny, 8 powtórzeń), Vitest 113/113, desktop 6/6, budżet.
+
 ## 2026-12-18 · VO-030 · plany: kontrakt i SQLite
 
 Repozytorium planów w tym samym wzorcu: walidacja planu i referencji pozycji, plany i szablony, kategorie, zapis całego planu w jednej transakcji. Pozycja multimediów wskazuje teraz korzeń i ID wpisu albo folderu (§8.1), nie plik magazynu. Kontrakt `PlanRepository` ze wspólnym zestawem testów dla pamięci i SQLite (migracja 6). Według przyjętej ADR-019 migracja 6 usuwa tabelę `projects`, most `projects.*` zastąpiły `plans.list/get/save` (kształt planu z interfejsu sprawdza adapter), a smoke Electrona sprawdza plan po restarcie. Testy: Vitest 110/110, desktop 6/6.

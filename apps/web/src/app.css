@@ -12,6 +12,7 @@
   .gallery { min-width: 0; }
   .gallery .btn-group { flex-wrap: wrap; }
   .gallery-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .gallery-outputs { width: min(300px, 100%); --output-card-h: 150px; }
   .gallery-marks { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .gallery-card { display: grid; align-content: start; min-height: 220px; }
   .gallery-panel { display: grid; gap: var(--gap, 12px); justify-items: start; }
@@ -112,6 +113,9 @@
   .ws-grid { display: grid; grid-template-columns: var(--ws-left, 280px) 1px minmax(0, 1fr) 1px var(--ws-right, 300px); min-height: calc(var(--app-h, 100dvh) - var(--app-bar-h, 41px)); }
   .ws-grid--no-left { grid-template-columns: minmax(0, 1fr) 1px var(--ws-right, 300px); }
   .ws-panel { display: grid; gap: var(--gap, 10px); align-content: start; min-width: 0; padding: var(--gap, 10px); }
+  /* Kolumna „Wyjścia” (ADR-016): wysokość okna pod paskiem, cztery karty dzielą ją po równo, dalsze przewijaniem listy. */
+  .ws-right { display: flex; flex-direction: column; height: calc(var(--app-h, 100dvh) - var(--app-bar-h, 41px)); position: sticky; top: var(--app-bar-h, 41px); overflow: hidden; }
+  .ws-right > .output-list { flex: 1 1 0; --output-card-h: calc((100% - 3 * 8px) / 4); margin-inline: calc(-1 * var(--gap, 10px)); padding-inline: var(--gap, 10px); }
   .ws-full { display: grid; gap: var(--gap, 10px); align-content: start; padding-block: var(--gap, 10px); }
   .ws-settings { display: grid; gap: 8px; }
   .ws-settings .section-title { margin: 4px 0 0; }
