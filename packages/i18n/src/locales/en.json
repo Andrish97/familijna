@@ -519,5 +519,22 @@
   "support.soon": "Support opens soon.",
   "admin.excl.accounts": "{n} accounts",
   "admin.excl.kind.email": "Address",
-  "admin.excl.kind.username": "Account"
+  "admin.excl.kind.username": "Account",
+  "admin.push.open": "Notifications",
+  "admin.push.device": "Notifications on this device",
+  "admin.push.kinds": "Events",
+  "admin.push.kind.mail": "New emails",
+  "admin.push.kind.ticket": "Tickets and replies to them",
+  "admin.push.test": "Send a test",
+  "admin.push.checking": "Checking…",
+  "admin.push.on": "On for this device. Panel devices: {n}.",
+  "admin.push.off": "Off for this device. Panel devices: {n}.",
+  "admin.push.ios": "On iPhone and iPad, notifications work after adding the panel to the Home Screen.",
+  "admin.push.unsupported": "This browser does not support notifications.",
+  "admin.push.denied": "Notifications are blocked in the browser settings for this site.",
+  "admin.push.unavailable": "Notifications are not configured in this environment.",
+  "admin.push.noPermission": "Notification permission was not granted.",
+  "admin.push.enabled": "Notifications turned on for this device.",
+  "admin.push.disabled": "Notifications turned off for this device.",
+  "admin.push.sent": "Test notification sent (devices: {n})."
 }

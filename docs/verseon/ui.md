@@ -57,7 +57,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 
 ## Urządzenia
 
-- **Blokady (`WindowGuard`, `BlockingScreen`).** Logowanie, konto, aplikacja i panel admina działają tylko na komputerze albo dużym tablecie. Na telefonie, przy za małym oknie albo po obrocie pojawia się pełnoekranowa blokada z „Wróć”. Na telefonie działają strona główna, 404, instrukcja, polityka, regulamin i (w przyszłości) strona podłączania pilotów.
+- **Blokady (`WindowGuard`, `BlockingScreen`).** Logowanie, konto, aplikacja i panel admina działają tylko na komputerze albo dużym tablecie. Na telefonie, przy za małym oknie albo po obrocie pojawia się pełnoekranowa blokada z „Wróć”. Blokada może mieć dodatkowe przyciski (`WindowGuard actions`) tylko dla czynności przydatnych na telefonie: panel admina ma tam „Powiadomienia”, które zastępują blokadę oknem od dołu do zamknięcia. Na telefonie działają strona główna, 404, instrukcja, polityka, regulamin i (w przyszłości) strona podłączania pilotów.
 - **Strefy bezpieczne.** Strony mają `viewport-fit=cover`. Pasek, stopka, okna i szuflady biorą odstępy z `env(safe-area-inset-*)` przez `--page-pad-left`, `--page-pad-right` i `--safe-bottom`. Nowy element przy krawędzi ekranu używa tych zmiennych.
 - **Klawiatura ekranowa.** Zasłania stronę, nie zmienia układu (`interactive-widget=resizes-visual`). Aktywne pole przesuwa się 12 px nad klawiaturę tylko wtedy, gdy byłoby zasłonięte (`installKeyboard`, `--keyboard-h`, `data-keyboard`).
 - Atrybuty `<html>` dla stylów: `data-device`, `data-input`, `data-compact`, `data-sheet`, `data-keyboard` (`useDeviceAttributes`).

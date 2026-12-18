@@ -519,5 +519,22 @@
   "support.soon": "Підтримка незабаром.",
   "admin.excl.accounts": "{n} облікових записів",
   "admin.excl.kind.email": "Адреса",
-  "admin.excl.kind.username": "Обліковий запис"
+  "admin.excl.kind.username": "Обліковий запис",
+  "admin.push.open": "Сповіщення",
+  "admin.push.device": "Сповіщення на цьому пристрої",
+  "admin.push.kinds": "Події",
+  "admin.push.kind.mail": "Нові листи",
+  "admin.push.kind.ticket": "Звернення та відповіді в них",
+  "admin.push.test": "Надіслати тестове",
+  "admin.push.checking": "Перевірка…",
+  "admin.push.on": "Увімкнено на цьому пристрої. Пристрої панелі: {n}.",
+  "admin.push.off": "Вимкнено на цьому пристрої. Пристрої панелі: {n}.",
+  "admin.push.ios": "На iPhone та iPad сповіщення працюють після додавання панелі на початковий екран.",
+  "admin.push.unsupported": "Цей браузер не підтримує сповіщення.",
+  "admin.push.denied": "Сповіщення заблоковано в налаштуваннях браузера для цього сайту.",
+  "admin.push.unavailable": "Сповіщення не налаштовано в цьому середовищі.",
+  "admin.push.noPermission": "Немає дозволу на сповіщення.",
+  "admin.push.enabled": "Сповіщення увімкнено на цьому пристрої.",
+  "admin.push.disabled": "Сповіщення вимкнено на цьому пристрої.",
+  "admin.push.sent": "Тестове сповіщення надіслано (пристрої: {n})."
 }

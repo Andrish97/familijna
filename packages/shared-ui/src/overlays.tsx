@@ -196,7 +196,8 @@ const GUARD_TEXT: Record<Exclude<GuardState, 'ok'>, {icon: string; title: Messag
  * Kontrola rozmiaru okna dla ekranów roboczych: za wąskie/niskie okno, telefon albo obrót pokazują blokadę
  * zamiast rozjechanego układu. Reaguje na zmianę rozmiaru, obrót i powiększenie. „Wróć” przy obrocie nie ma sensu.
  */
-export function WindowGuard({children, rule, onBack}: {children: ReactNode; rule?: GuardRule; onBack?: () => void}) {
+/** actions: dodatkowe przyciski blokady (np. powiadomienia panelu na telefonie), po „Wróć”. */
+export function WindowGuard({children, rule, onBack, actions = []}: {children: ReactNode; rule?: GuardRule; onBack?: () => void; actions?: BlockingAction[]}) {
   const {t} = useI18n();
   const state = guardState(useDeviceProfile(), rule);
   if (state === 'ok') return <>{children}</>;
@@ -205,7 +206,7 @@ export function WindowGuard({children, rule, onBack}: {children: ReactNode; rule
     <>
       <div aria-hidden="true" inert>{children}</div>
       <BlockingScreen testId="window-guard" icon={txt.icon} title={t(txt.title)} message={t(txt.message)}
-        actions={onBack && state !== 'rotate' ? [{key: 'back', label: t('guard.back'), icon: 'arrow-left', onClick: onBack}] : []} />
+        actions={state === 'rotate' ? [] : [...(onBack ? [{key: 'back', label: t('guard.back'), icon: 'arrow-left', onClick: onBack}] : []), ...actions]} />
     </>
   );
 }

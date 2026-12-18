@@ -78,6 +78,7 @@ class Database(unittest.TestCase):
         db.run("DROP TABLE verseon.mig_ok; DELETE FROM verseon.schema_migrations WHERE version > %d;" % n)
         self.mailbox(db)
         self.exclusions(db)
+        self.push(db)
 
     def mailbox(self, db):
         """0005: kosz z plikami, zgłoszenie z załącznikami, logi z poziomem i stronami."""
@@ -148,6 +149,27 @@ class Database(unittest.TestCase):
         self.assertEqual(q("SELECT kind || ':' || messages || ':' || accounts FROM public.admin_exclusions_list() WHERE pattern = 'ola_*'"), "username:1:1")
         q(f"SELECT public.admin_exclusion_remove('ola_*'); DELETE FROM auth.users WHERE id = '{uid}';")
         q("DELETE FROM public.messages; DELETE FROM public.reports;")
+
+    def push(self, db):
+        """0008: urządzenia panelu do powiadomień, rodzaje, pominięcie wykluczonych nadawców, usuwanie wygasłych."""
+        q = lambda sql: db.run(sql).strip()  # noqa: E731
+        k, a = "B" + "x" * 86, "y" * 22
+        self.assertEqual(q(f"SELECT public.push_admin_subscribe('https://push.example/1', '{k}', '{a}')->>'kinds'"), '["mail", "ticket"]')
+        q(f"SELECT public.push_admin_subscribe('https://push.example/2', '{k}', '{a}', ARRAY['ticket'])")
+        q(f"SELECT public.push_admin_subscribe('https://push.example/2', '{k}', '{a}', ARRAY['ticket'])")  # odświeżenie bez duplikatu
+        self.assertEqual(q("SELECT public.push_admin_get('https://push.example/2')->>'devices'"), "2")
+        self.assertEqual(q("SELECT public.push_admin_get('https://push.example/9')->>'subscribed'"), "false")
+        self.assertEqual(q("SELECT count(*) FROM public.push_admin_targets('mail')"), "1")
+        self.assertEqual(q("SELECT count(*) FROM public.push_admin_targets('ticket', 'jan@example.org')"), "2")
+        self.assertEqual(q("SELECT count(*) FROM public.push_admin_targets('ticket', 'ci+5@test.verseon.app')"), "0")
+        with self.assertRaises(Exception):
+            q(f"SELECT public.push_admin_subscribe('http://push.example/3', '{k}', '{a}')")
+        sid = q("SELECT id FROM public.admin_push_subscriptions WHERE endpoint = 'https://push.example/1'")
+        for _ in range(10):
+            q(f"SELECT public.push_admin_result('{sid}', false)")
+        q("SELECT public.push_admin_result(id, false, true) FROM public.admin_push_subscriptions WHERE endpoint = 'https://push.example/2'")
+        self.assertEqual(q("SELECT count(*) FROM public.admin_push_subscriptions"), "0")
+        self.assertEqual(q("SELECT has_function_privilege('anon', 'public.push_admin_targets(text, text, uuid)', 'execute')"), "f")
 
 
 if __name__ == "__main__":

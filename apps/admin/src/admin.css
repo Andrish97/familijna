@@ -6,6 +6,8 @@
   .admin-bar-part { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .admin-bar-right { justify-content: flex-end; }
   .admin-title { font-weight: 700; color: var(--text-soft); white-space: nowrap; }
+  /* Przy węższym oknie zakładki nie mieszczą się obok tytułu: zostaje znak i środowisko (nic nie wchodzi pod zakładki). */
+  @media (max-width: 1240px) { .admin-title { display: none; } }
   /* Treść na całą szerokość okna. Skrzynka wypełnia wysokość pod paskiem, pozostałe zakładki mają zwykłe marginesy. */
   body:has(.admin-main--mail) { height: var(--app-h, 100dvh); overflow: hidden; }
   body:has(.admin-main--mail) #root { flex: 1 1 auto; min-height: 0; }

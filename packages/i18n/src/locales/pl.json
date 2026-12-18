@@ -519,5 +519,22 @@
   "support.soon": "Wsparcie ruszy wkrótce.",
   "admin.excl.accounts": "{n} kont",
   "admin.excl.kind.email": "Adres",
-  "admin.excl.kind.username": "Konto"
+  "admin.excl.kind.username": "Konto",
+  "admin.push.open": "Powiadomienia",
+  "admin.push.device": "Powiadomienia na tym urządzeniu",
+  "admin.push.kinds": "Zdarzenia",
+  "admin.push.kind.mail": "Nowe e-maile",
+  "admin.push.kind.ticket": "Zgłoszenia i odpowiedzi w nich",
+  "admin.push.test": "Wyślij testowe",
+  "admin.push.checking": "Sprawdzanie…",
+  "admin.push.on": "Włączone na tym urządzeniu. Urządzenia panelu: {n}.",
+  "admin.push.off": "Wyłączone na tym urządzeniu. Urządzenia panelu: {n}.",
+  "admin.push.ios": "Na iPhonie i iPadzie powiadomienia działają po dodaniu panelu do ekranu początkowego.",
+  "admin.push.unsupported": "Ta przeglądarka nie obsługuje powiadomień.",
+  "admin.push.denied": "Powiadomienia są zablokowane w ustawieniach przeglądarki dla tej strony.",
+  "admin.push.unavailable": "Powiadomienia nie są skonfigurowane w tym środowisku.",
+  "admin.push.noPermission": "Brak zgody na powiadomienia.",
+  "admin.push.enabled": "Powiadomienia włączone na tym urządzeniu.",
+  "admin.push.disabled": "Powiadomienia wyłączone na tym urządzeniu.",
+  "admin.push.sent": "Wysłano powiadomienie testowe (urządzenia: {n})."
 }

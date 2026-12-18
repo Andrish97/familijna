@@ -144,3 +144,17 @@ test('logi: wpisy wysyłek, filtr poziomu', async ({page}) => {
   await expect(page.locator('[data-testid="log-row"]:not([data-level="info"])')).toHaveCount(0);
   await page.screenshot({path: `${OUT}/logi.png`});
 });
+
+test('powiadomienia: klucz VAPID środowiska, service worker, manifest i okno', async ({page}) => {
+  // Zapis urządzenia i wysyłkę sprawdza próba funkcji serwera (atrapa usługi push); tu wdrożenie panelu i klucz stagingu.
+  await page.goto('/');
+  const key = await page.request.get('/api/push/key');
+  expect((await key.json()).key).toHaveLength(87);
+  expect((await page.request.get('/sw.js')).status()).toBe(200);
+  expect((await page.request.get('/manifest.webmanifest')).status()).toBe(200);
+  await page.getByTestId('push-open').click();
+  const status = page.getByTestId('push-status');
+  await expect(status).not.toHaveText('Sprawdzanie…');
+  await expect(status).not.toHaveText(/nie są skonfigurowane/);
+  await page.screenshot({path: `${OUT}/admin-powiadomienia.png`});
+});
