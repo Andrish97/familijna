@@ -4,7 +4,7 @@
 
 ## 2026-12-18 · VO-022 · krok 6.2: panel w stylu aplikacji, wykluczenia kont
 
-Panel admina ma pasek jak aplikacja: zakładki jako przyciski na środku, treść na całą szerokość okna bez karty, skrzynka na całą wysokość, „Brak wiadomości” jako sam tekst. Wykluczenia działają także po nazwie konta (migracja 0007, `is_excluded_user` pod statystyki). Testy: migracje na obrazie bazy, funkcje serwera 16/16, e2e, zrzuty panelu obejrzane.
+Panel admina ma pasek jak aplikacja: zakładki jako przyciski na środku, treść na całą szerokość okna bez karty, skrzynka na całą wysokość, „Brak wiadomości” jako sam tekst. Wykluczenia działają także po nazwie konta (migracja 0007, `is_excluded_user` pod statystyki). Testy: migracje na obrazie bazy, funkcje serwera 16/16, e2e, zrzuty panelu obejrzane. Staging `b10d904` i testy stagingu zielone. Kontakt w desktopie otwiera się w natywnym oknie jak ustawienia i dokumenty (desktop 6/6, zrzut okna obejrzany).
 
 ## 2026-12-18 · VO-022 · krok 6.2: dokumenty, stopka, kontakt, kawa, przyciski
 

@@ -109,7 +109,7 @@ export function Workspace() {
           {!bridge && <DownloadMenu />}
           <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open"><Icon name="display" /><span>{t('ws.views')}</span></button>
           {/* Kontakt w widocznym miejscu (uwaga właściciela 2026-12-18), tylko tutaj. */}
-          <button type="button" className="btn sm" onClick={() => setContact(true)} data-testid="contact-link" title={t('contact.open')} aria-label={t('contact.open')}><Icon name="envelope" /></button>
+          <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('contact', lang) : setContact(true))} data-testid="contact-link" title={t('contact.open')} aria-label={t('contact.open')}><Icon name="envelope" /></button>
           <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('settings', lang) : setSettings(true))} data-testid="settings-open" title={t('app.settings')} aria-label={t('app.settings')}><Icon name="settings" /></button>
           <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('manual', lang) : setDoc('manual'))} data-testid="manual-open" title={t('nav.page.manual')} aria-label={t('nav.page.manual')}><Icon name="help" /></button>
         </div>
@@ -197,13 +197,15 @@ export function ToolWindowPage({kind}: {kind: string}) {
   const {t} = useI18n();
   const bridge = desktop();
   useEffect(() => { if (bridge) document.documentElement.dataset.desktop = bridge.platform; }, [bridge]);
-  const title = kind === 'manual' ? t('doc.switch') : t('app.settings');
+  const title = kind === 'manual' ? t('doc.switch') : kind === 'contact' ? t('contact.title') : t('app.settings');
   useEffect(() => { document.title = `${title} · VerseOn`; }, [title]);
   return (
     <>
       <header className="topbar app-topbar" data-testid="tool-window-bar"><span className="topbar-title">{title}</span></header>
       <main className="wrap ws-full tool-window" data-testid={`tool-window-${kind}`}>
-        {kind === 'manual' ? <DocWindowBody doc="manual" chapter={PAGES.app.manual} /> : <SettingsBody onClose={() => window.close()} />}
+        {kind === 'manual' ? <DocWindowBody doc="manual" chapter={PAGES.app.manual} />
+          : kind === 'contact' ? <ContactDialog open inline onClose={() => window.close()} />
+          : <SettingsBody onClose={() => window.close()} />}
       </main>
     </>
   );

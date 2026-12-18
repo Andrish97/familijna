@@ -40,7 +40,7 @@ test('okno startuje z interfejsem i bezpiecznymi ustawieniami', async () => {
   expect(await win.evaluate(() => typeof (globalThis as {require?: unknown}).require)).toBe('undefined');
 });
 
-test('ustawienia i dokumenty w natywnych oknach nad głównym (jedno okno na rodzaj)', async () => {
+test('ustawienia, dokumenty i kontakt w natywnych oknach nad głównym (jedno okno na rodzaj)', async () => {
   const win = await app.firstWindow();
   const [settings] = await Promise.all([app.waitForEvent('window'), win.getByTestId('settings-open').click()]);
   await expect(settings.getByTestId('tool-window-settings')).toBeVisible();
@@ -53,8 +53,13 @@ test('ustawienia i dokumenty w natywnych oknach nad głównym (jedno okno na rod
   await manual.getByTestId('doc-switch').getByText('Prywatność').click();
   await manual.getByTestId('doc-ch-admin').click();
   await expect(manual.getByTestId('tool-window-manual')).toContainText('Administrator danych');
+  // Kontakt też w natywnym oknie (systemowe przyciski i X), z przyciskami pod formularzem.
+  const [contact] = await Promise.all([app.waitForEvent('window'), win.getByTestId('contact-link').click()]);
+  await expect(contact.getByTestId('tool-window-contact').getByTestId('contact-send')).toBeVisible();
+  await contact.screenshot({path: 'tests/test-results/desktop-kontakt.png'});
   const info = await app.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows().map(w => ({parent: !!w.getParentWindow()})));
-  expect(info.filter(w => w.parent)).toHaveLength(2);
+  expect(info.filter(w => w.parent)).toHaveLength(3);
+  await contact.close();
   await settings.close();
   await manual.close();
 });

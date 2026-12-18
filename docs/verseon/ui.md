@@ -45,7 +45,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `Drawer` | Panel z boku nad treścią | Lewa kolumna aplikacji przy wąskim oknie |
 | `.drawer` (szuflada układu) | Spis lub panel, który na wąskim ekranie się chowa | Na komputerze stoi w układzie, ≤ 980 px wysuwa się z lewej |
 | `TooltipLayer` | Podpowiedzi z `title` | Raz na aplikację |
-| Okna natywne (desktop) | Ustawienia, instrukcja, polityka, regulamin | `bridge.openWindow(rodzaj)`, ta sama treść co `Modal` w web |
+| Okna natywne (desktop) | Ustawienia, dokumenty (instrukcja, polityka, regulamin), kontakt | `bridge.openWindow(rodzaj)`: osobne okno systemu z jego przyciskami i X, nasz tytuł na pasku; ta sama treść co `Modal` w web. Krótkie potwierdzenia (`useDialogs`) zostają oknami w oknie, jak systemowe arkusze potwierdzeń |
 
 ## Dokumenty
 

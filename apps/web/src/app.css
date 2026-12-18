@@ -95,3 +95,8 @@
   .ws-settings .section-title { margin: 4px 0 0; }
   .drawer .ws-panel { padding: var(--gap, 10px); }
 }
+@layer page {
+  /* Kontakt w natywnym oknie desktopu: ta sama treść co okno Modal, przyciski pod formularzem. */
+  .contact-window { display: grid; gap: var(--gap, 12px); align-content: start; }
+  .contact-window .hint { margin: 0; }
+}

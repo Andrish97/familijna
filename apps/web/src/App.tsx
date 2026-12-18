@@ -31,7 +31,7 @@ const AppPage = part(parts.app, 'AppPage');
 const Workspace = part(parts.workspace, 'Workspace');
 const ToolWindowPage = lazy(async () => {
   const {ToolWindowPage: Tool} = await parts.workspace();
-  const kind = /^#\/okno\/(settings|manual)$/.exec(window.location.hash)?.[1] ?? 'manual';
+  const kind = /^#\/okno\/(settings|manual|contact)$/.exec(window.location.hash)?.[1] ?? 'manual';
   return {default: () => <Tool kind={kind} />};
 });
 
@@ -70,8 +70,8 @@ function Page() {
   useDeviceAttributes();
   const page = currentPage();
   usePrefetch(page);
-  // Natywne okno desktopu (ustawienia, dokumenty): ta sama paczka, widok z #/okno/<rodzaj>.
-  if (desktop() && /^#\/okno\/(settings|manual)$/.test(window.location.hash)) return <ToolWindowPage />;
+  // Natywne okno desktopu (ustawienia, dokumenty, kontakt): ta sama paczka, widok z #/okno/<rodzaj>.
+  if (desktop() && /^#\/okno\/(settings|manual|contact)$/.test(window.location.hash)) return <ToolWindowPage />;
   // Aplikacja desktopowa startuje z app://verseon/index.html: korzeń to od razu aplikacja.
   if (desktop() && page === 'home') return <Workspace />;
   switch (page) {
