@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · produkcja `33c8aa8`
+
+Za zgodą właściciela (bez zalążka „Wyjść”, którego jeszcze nie oglądał): staging i panel chwilowo na `33c8aa8`, potem aplikacja web na verseon.app i www oraz panel admina na produkcji, bez migracji (bramka: testy stagingu tego commita). Staging i panel wróciły na `fce619f`; testy stagingu powtórzone po przywróceniu. Numery przebiegów w prywatnym dzienniku operacyjnym.
+
 ## 2026-12-18 · VO-031 · parowanie i polecenia
 
 Pierwszy wycinek lokalnego API: `PairingRegistry` w `@verseon/core` (kod 6 cyfr ważny 10 minut, token 256 bitów z zakresem, limit prób z adresu, rotacja, natychmiastowe odwołanie, lista połączeń bez tokenów) i walidacja poleceń (`v: 1`, idempotencja, zakres sprawdzany po stronie serwera). Testy: Vitest 125/125. Serwer HTTP i WebSocket w desktopie w następnym kroku.
