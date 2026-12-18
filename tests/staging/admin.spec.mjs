@@ -23,6 +23,8 @@ async function mailbox(to, ticket) {
 }
 
 test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
+  const csp = [];
+  page.on('console', m => { if (/Content Security Policy|inline style/i.test(m.text())) csp.push(m.text()); });
   const form = await fn('/contact', {email: author, subject: 'Panel ' + RUN, body: 'Zgłoszenie testowe panelu admina ' + RUN, lang: 'en'});
   expect(form.json?.ok, JSON.stringify(form.json)).toBe(true);
   const ticket = form.json.ticket_number;
@@ -51,6 +53,10 @@ test('zgłoszenie, odpowiedź z załącznikiem, kosz', async ({page}) => {
   await expect(page.getByTestId('toast')).toContainText('Wysłano (inbox)');
   await expect(page.getByTestId('thread-message')).toHaveCount(2);
   await expect(page.getByTestId('thread-message').last().getByTestId('attachment')).toContainText('notatka ż.txt');
+  // HTML odpowiedzi w ramce z /api/messages/html: własna polityka funkcji, bez błędów CSP panelu.
+  await expect(page.getByTestId('thread-message').last().frameLocator('[data-testid="mail-html"]').locator('body'))
+    .toContainText('Odpowiedź z panelu ' + RUN);
+  expect(csp).toEqual([]);
   await page.screenshot({path: `${OUT}/zgloszenie.png`});
   // Prawdziwy mail w skrzynce stagingu: numer w temacie, Reply-To i nadawca contact-test@, załącznik, stopka po angielsku.
   const mail = await mailbox(author, ticket);
