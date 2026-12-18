@@ -1,8 +1,8 @@
 // Panel admina VerseOn (VO-022), jak dawny panel: skrzynka ze zgłoszeniami, wykluczenia, ustawienia maili i logi funkcji poczty.
 // Gdy API środowiska nie odpowiada (staging zatrzymany po testach: 502), jeden czytelny stan zamiast błędów w zakładkach.
-// Wygląd z @verseon/shared-styles i @verseon/shared-ui: TabsCard i ThemeSwitcher (sama ikona) jak w aplikacji.
+// Wygląd jak aplikacja (uwaga właściciela 2026-12-18): zakładki jako przyciski na górnym pasku, treść na całą szerokość, bez karty.
 import {useEffect, useState} from 'react';
-import {BlockingScreen, Brand, DialogProvider, I18nProvider, Icon, TabsCard, ThemeProvider, ThemeSwitcher, ToastProvider, WindowGuard, tabFromUrl, useI18n} from '@verseon/shared-ui';
+import {BlockingScreen, Brand, DialogProvider, I18nProvider, Icon, ThemeProvider, ThemeSwitcher, ToastProvider, ToggleGroup, WindowGuard, tabFromUrl, useI18n} from '@verseon/shared-ui';
 import {ApiError, get} from './api';
 import {ExclusionsTab} from './Exclusions';
 import {Mailbox} from './Mailbox';
@@ -25,30 +25,39 @@ function Panel() {
   const check = () => get<{env: string}>('/health').then(r => { setEnv(r.env); setDown(false); },
     e => { setEnv(''); setDown(e instanceof ApiError && (e.status >= 500 || e.code === 'network')); });
   useEffect(() => { void check(); }, []);
+  const choose = (id: string) => {
+    setTab(id as typeof tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', id);
+    window.history.replaceState(null, '', url.pathname + url.search);
+  };
   return (
       <ThemeProvider>
         <ToastProvider>
           <DialogProvider>
-            <header className="topbar admin-topbar">
-              <Brand />
-              <span className="admin-title">{t('admin.title')}</span>
-              {env && <span className={'tag ' + (env === 'production' ? 'tag--gold' : 'tag--info')} data-testid="env">{t(env === 'production' ? 'admin.env.production' : 'admin.env.staging')}</span>}
-              <span className="topbar-spacer" />
-              {/* Przełącznik motywu, w rogu wylogowanie z Cloudflare Access (sesja panelu). */}
-              <ThemeSwitcher iconOnly />
-              <a className="btn sm admin-logout" href="/cdn-cgi/access/logout" data-testid="logout"><Icon name="arrow-right" /><span>{t('admin.logout')}</span></a>
+            {/* Pasek jak w aplikacji: znak i środowisko, zakładki jako przyciski na środku, motyw i wylogowanie po prawej. */}
+            <header className="topbar admin-bar" data-testid="admin-bar">
+              <div className="admin-bar-part">
+                <Brand />
+                <span className="admin-title">{t('admin.title')}</span>
+                {env && <span className={'tag ' + (env === 'production' ? 'tag--gold' : 'tag--info')} data-testid="env">{t(env === 'production' ? 'admin.env.production' : 'admin.env.staging')}</span>}
+              </div>
+              <ToggleGroup value={tab} onChange={choose} label={t('admin.tabs')} testId="admin-tabs"
+                options={TABS.map(x => ({value: x.id, label: t(`admin.tab.${x.id}`), icon: x.icon}))} />
+              <div className="admin-bar-part admin-bar-right">
+                <ThemeSwitcher iconOnly />
+                <a className="btn sm" href="/cdn-cgi/access/logout" data-testid="logout"><Icon name="arrow-right" /><span>{t('admin.logout')}</span></a>
+              </div>
             </header>
             {down && <BlockingScreen icon="warning" title={t('admin.down.title')} message={t('admin.down.text')} testId="admin-down"
               actions={[{key: 'retry', label: t('admin.down.retry'), icon: 'refresh', accent: true, onClick: () => void check()}]} />}
-            <main className="admin-main" data-testid={'tab-' + tab}>
-              <TabsCard items={TABS.map(x => ({...x, label: t(`admin.tab.${x.id}`)}))} value={tab} onChange={setTab} param="tab" label={t('admin.tabs')} testId="admin-tabs" className={'admin-card admin-card--' + tab}>
-                {down ? null : <>
+            <main className={'admin-main admin-main--' + tab} data-testid={'tab-' + tab}>
+              {!down && <>
                 {tab === 'mail' && <Mailbox />}
                 {tab === 'exclusions' && <ExclusionsTab />}
                 {tab === 'settings' && <MailSettingsTab />}
                 {tab === 'logs' && <Logs />}
-                </>}
-              </TabsCard>
+              </>}
             </main>
           </DialogProvider>
         </ToastProvider>

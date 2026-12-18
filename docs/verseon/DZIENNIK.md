@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.2: panel w stylu aplikacji, wykluczenia kont
+
+Panel admina ma pasek jak aplikacja: zakładki jako przyciski na środku, treść na całą szerokość okna bez karty, skrzynka na całą wysokość, „Brak wiadomości” jako sam tekst. Wykluczenia działają także po nazwie konta (migracja 0007, `is_excluded_user` pod statystyki). Testy: migracje na obrazie bazy, funkcje serwera 16/16, e2e, zrzuty panelu obejrzane.
+
 ## 2026-12-18 · VO-022 · krok 6.2: dokumenty, stopka, kontakt, kawa, przyciski
 
 Według drugiego przeglądu właściciela. Polityka i regulamin wyszły ze stopki i z Ustawień do przełącznika „Instrukcja · Prywatność · Regulamin” nad spisem dokumentów (strony i okno „?” w aplikacji, w desktopie jedno natywne okno). Stopka ma tylko „Kontakt”, w aplikacji „Kontakt” to ikona na pasku. Linia spisu sięga końca strony. „Zaloguj się” stoi najdalej po prawej, „Pobierz” jest na stronie głównej raz. „Postaw kawę”: karta na stronie głównej i sekcja w Ustawieniach (nieaktywne do VO-006). Grupa przycisków ma wysokość i czcionkę pojedynczego przycisku (28 px w trybie myszy). CI serwera bierze migracje z tej samej gałęzi repo verseon. Zrzuty obejrzane, e2e 34/34, desktop 6/6.

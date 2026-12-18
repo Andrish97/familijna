@@ -1,8 +1,8 @@
-// Wykluczenia jak w poprzednim projekcie (exclusions.js): adresy testów nie pokazują się w skrzynce, zgłoszeniach
-// ani licznikach. Wzorce automatyczne (testy stagingu) zostają, własne dodaje się i usuwa tutaj.
+// Wykluczenia jak w poprzednim projekcie (exclusions.js): adresy i konta testów nie pokazują się w skrzynce, zgłoszeniach
+// ani licznikach (konta także w przyszłych statystykach). Wzorce automatyczne (testy stagingu) zostają, własne dodaje się i usuwa tutaj.
 // W skrzynce „Pokaż wykluczone” pokazuje je mimo to.
 import {useCallback, useEffect, useState} from 'react';
-import {Button, EmptyState, Field, useI18n, useToast} from '@verseon/shared-ui';
+import {Button, EmptyState, Field, Icon, useI18n, useToast} from '@verseon/shared-ui';
 import {type Exclusion, errorKey, get, post} from './api';
 
 export function ExclusionsTab() {
@@ -42,9 +42,9 @@ export function ExclusionsTab() {
             <tbody>
               {rows.map(r => (
                 <tr key={r.pattern} data-testid="exclusion-row">
-                  <td><code>{r.pattern}</code></td>
+                  <td><span className="admin-excl-pattern" title={t(`admin.excl.kind.${r.kind}`)}><Icon name={r.kind === 'username' ? 'person' : 'envelope'} /><code>{r.pattern}</code></span></td>
                   <td>{r.note}</td>
-                  <td><span className="tag tag--muted">{t('admin.excl.count', {n: r.messages})}</span></td>
+                  <td className="admin-table-end"><span className="tag tag--muted">{t('admin.excl.count', {n: r.messages})}</span> <span className="tag tag--muted">{t('admin.excl.accounts', {n: r.accounts})}</span></td>
                   <td className="admin-table-end">
                     {r.automatic
                       ? <span className="tag tag--info">{t('admin.excl.auto')}</span>
@@ -57,7 +57,7 @@ export function ExclusionsTab() {
         ) : <EmptyState>{t('admin.excl.empty')}</EmptyState>}
         <form className="admin-excl-form" onSubmit={e => { e.preventDefault(); void add(); }}>
           <Field label={t('admin.excl.pattern')}>
-            {({id}) => <input id={id} className="inp" value={pattern} maxLength={320} placeholder="test-*@example.org" onChange={e => setPattern(e.target.value)} data-testid="exclusion-pattern" />}
+            {({id}) => <input id={id} className="inp" value={pattern} maxLength={320} placeholder="test-*@example.org · konto_*" onChange={e => setPattern(e.target.value)} data-testid="exclusion-pattern" />}
           </Field>
           <Field label={t('admin.excl.note')}>
             {({id}) => <input id={id} className="inp" value={note} maxLength={200} onChange={e => setNote(e.target.value)} />}

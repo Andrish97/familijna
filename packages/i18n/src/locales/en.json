@@ -494,8 +494,8 @@
   "ws.settings.info": "Information",
   "admin.tab.exclusions": "Exclusions",
   "admin.excl.title": "Excluded addresses",
-  "admin.excl.intro": "Messages and tickets from these addresses are hidden from the mailbox and the counters. An asterisk stands for any characters.",
-  "admin.excl.pattern": "Address or pattern",
+  "admin.excl.intro": "Messages, tickets and accounts matching these patterns do not count in the panel. A pattern with “@” is an address, without “@” an account name. An asterisk stands for any characters.",
+  "admin.excl.pattern": "Address, pattern or account name",
   "admin.excl.note": "Note",
   "admin.excl.add": "Exclude",
   "admin.excl.remove": "Remove",
@@ -516,5 +516,8 @@
   "support.title": "Support VerseOn",
   "support.text": "VerseOn is free. If it helps your church, you can buy the creator a coffee.",
   "support.button": "Buy a coffee",
-  "support.soon": "Support opens soon."
+  "support.soon": "Support opens soon.",
+  "admin.excl.accounts": "{n} accounts",
+  "admin.excl.kind.email": "Address",
+  "admin.excl.kind.username": "Account"
 }

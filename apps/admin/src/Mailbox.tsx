@@ -134,7 +134,7 @@ export function Mailbox() {
               </button>
             ))}
           {!loading && (view === 'reports' ? !shownReports.length : !shownRows.length) && (
-            <EmptyState>{t(view === 'trash' ? 'admin.trashEmpty' : 'admin.noMessages')}</EmptyState>
+            <EmptyState inline>{t(view === 'trash' ? 'admin.trashEmpty' : 'admin.noMessages')}</EmptyState>
           )}
           {view === 'trash' && <p className="mail-list-note">{t('admin.trashNote')}</p>}
           {more && <div className="mail-list-more"><Button size="sm" busy={loading} onClick={() => void load(true)} data-testid="load-more">{t('admin.loadMore')}</Button></div>}

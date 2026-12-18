@@ -69,7 +69,7 @@ export interface MailSettings {env: 'production' | 'staging'; providers: Provide
 export interface LogRow {id: number; created_at: string; function_name: string; level: 'info' | 'warn' | 'error'; event: string;
   action_key: string | null; recipient: string | null; provider: string | null; status: string | null; error: string | null}
 export interface Uploaded {path: string; name: string; type: string; size: number}
-export interface Exclusion {pattern: string; note: string; automatic: boolean; created_at: string; messages: number}
+export interface Exclusion {pattern: string; kind: 'email' | 'username'; note: string; automatic: boolean; created_at: string; messages: number; accounts: number}
 
 /** Krótkotrwały link do załącznika (5 min), do podglądu albo pobrania. */
 export async function attachmentUrl(id: string, download = false): Promise<string> {

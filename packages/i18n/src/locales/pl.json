@@ -494,8 +494,8 @@
   "ws.settings.info": "Informacje",
   "admin.tab.exclusions": "Wykluczenia",
   "admin.excl.title": "Wykluczone adresy",
-  "admin.excl.intro": "Wiadomości i zgłoszenia z tych adresów nie pokazują się w skrzynce ani w licznikach. Gwiazdka zastępuje dowolny ciąg znaków.",
-  "admin.excl.pattern": "Adres albo wzorzec",
+  "admin.excl.intro": "Wiadomości, zgłoszenia i konta pasujące do tych wzorców nie liczą się w panelu. Wzorzec z „@” to adres, bez „@” to nazwa konta. Gwiazdka zastępuje dowolny ciąg znaków.",
+  "admin.excl.pattern": "Adres, wzorzec albo nazwa konta",
   "admin.excl.note": "Opis",
   "admin.excl.add": "Wyklucz",
   "admin.excl.remove": "Usuń",
@@ -516,5 +516,8 @@
   "support.title": "Wesprzyj VerseOn",
   "support.text": "VerseOn jest darmowy. Jeśli pomaga w Twoim zborze, możesz postawić twórcy kawę.",
   "support.button": "Postaw kawę",
-  "support.soon": "Wsparcie ruszy wkrótce."
+  "support.soon": "Wsparcie ruszy wkrótce.",
+  "admin.excl.accounts": "{n} kont",
+  "admin.excl.kind.email": "Adres",
+  "admin.excl.kind.username": "Konto"
 }

@@ -135,8 +135,8 @@ export function tabFromUrl(param: string, allowed: string[], fallback: string, s
   return v && allowed.includes(v) ? v : fallback;
 }
 
-/** Pusty stan listy (.empty-state). */
-export function EmptyState({children, tile = false}: {children?: ReactNode; tile?: boolean}) {
+/** Pusty stan listy (.empty-state); inline: sam tekst bez ramki (np. w kolumnie listy). */
+export function EmptyState({children, tile = false, inline = false}: {children?: ReactNode; tile?: boolean; inline?: boolean}) {
   const {t} = useI18n();
-  return <div className={'empty-state' + (tile ? ' empty-state--tile' : '')}>{children ?? t('ui.empty')}</div>;
+  return <div className={'empty-state' + (tile ? ' empty-state--tile' : '') + (inline ? ' empty-state--inline' : '')}>{children ?? t('ui.empty')}</div>;
 }

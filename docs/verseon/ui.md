@@ -18,6 +18,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | Pasek strony (`.topbar`) | Strony bez logowania | Znak (link do strony głównej), „Wstecz” obok znaku, gdy strona ma powrót (`?ret=`), po prawej instrukcja, motyw i język jako ikony, a „Zaloguj się” najdalej po prawej. Na telefonie napisy przycisków (`.btn-label`) chowają się do ikon, pasek ma jeden wiersz |
 | Rogi stron kont (`.auth-corner`) | Logowanie, reset, potwierdzenie, konto | Lewy róg: „Strona główna” albo powrót do aplikacji. Prawy róg: „?”, motyw, język |
 | Pasek aplikacji (`.app-topbar`, `.ws-bar`) | Przestrzeń robocza | Trzy części: plan/historia i zwijanie kolumny; cztery tryby i biblioteka; widoki, „Pobierz” (tylko web), „Kontakt” (koperta), ustawienia, „?” (dokumenty). W desktopie to pasek tytułu okna |
+| Pasek panelu admina (`.admin-bar`) | Panel admina | Jak pasek aplikacji: znak, „Panel admina” i środowisko; zakładki jako przyciski (`ToggleGroup` z ikonami) na środku; motyw i „Wyloguj” po prawej. Treść na całą szerokość okna, bez karty |
 
 ## Przyciski i kontrolki
 

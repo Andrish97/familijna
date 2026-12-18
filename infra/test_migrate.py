@@ -136,6 +136,17 @@ class Database(unittest.TestCase):
         self.assertEqual(q("SELECT public.admin_exclusion_remove('jan@example.org')"), "t")
         self.assertEqual(q("SELECT count(*) FROM public.list_messages('inbox')"), "2")
         self.assertEqual(q("SELECT has_function_privilege('anon', 'public.admin_exclusion_add(text, text)', 'execute')"), "f")
+        # 0007: wykluczenie po nazwie konta obejmuje wiadomości z adresu konta i samo konto (statystyki).
+        uid = q("INSERT INTO auth.users (id, email) VALUES (gen_random_uuid(), 'ola@example.org') RETURNING id")
+        q(f"INSERT INTO public.profiles (id, email, username) VALUES ('{uid}', 'ola@example.org', 'ola_test') ON CONFLICT (id) DO UPDATE SET username = 'ola_test', email = 'ola@example.org'")
+        q("SELECT public.save_inbound_message('Ola@example.org', 'konto', 'treść')")
+        self.assertEqual(q("SELECT count(*) FROM public.list_messages('inbox')"), "3")
+        self.assertEqual(q("SELECT public.admin_exclusion_add('ola_*')"), "ok")
+        self.assertEqual(q("SELECT public.admin_exclusion_add('*')"), "invalid_pattern")
+        self.assertEqual(q("SELECT count(*) FROM public.list_messages('inbox')"), "2")
+        self.assertEqual(q(f"SELECT public.is_excluded_user('{uid}')"), "t")
+        self.assertEqual(q("SELECT kind || ':' || messages || ':' || accounts FROM public.admin_exclusions_list() WHERE pattern = 'ola_*'"), "username:1:1")
+        q(f"SELECT public.admin_exclusion_remove('ola_*'); DELETE FROM auth.users WHERE id = '{uid}';")
         q("DELETE FROM public.messages; DELETE FROM public.reports;")
 
 

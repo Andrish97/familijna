@@ -1,23 +1,23 @@
 /* Panel admina: układ skrzynki przeniesiony z dawnego panelu (css/admin.css, „Mail client layout”), tokeny i komponenty
    z @verseon/shared-styles. Tylko warstwa page. */
 @layer page {
-  .admin-topbar { gap: 10px; flex-wrap: nowrap; }
-  .admin-topbar .brand, .admin-topbar .tag { flex: 0 0 auto; }
-  .admin-logout { flex: 0 0 auto; }
-  .topbar-spacer { flex: 1; }
-  .admin-card--mail { padding: 0; overflow: hidden; }
-  .admin-card--mail .mail-client { border: 0; border-radius: 0; }
-  .admin-title { font-weight: 700; color: var(--text-soft); }
-  .admin-main { padding: 14px clamp(10px, 2vw, 22px) 22px; max-width: 1600px; margin: 0 auto; }
+  /* Pasek w trzech częściach jak w aplikacji: lewa, zakładki na środku, prawa. */
+  .admin-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  .admin-bar-part { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .admin-bar-right { justify-content: flex-end; }
+  .admin-title { font-weight: 700; color: var(--text-soft); white-space: nowrap; }
+  /* Treść na całą szerokość okna. Skrzynka wypełnia wysokość pod paskiem, pozostałe zakładki mają zwykłe marginesy. */
+  body:has(.admin-main--mail) { height: var(--app-h, 100dvh); overflow: hidden; }
+  body:has(.admin-main--mail) #root { flex: 1 1 auto; min-height: 0; }
+  .admin-main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .admin-main:not(.admin-main--mail) { padding: var(--gap, 12px) var(--page-pad-right) var(--gap, 12px) var(--page-pad-left); }
 
   /* ── Skrzynka ── */
   .mail-client {
     display: grid;
     grid-template-columns: 196px minmax(260px, 320px) minmax(0, 1fr);
-    height: calc(100dvh - var(--topbar-h, 68px) - 110px);
-    min-height: 440px;
-    border: 1px solid var(--w-8);
-    border-radius: var(--r-md);
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: hidden;
   }
   .mail-sidebar { --under: var(--surface-1); background: transparent; border-right: 1px solid var(--w-8); padding: 14px 10px; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
@@ -126,6 +126,8 @@
   .admin-table--cd td { vertical-align: middle; }
   /* Wykluczenia: wzorzec, opis, liczba, akcja po prawej; formularz dodania pod tabelą. */
   .admin-table-end { width: 1%; white-space: nowrap; text-align: right; }
+  .admin-excl-pattern { display: inline-flex; align-items: center; gap: 8px; }
+  .admin-excl-pattern > .ico { color: var(--text-muted); }
   [data-testid="exclusions"] .admin-table td { vertical-align: middle; }
   .admin-excl-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) auto; gap: 10px; align-items: end; margin-top: 14px; }
   .admin-excl-form > .field { margin: 0; }
