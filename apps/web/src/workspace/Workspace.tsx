@@ -90,7 +90,15 @@ export function Workspace() {
 
   const set = (patch: Partial<typeof state>) => setState(s => ({...s, ...patch}));
   const channel = bridge ? t(bridge.channel === 'staging' ? 'app.channel.staging' : 'app.channel.production') : '';
-  const leftToggle = () => (wide ? set({leftOpen: !state.leftOpen}) : setDrawer(d => !d));
+  // Przycisk przy kolumnie planu (uwagi właściciela 2026-12-18). Szerokie okno: przełącza kolumnę przypiętą i tryb bocznej
+  // zasłonki (w nim Plan i Historia wysuwają zasłonkę nad treść). Wąskie okno (bez miejsca na kolumnę): wysuwa i chowa
+  // zasłonkę, przy wysuniętej ikona zmienia się w X.
+  const leftToggle = () => {
+    if (!wide) { setDrawer(d => !d); return; }
+    setDrawer(false);
+    set({leftOpen: !state.leftOpen});
+  };
+  const pinLabel = t(!wide ? (drawer ? 'ws.left.close' : 'ws.left.open') : inline ? 'ws.left.unpin' : 'ws.left.pin');
   const library = state.mode === 'bible' || state.mode === 'songs';
 
   // Pasek podzielony jak kolumny (uwaga właściciela 2026-12-18): części paska mają szerokości kolumn pod nimi, rozdzielniki
@@ -109,6 +117,8 @@ export function Workspace() {
       const icons = parts.map(p => { p.setAttribute('data-compact', ''); return p.offsetWidth; });
       el.removeAttribute('data-measure');
       parts.forEach((p, i) => (was[i] ? p.setAttribute('data-compact', '') : p.removeAttribute('data-compact')));
+      // Wysokość paska dla zasłonki pod paskiem i wysokości kolumn.
+      document.documentElement.style.setProperty('--app-bar-h', el.offsetHeight + 'px');
       const fits = parts.map((p, i) => natural[i]! <= p.clientWidth + 1);
       setCompact({l: !fits[0], c: !fits[1], r: !fits[2]});
       setMins(m => (m.l === icons[0] && m.c === icons[1] && m.r === icons[2] ? m : {l: icons[0] ?? 0, c: icons[1] ?? 0, r: icons[2] ?? 0}));
@@ -141,11 +151,11 @@ export function Workspace() {
       <header ref={bar} className="topbar app-topbar ws-bar" data-testid="app-topbar" style={cols}>
         {/* Zasada paska (uwaga właściciela 2026-12-18): w każdej części po lewej to, co dotyczy kolumny pod nią, po prawej reszta. */}
         <div className="ws-bar-part ws-bar-left" data-compact={compact.l || undefined}>
-          <ToggleGroup size="sm" value={state.left} onChange={v => { set({left: v as 'plan' | 'history'}); if (!wide) setDrawer(true); }} testId="left-tab"
+          <ToggleGroup size="sm" value={state.left} onChange={v => { set({left: v as 'plan' | 'history'}); if (!inline) setDrawer(true); }} onPick={() => { if (!inline) setDrawer(true); }} testId="left-tab"
             options={[{value: 'plan', label: t('ws.plan'), icon: 'calendar', title: t('ws.plan')}, {value: 'history', label: t('ws.history'), icon: 'hourglass', title: t('ws.history')}]} />
           <span className="ws-bar-spacer" />
-          <button type="button" className="btn sm" onClick={leftToggle} aria-expanded={inline || drawer} data-testid="left-toggle"
-            title={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')} aria-label={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')}><Icon name="drawer" /></button>
+          <button type="button" className={'btn sm' + (inline ? ' gold' : '')} onClick={leftToggle} aria-pressed={wide ? inline : drawer} data-testid="left-toggle"
+            title={pinLabel} aria-label={pinLabel}><Icon name={!wide ? (drawer ? 'close' : 'sidebar-open') : inline ? 'sidebar-close' : 'sidebar-open'} /></button>
         </div>
         {inline ? splitLeft('split-left-bar') : <span className="ws-bar-line" aria-hidden="true" />}
         <div className="ws-bar-part ws-bar-center" data-compact={compact.c || undefined}>
@@ -197,7 +207,7 @@ export function Workspace() {
         </main>
       )}
 
-      {!inline && <Drawer open={drawer} onClose={() => setDrawer(false)} label={t(state.left === 'plan' ? 'ws.plan' : 'ws.history')}>{leftPanel}</Drawer>}
+      {!inline && <Drawer open={drawer} onClose={() => setDrawer(false)} side="left" below label={t(state.left === 'plan' ? 'ws.plan' : 'ws.history')}>{leftPanel}</Drawer>}
 
       <Modal open={settings} title={t('app.settings')} onClose={() => setSettings(false)} testId="settings-dialog">
         <SettingsBody onClose={() => setSettings(false)} />

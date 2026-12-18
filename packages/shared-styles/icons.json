@@ -104,5 +104,7 @@
  "theme-light": "navigation/theme-light.svg",
  "clear-selection": "sharing/clear-selection.svg",
  "select-all": "sharing/select-all.svg",
- "more": "navigation/more.svg"
+ "more": "navigation/more.svg",
+ "sidebar-close": "navigation/sidebar-close.svg",
+ "sidebar-open": "navigation/sidebar-open.svg"
 }

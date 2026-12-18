@@ -3152,6 +3152,11 @@
     transition: transform var(--dur-base) var(--ease-out), visibility var(--dur-base);
   }
   .drawer.is-float.is-open { transform: translateX(0); visibility: visible; }
+  /* Z lewej (kolumna planu) i pod paskiem: płaska jak kolumna, linia tylko od strony treści, pasek nad nią klikalny. */
+  .drawer.is-float.is-left { left: 0; right: auto; border: 0; border-right: 1px solid var(--line); border-radius: 0;
+    padding-left: calc(14px + env(safe-area-inset-left, 0px)); transform: translateX(-105%); }
+  .drawer.is-float.is-left.is-open { transform: translateX(0); }
+  :is(.drawer, .drawer-scrim).is-float.is-below { top: var(--app-bar-h, var(--topbar-h, 41px)); }
   @media (prefers-reduced-motion: reduce) { .drawer.is-float, .drawer-scrim.is-float { transition: none; } }
 }
 

@@ -95,7 +95,7 @@
   .ws-bar[data-measure] .ws-bar-part > * { flex-shrink: 0; max-width: none; }
   .ws-bar[data-measure] .toggle-item { min-width: max-content; }
   /* Kolumny płaskie, rozdzielone liniami od paska do dołu okna (Splitter); szerokości lewej i prawej z przeciągania. */
-  .ws-grid { display: grid; grid-template-columns: var(--ws-left, 280px) 1px minmax(0, 1fr) 1px var(--ws-right, 300px); min-height: calc(var(--app-h, 100dvh) - var(--topbar-h, 41px)); }
+  .ws-grid { display: grid; grid-template-columns: var(--ws-left, 280px) 1px minmax(0, 1fr) 1px var(--ws-right, 300px); min-height: calc(var(--app-h, 100dvh) - var(--app-bar-h, 41px)); }
   .ws-grid--no-left { grid-template-columns: minmax(0, 1fr) 1px var(--ws-right, 300px); }
   .ws-panel { display: grid; gap: var(--gap, 10px); align-content: start; min-width: 0; padding: var(--gap, 10px); }
   .ws-full { display: grid; gap: var(--gap, 10px); align-content: start; padding-block: var(--gap, 10px); }

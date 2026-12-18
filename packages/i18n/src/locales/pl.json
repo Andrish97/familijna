@@ -472,8 +472,6 @@
   "terms.final.body": "Usługodawca może zmienić regulamin z ważnych przyczyn, informując o tym na stronie z co najmniej 14-dniowym wyprzedzeniem. W sprawach nieuregulowanych stosuje się prawo polskie, w szczególności ustawę o świadczeniu usług drogą elektroniczną. Konsument zachowuje prawa wynikające z przepisów obowiązujących w jego kraju.",
   "ws.plan": "Plan",
   "ws.history": "Historia",
-  "ws.left.show": "Pokaż kolumnę planu",
-  "ws.left.hide": "Schowaj kolumnę planu",
   "ws.plan.empty": "Brak planów. Plan jest opcjonalny.",
   "ws.history.empty": "Historia prezentacji pojawi się tutaj.",
   "ws.mode.bible": "Biblia",
@@ -540,5 +538,9 @@
   "ws.resize.left": "Szerokość lewej kolumny",
   "ws.resize.right": "Szerokość kolumny „Wyjścia”",
   "admin.resize.folders": "Szerokość kolumny folderów",
-  "admin.resize.list": "Szerokość listy wiadomości"
+  "admin.resize.list": "Szerokość listy wiadomości",
+  "ws.left.pin": "Przypnij kolumnę planu",
+  "ws.left.unpin": "Plan jako boczna zasłonka",
+  "ws.left.open": "Wysuń plan",
+  "ws.left.close": "Schowaj plan"
 }

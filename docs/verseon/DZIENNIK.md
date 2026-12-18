@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.5: przycisk kolumny planu
+
+Według uwagi właściciela: nowa ikona panelu bocznego zamiast szuflady. Szerokie okno: przycisk przełącza kolumnę przypiętą i tryb bocznej zasłonki (w nim Plan i Historia wysuwają zasłonkę); wąskie: wysuwa i chowa zasłonkę, przy wysuniętej X. Zasłonka planu wysuwa się z lewej pod paskiem (wcześniej z prawej i zasłaniała przycisk). Test e2e (8 powtórzeń), zrzuty 1024 i 1400 px po ukraińsku.
+
 ## 2026-12-18 · VO-022 · produkcja `2809670`
 
 Za zgodą właściciela: migracje 0006–0008 na produkcji z kopią przed zmianą (schemat 0008), `prepare` (funkcje serwera, klucz VAPID produkcji), aplikacja web na verseon.app i www, panel admina na admin.verseon.app, operacja `panel` (Caddy paneli z `no-transform`). Bramki wdrożenia: zielone CI i testy stagingu tego commita. Szczegóły i numery przebiegów w prywatnym dzienniku operacyjnym. Próbę powiadomień na telefonie zrobi właściciel.

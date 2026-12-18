@@ -202,3 +202,32 @@ test('kolumny: rozdzielnik od paska do dołu, przeciąganie i klawiatura w grani
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByTestId('split-right')).toHaveAttribute('aria-valuenow', String(r0 + 16));
 });
+
+test('kolumna planu: przycisk przełącza przypiętą kolumnę i boczną zasłonkę, Plan i Historia wysuwają zasłonkę', async ({page}) => {
+  await page.addInitScript(SESSION);
+  await page.setViewportSize({width: 1400, height: 800});
+  await page.goto('/pl/app/');
+  const pin = page.getByTestId('left-toggle');
+  await expect(pin).toHaveAttribute('aria-label', 'Plan jako boczna zasłonka');
+  await pin.click();
+  await expect(page.getByTestId('ws-work')).toHaveClass(/ws-grid--no-left/);
+  await expect(pin).toHaveAttribute('aria-label', 'Przypnij kolumnę planu');
+  await page.getByTestId('left-tab').locator('label', {has: page.getByRole('radio', {name: 'Plan'})}).click();
+  await expect(page.getByTestId('drawer')).toHaveClass(/is-open/);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('drawer')).not.toHaveClass(/is-open/);
+  await page.getByTestId('left-tab').locator('label', {has: page.getByRole('radio', {name: 'Historia'})}).click();
+  await expect(page.getByTestId('drawer')).toHaveClass(/is-open/);
+  await page.keyboard.press('Escape');
+  await pin.click();
+  await expect(page.getByTestId('ws-left')).toBeVisible();
+  await expect(page.getByTestId('ws-work')).not.toHaveClass(/ws-grid--no-left/);
+  // Wąskie okno: przycisk wysuwa i chowa zasłonkę, wysunięta ma X.
+  await page.setViewportSize({width: 1024, height: 800});
+  await expect(pin).toHaveAttribute('aria-label', 'Wysuń plan');
+  await pin.click();
+  await expect(page.getByTestId('drawer')).toHaveClass(/is-open/);
+  await expect(page.getByTestId('left-toggle')).toHaveAttribute('aria-label', 'Schowaj plan');
+  await page.getByTestId('left-toggle').click();
+  await expect(page.getByTestId('drawer')).not.toHaveClass(/is-open/);
+});

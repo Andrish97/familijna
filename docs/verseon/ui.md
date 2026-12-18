@@ -45,7 +45,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `Modal` | Każde okno w aplikacji i na stronie | X i Escape zamykają, fokus w oknie. Szerokości: domyślna, `.modal--medium`, `.modal--narrow`, `size="doc"` dla dokumentów. `sheet`: na telefonie arkusz od dołu z przyciskami u góry |
 | `DialogProvider`, `useDialogs` | Potwierdzenie albo informacja wywołana z kodu | `await confirm({...})` |
 | `ToastProvider`, `useToast` | Krótki wynik czynności | Znika po 3 s, błąd zostaje do kliknięcia |
-| `Drawer` | Panel z boku nad treścią | Lewa kolumna aplikacji przy wąskim oknie |
+| `Drawer` | Panel z boku nad treścią | Kolumna planu w trybie zasłonki: wysuwa się z lewej pod paskiem (`side="left" below`), pasek zostaje klikalny. Przycisk przy Plan/Historia: na szerokim oknie przełącza kolumnę przypiętą i zasłonkę (w zasłonce Plan i Historia ją wysuwają), na wąskim wysuwa i chowa zasłonkę, a przy wysuniętej ma X |
 | `Splitter`, `useStoredWidth` | Rozdzielnik kolumn | Między kolumnami aplikacji i skrzynki panelu: linia 1 px od paska do dołu okna, chwyt szerszy od linii, przeciąganie i klawiatura (strzałki, Home, End) w granicach kolumny, dwuklik przywraca szerokość domyślną; szerokość zapamiętana w przeglądarce. Kolumny płaskie, bez ramek i odstępów między nimi |
 | `useFitBar` | Pasek górny bez kolumn | Pasek w trzech częściach zawsze się mieści: gdy pełne napisy nie wchodzą, same ikony z podpowiedziami (`data-compact`). Panel admina; aplikacja mierzy każdą część osobno |
 | `.drawer` (szuflada układu) | Spis lub panel, który na wąskim ekranie się chowa | Na komputerze stoi w układzie, ≤ 980 px wysuwa się z lewej |

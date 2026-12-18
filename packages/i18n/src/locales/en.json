@@ -472,8 +472,6 @@
   "terms.final.body": "The provider may change these terms for important reasons, announcing it on the site at least 14 days in advance. Polish law applies to matters not covered here, in particular the Act on providing services by electronic means. Consumers keep the rights granted by the law of their country.",
   "ws.plan": "Plan",
   "ws.history": "History",
-  "ws.left.show": "Show plan column",
-  "ws.left.hide": "Hide plan column",
   "ws.plan.empty": "No plans. A plan is optional.",
   "ws.history.empty": "Presentation history will appear here.",
   "ws.mode.bible": "Bible",
@@ -540,5 +538,9 @@
   "ws.resize.left": "Left column width",
   "ws.resize.right": "“Outputs” column width",
   "admin.resize.folders": "Folder column width",
-  "admin.resize.list": "Message list width"
+  "admin.resize.list": "Message list width",
+  "ws.left.pin": "Pin the plan column",
+  "ws.left.unpin": "Plan as a side panel",
+  "ws.left.open": "Open the plan",
+  "ws.left.close": "Close the plan"
 }

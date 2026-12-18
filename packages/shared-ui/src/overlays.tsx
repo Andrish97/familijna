@@ -145,8 +145,10 @@ export function useToast() {
 /**
  * Boczny panel roboczy (.drawer + .drawer-scrim) w wąskim oknie (do 980 px). Escape i tło zamykają,
  * fokus wraca do przycisku; w szerokim oknie panel stoi w układzie strony.
+ * side: strona, z której się wysuwa (kolumna planu: z lewej). below: pod paskiem górnym, pasek zostaje klikalny
+ * (przycisk, który wysunął zasłonkę, ją chowa).
  */
-export function Drawer({open, onClose, children, label}: {open: boolean; onClose: () => void; children: ReactNode; label: string}) {
+export function Drawer({open, onClose, children, label, side = 'right', below = false}: {open: boolean; onClose: () => void; children: ReactNode; label: string; side?: 'left' | 'right'; below?: boolean}) {
   const panel = useRef<HTMLElement>(null);
   const opener = useRef<Element | null>(null);
   useEffect(() => {
@@ -159,8 +161,8 @@ export function Drawer({open, onClose, children, label}: {open: boolean; onClose
   }, [open, onClose]);
   return createPortal(
     <>
-      <button type="button" className={'drawer-scrim is-float' + (open ? ' is-open' : '')} aria-hidden="true" tabIndex={-1} onClick={onClose} />
-      <aside ref={panel} className={'drawer is-float' + (open ? ' is-open' : '')} aria-label={label} inert={!open || undefined} data-testid="drawer">{children}</aside>
+      <button type="button" className={'drawer-scrim is-float' + (below ? ' is-below' : '') + (open ? ' is-open' : '')} aria-hidden="true" tabIndex={-1} onClick={onClose} />
+      <aside ref={panel} className={'drawer is-float' + (side === 'left' ? ' is-left' : '') + (below ? ' is-below' : '') + (open ? ' is-open' : '')} aria-label={label} inert={!open || undefined} data-testid="drawer">{children}</aside>
     </>, document.body);
 }
 
