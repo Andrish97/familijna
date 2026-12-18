@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.4: ADR strony „Podłącz”
+
+[ADR-017](decyzje/017-strona-podlaczania.md) (proponowana): jedna strona `/xx/connect/` jak „Podłącz urządzenie” w poprzednim projekcie, 6-cyfrowy kod albo link, ten sam frontend dla Global i LAN, limity nieudanych prób i krótko ważny token, OBS z długimi unieważnialnymi linkami lokalnymi albo globalnymi, telefon i PWA jak w poprzednim projekcie. Czeka na akceptację właściciela.
+
 ## 2026-12-18 · VO-022 · krok 6.3: ADR kolumny „Wyjścia”
 
 [ADR-016](decyzje/016-kolumna-wyjscia.md) (proponowana): kolumna „Wyjścia” w web i desktopie z kartami aktywnych zwykłych wyjść według §3.1 i §3.3 specyfikacji (podglądy „Teraz” i „Następnie”, stan sprzężenia), najwyżej cztery karty w kolejności z modułu Widoki, w web tylko transport Global. Czeka na akceptację właściciela.

@@ -20,5 +20,6 @@ ADR to krótki zapis jednej decyzji, jej uzasadnienia i skutków. Status dotyczy
 | [ADR-014 · Strony publiczne, aplikacja web i „Pobierz”](014-strony-i-aplikacja-web.md) | Przyjęta | 2026-12-17 | Właściciel | VO-022 |
 | [ADR-015 · Wydajność strony i aplikacji](015-wydajnosc.md) | Przyjęta | 2026-12-17 | Właściciel | VO-022 |
 | [ADR-016 · Kolumna „Wyjścia” w aplikacji](016-kolumna-wyjscia.md) | Proponowana | 2026-12-18 | Właściciel | VO-022 |
+| [ADR-017 · Strona „Podłącz” dla ekranów i pilotów, telefon i PWA](017-strona-podlaczania.md) | Proponowana | 2026-12-18 | Właściciel | VO-022 |
 
 Nowy wpis zaczyna się od [szablonu](../szablony/decyzja.md). Jak zastąpić decyzję i zachować historię opisuje [proces](../PROCES.md).
