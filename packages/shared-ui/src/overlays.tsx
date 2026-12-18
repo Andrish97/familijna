@@ -42,7 +42,7 @@ export function Menu({label, icon = 'more', text, items, onSelect, align = 'end'
   };
   return (
     <>
-      <button ref={btn} type="button" className="btn sm" aria-label={label} aria-haspopup="menu" aria-expanded={open} data-testid={testId}
+      <button ref={btn} type="button" className="btn sm" aria-label={label} title={label} aria-haspopup="menu" aria-expanded={open} data-testid={testId}
         onClick={() => (open ? close() : setOpen(true))} onKeyDown={e => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setOpen(true); } }}>
         <Icon name={icon} />{text && <span>{text}</span>}
       </button>

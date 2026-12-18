@@ -5,7 +5,7 @@
 //   środek — cztery tryby; w Biblii i Pieśniach dostęp do biblioteki;
 //   prawa  — widoki, kontakt, ustawienia (okno), „?” dokumenty: instrukcja, polityka, regulamin (okno), w web także „Pobierz”.
 // Biblioteka i widoki zastępują całą przestrzeń i mają powrót. W desktopie pasek jest paskiem tytułu okna (ADR-009).
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState, type ReactNode} from 'react';
 import {PAGES, type AppInfo, type DisplayInfo} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
 import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n} from '@verseon/shared-ui';
@@ -17,6 +17,8 @@ import {ContactDialog} from '../support/ContactDialog';
 
 const MODES = ['bible', 'songs', 'announcements', 'media'] as const;
 type Mode = (typeof MODES)[number];
+/** Ikony trybów: te same co na stronie głównej (Biblia, Pieśni), ogłoszenia i multimedia. */
+const MODE_ICON: Record<Mode, string> = {bible: 'file-doc', songs: 'text', announcements: 'megaphone', media: 'image'};
 type Screen = 'work' | 'library' | 'views';
 /** Poniżej tej szerokości lewa kolumna jest zawsze zasłonką. */
 const LEFT_INLINE_MIN = 1200;
@@ -76,6 +78,30 @@ export function Workspace() {
   const leftToggle = () => (wide ? set({leftOpen: !state.leftOpen}) : setDrawer(d => !d));
   const library = state.mode === 'bible' || state.mode === 'songs';
 
+  // Pasek bez nakładania się części (zasada „nic uciętego”): gdy pełne napisy się nie mieszczą, same ikony z podpowiedziami.
+  // Naturalną szerokość mierzymy w trybie pomiaru (data-measure: bez kurczenia i z napisami), zanim przeglądarka narysuje pasek.
+  const bar = useRef<HTMLElement>(null);
+  const [compact, setCompact] = useState(false);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const measure = () => {
+      const was = el.hasAttribute('data-compact');
+      el.setAttribute('data-measure', '');
+      el.removeAttribute('data-compact');
+      const [l, c, r] = [...el.children].map(p => (p as HTMLElement).scrollWidth);
+      const cs = getComputedStyle(el);
+      const need = (c ?? 0) + 2 * Math.max(l ?? 0, r ?? 0) + 2 * parseFloat(cs.columnGap || '0') + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      el.removeAttribute('data-measure');
+      if (was) el.setAttribute('data-compact', '');
+      setCompact(el.clientWidth < need);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [lang, library, screen, gallery]);
+
   if (gallery) {
     return <>
       <header className="topbar app-topbar"><Brand /><span className="topbar-spacer" /><a className="btn sm" href="#/" data-testid="gallery-link">{t('gallery.back')}</a></header>
@@ -91,23 +117,23 @@ export function Workspace() {
 
   return (
     <>
-      <header className="topbar app-topbar ws-bar" data-testid="app-topbar">
+      <header ref={bar} className="topbar app-topbar ws-bar" data-compact={compact || undefined} data-testid="app-topbar">
         <div className="ws-bar-part ws-bar-left">
           {bridge?.platform !== 'darwin' && <Brand />}
           <button type="button" className="btn sm" onClick={leftToggle} aria-expanded={inline || drawer} data-testid="left-toggle"
             title={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')} aria-label={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')}><Icon name="drawer" /></button>
           <ToggleGroup size="sm" value={state.left} onChange={v => { set({left: v as 'plan' | 'history'}); if (!wide) setDrawer(true); }} testId="left-tab"
-            options={[{value: 'plan', label: t('ws.plan')}, {value: 'history', label: t('ws.history')}]} />
+            options={[{value: 'plan', label: t('ws.plan'), icon: 'calendar', title: t('ws.plan')}, {value: 'history', label: t('ws.history'), icon: 'hourglass', title: t('ws.history')}]} />
         </div>
         <div className="ws-bar-part ws-bar-center">
           <ToggleGroup size="sm" value={state.mode} onChange={v => { set({mode: v as Mode}); setScreen('work'); }} testId="modes"
-            options={MODES.map(m => ({value: m, label: t(`ws.mode.${m}` as MessageKey)}))} />
-          {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open"><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
+            options={MODES.map(m => ({value: m, label: t(`ws.mode.${m}` as MessageKey), icon: MODE_ICON[m], title: t(`ws.mode.${m}` as MessageKey)}))} />
+          {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open" title={t('ws.library')}><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
         </div>
         <div className="ws-bar-part ws-bar-right">
           <span className="badge" data-testid="channel">{channel}</span>
           {!bridge && <DownloadMenu />}
-          <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open"><Icon name="display" /><span>{t('ws.views')}</span></button>
+          <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open" title={t('ws.views')}><Icon name="display" /><span>{t('ws.views')}</span></button>
           {/* Kontakt w widocznym miejscu (uwaga właściciela 2026-12-18), tylko tutaj. */}
           <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('contact', lang) : setContact(true))} data-testid="contact-link" title={t('contact.open')} aria-label={t('contact.open')}><Icon name="envelope" /></button>
           <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('settings', lang) : setSettings(true))} data-testid="settings-open" title={t('app.settings')} aria-label={t('app.settings')}><Icon name="settings" /></button>
