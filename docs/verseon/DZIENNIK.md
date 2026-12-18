@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.2 na stagingu
+
+Commit `6b76b32` na test.verseon.app i admin-test, migracja 0007 weszła przy starcie stagingu, testy stagingu zielone (wynik `testy-<sha>`). To nowy kandydat do produkcji (STAN, krok 8).
+
 ## 2026-12-18 · VO-022 · krok 6.2: ikony i pasek bez nakładania się
 
 Tryby (Biblia, Pieśni, Ogłoszenia, Multimedia) oraz Plan i Historia mają ikony. Przy 1024 px po ukraińsku części paska aplikacji nachodziły na siebie: teraz pasek mierzy naturalną szerokość i przy braku miejsca pokazuje same ikony z podpowiedziami (test e2e pilnuje braku nakładania). Tematy „Wyjścia” i telefon z PWA i stroną podłączania przeniesione do kroków 6.3 i 6.4.
