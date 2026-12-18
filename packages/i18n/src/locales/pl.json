@@ -508,5 +508,13 @@
   "admin.err.not_removable": "Tego wykluczenia nie można usunąć.",
   "admin.down.title": "Środowisko jest zatrzymane",
   "admin.down.text": "Serwer tego środowiska nie odpowiada. Staging jest wyłączany po testach i włącza się przy następnym wdrożeniu albo przebiegu testów.",
-  "admin.down.retry": "Spróbuj ponownie"
+  "admin.down.retry": "Spróbuj ponownie",
+  "doc.tab.manual": "Instrukcja",
+  "doc.tab.privacy": "Prywatność",
+  "doc.tab.terms": "Regulamin",
+  "doc.switch": "Dokumenty",
+  "support.title": "Wesprzyj VerseOn",
+  "support.text": "VerseOn jest darmowy. Jeśli pomaga w Twoim zborze, możesz postawić twórcy kawę.",
+  "support.button": "Postaw kawę",
+  "support.soon": "Wsparcie ruszy wkrótce."
 }

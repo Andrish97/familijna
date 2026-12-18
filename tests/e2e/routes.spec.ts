@@ -56,21 +56,20 @@ test('strona 404: kod 404, adres zostaje w pasku, język z tagu', async ({page})
   expect(asset.status()).toBe(404);
 });
 
-test('powroty: polityka z instrukcji wraca do instrukcji, a instrukcja do strony głównej; rozdział w adresie', async ({page}) => {
+test('powroty i dokumenty: przełącznik instrukcja · prywatność · regulamin, rozdział w adresie, powrót zostaje', async ({page}) => {
   await page.goto('/pl/');
+  await expect(page.getByTestId('site-footer').locator('a')).toHaveCount(1); // w stopce tylko kontakt
   await page.getByTestId('manual-link').click();
   await expect(page).toHaveURL(/\/pl\/manual\/\?ret=%2F$/);
-  await page.getByTestId('privacy-link').click();
-  await expect(page).toHaveURL(/\/pl\/privacy\/\?ret=%2Fmanual%2F%3Fret%3D%252F$/);
-  // Układ instrukcji: spis rozdziałów, jeden rozdział naraz, rozdział w ?ch= (ret zostaje).
+  await page.getByTestId('doc-switch').getByText('Prywatność').click();
+  await expect(page).toHaveURL(/\/pl\/privacy\/\?ret=%2F$/);
   await page.getByTestId('doc-ch-admin').click();
-  await expect(page).toHaveURL(/\/pl\/privacy\/\?ret=.*&ch=admin$/);
+  await expect(page).toHaveURL(/\/pl\/privacy\/\?ret=%2F&ch=admin$/);
   await expect(page.getByTestId('doc-article')).toContainText('Administrator danych');
   await page.getByTestId('doc-next').click();
   await expect(page.getByTestId('doc-article')).toHaveAttribute('data-chapter', 'data');
-  await expect(page.getByTestId('terms-link')).toHaveAttribute('href', /^\/pl\/terms\/\?ret=/);
-  await page.getByTestId('back').click();
-  await expect(page).toHaveURL(/\/pl\/manual\/\?ret=%2F$/);
+  await page.getByTestId('doc-switch').getByText('Regulamin').click();
+  await expect(page.getByTestId('terms-page')).toBeVisible();
   await page.getByTestId('back').click();
   await expect(page).toHaveURL(/\/pl\/$/);
   // Obcy ret nie prowadzi poza stronę, nieznany rozdział to pierwszy.
@@ -105,25 +104,27 @@ test('strona główna tylko bez logowania; aplikacja po zalogowaniu, bez sesji l
   await expect(page.getByTestId('lang')).toHaveCount(0);
 });
 
-test('aplikacja bez przeładowań: instrukcja pod „?”, polityka i regulamin z ustawień w oknie, „Pobierz” z innymi systemami', async ({page}) => {
+test('aplikacja bez przeładowań: dokumenty pod „?”, kontakt na pasku, „Pobierz” z innymi systemami', async ({page}) => {
   await page.addInitScript(SESSION);
   await page.goto('/pl/app/');
   await page.evaluate(() => { (window as unknown as {marker: number}).marker = 1; });
   await page.getByTestId('manual-open').click();
   const dialog = page.getByTestId('doc-dialog');
   await expect(dialog.getByTestId('doc-article')).toContainText('Pierwsze kroki');
-  await expect(dialog.getByTestId('privacy-open')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await page.getByTestId('settings-open').click();
-  await page.getByTestId('privacy-open').click();
-  await expect(page.getByTestId('settings-dialog')).toHaveCount(0);
+  await dialog.getByTestId('doc-switch').getByText('Prywatność').click();
   await dialog.getByTestId('doc-ch-admin').click();
   await expect(dialog.getByTestId('doc-article')).toContainText('Administrator danych');
-  await page.keyboard.press('Escape');
-  await page.getByTestId('settings-open').click();
-  await page.getByTestId('terms-open').click();
+  await dialog.getByTestId('doc-switch').getByText('Regulamin').click();
   await dialog.getByTestId('doc-ch-complaints').click();
   await expect(dialog.getByTestId('doc-article')).toHaveAttribute('data-chapter', 'complaints');
+  await page.keyboard.press('Escape');
+  // Kontakt na pasku aplikacji, w Ustawieniach już go nie ma.
+  await page.getByTestId('settings-open').click();
+  await expect(page.getByTestId('settings-dialog').getByTestId('contact-link')).toHaveCount(0);
+  await expect(page.getByTestId('settings-dialog').getByTestId('support')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('contact-link').click();
+  await expect(page.getByTestId('contact-dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByTestId('download-menu').click();
   await page.getByRole('menuitem', {name: 'Wersje dla innych systemów'}).click();

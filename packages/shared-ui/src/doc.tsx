@@ -9,8 +9,10 @@ export interface DocChapter {id: string; title: string; body: ReactNode}
  * karty „Poprzedni” i „Następny” pod treścią. Na wąskim ekranie spis jest szufladą z paskiem „Spis treści”.
  * Ten sam układ dla instrukcji, polityki i regulaminu: na stronie (strefa bez logowania) i w oknie aplikacji.
  */
-export function DocLayout({title, lead, chapters, current, onSelect, testId}: {
-  title: string; lead?: string; chapters: DocChapter[]; current: string; onSelect: (id: string) => void; testId?: string;
+export function DocLayout({title, lead, chapters, current, onSelect, top, testId}: {
+  title: string; lead?: string; chapters: DocChapter[]; current: string; onSelect: (id: string) => void;
+  /** Wiersz nad spisem i treścią na całą szerokość (np. przełącznik dokumentów), widoczny także na telefonie. */
+  top?: ReactNode; testId?: string;
 }) {
   const {t} = useI18n();
   const [open, setOpen] = useState(false);
@@ -29,6 +31,7 @@ export function DocLayout({title, lead, chapters, current, onSelect, testId}: {
   if (!chapter) return null;
   return (
     <div className="doc-layout" data-testid={testId}>
+      {top && <div className="doc-top">{top}</div>}
       <div className="doc-actionbar">
         <button type="button" className="btn sm drawer-toggle" aria-expanded={open} onClick={() => setOpen(o => !o)} data-testid="doc-toc-toggle">
           <Icon name="hamburger" /><span>{t('doc.toc')}</span>

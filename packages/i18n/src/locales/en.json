@@ -508,5 +508,13 @@
   "admin.err.not_removable": "This exclusion cannot be removed.",
   "admin.down.title": "The environment is stopped",
   "admin.down.text": "The server of this environment does not respond. Staging is stopped after tests and starts again with the next deployment or test run.",
-  "admin.down.retry": "Try again"
+  "admin.down.retry": "Try again",
+  "doc.tab.manual": "Guide",
+  "doc.tab.privacy": "Privacy",
+  "doc.tab.terms": "Terms",
+  "doc.switch": "Documents",
+  "support.title": "Support VerseOn",
+  "support.text": "VerseOn is free. If it helps your church, you can buy the creator a coffee.",
+  "support.button": "Buy a coffee",
+  "support.soon": "Support opens soon."
 }

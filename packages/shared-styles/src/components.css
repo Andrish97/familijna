@@ -1297,7 +1297,7 @@
   /* Obrys wybranej części idzie po zaokrągleniu grupy (bez ucięć w rogach). */
   .toggle-item:first-child > .toggle-slider { border-radius: calc(var(--r-md) - 1px) 0 0 calc(var(--r-md) - 1px); }
   .toggle-item:last-child > .toggle-slider { border-radius: 0 calc(var(--r-md) - 1px) calc(var(--r-md) - 1px) 0; }
-  .toggle-group--sm .toggle-slider { padding: 7px 10px; font-size: 12px; }
+  .toggle-group--sm .toggle-slider { padding: 7px 10px; font-size: 13px; }
   /* Wiersz listy na telefonie: przełącznik same ikony (opis w dymku). */
   @media (max-width: 600px) {
     .shareRowActions .toggle-group .toggle-slider > .ico + .toggle-label { display: none; }
@@ -3264,9 +3264,17 @@
     --doc-top: var(--topbar-h, 64px);
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
     gap: 0 32px;
     align-items: start;
+    min-height: 100%;
   }
+  /* Wiersz nad układem (przełącznik dokumentów) i linia spisu na całą wysokość układu. */
+  .doc-top { grid-column: 1 / -1; grid-row: 1; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .doc-layout::before { content: ''; grid-column: 1; grid-row: 2; justify-self: end; align-self: stretch; width: 1px; background: var(--line); }
+  .doc-side, .doc-article { grid-row: 2; }
+  .doc-side { grid-column: 1; }
+  .doc-article { grid-column: 2; }
   .modal .doc-layout, .tool-window .doc-layout { --doc-top: 0px; }
   .doc-actionbar { display: none; }
   .doc-side {
@@ -3278,7 +3286,6 @@
     max-height: calc(var(--app-h, 100vh) - var(--doc-top));
     overflow-y: auto;
     padding: 14px 10px 14px 0;
-    border-right: 1px solid var(--line);
   }
   .doc-side-head { display: grid; gap: 4px; margin: 2px 14px 10px; }
   .doc-side-title { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--text-faint); }
@@ -3352,7 +3359,9 @@
 }
 @layer states {
   @media (max-width: 980px) {
-    .doc-layout { grid-template-columns: minmax(0, 1fr); }
+    .doc-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .doc-layout::before { display: none; }
+    .doc-side, .doc-article { grid-row: auto; grid-column: 1; }
     .doc-actionbar {
       position: sticky; top: var(--doc-top); z-index: 2;
       display: flex; align-items: center; gap: 12px;

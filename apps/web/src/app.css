@@ -54,6 +54,8 @@
   /* Strony publiczne (strona główna, instrukcja, polityka, 404): standardowe karty i przyciski, tylko układ. */
   .topbar > a:has(> .brand) { text-decoration: none; color: inherit; }
   .site-main { display: grid; gap: calc(var(--gap, 12px) * 1.5); align-content: start; padding-block: 16px 24px; }
+  /* Strona dokumentu wypełnia wysokość do stopki: linia spisu sięga końca strony. */
+  .site-main:has(> .doc-layout) { flex: 1 0 auto; align-content: stretch; padding-bottom: 0; }
   .site-hero { display: grid; gap: 12px; }
   .site-title { margin: 0; font-size: clamp(20px, 3vw, 28px); }
   .site-lead { margin: 0; max-width: 70ch; line-height: 1.55; }

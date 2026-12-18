@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.2: dokumenty, stopka, kontakt, kawa, przyciski
+
+Według drugiego przeglądu właściciela. Polityka i regulamin wyszły ze stopki i z Ustawień do przełącznika „Instrukcja · Prywatność · Regulamin” nad spisem dokumentów (strony i okno „?” w aplikacji, w desktopie jedno natywne okno). Stopka ma tylko „Kontakt”, w aplikacji „Kontakt” to ikona na pasku. Linia spisu sięga końca strony. „Zaloguj się” stoi najdalej po prawej, „Pobierz” jest na stronie głównej raz. „Postaw kawę”: karta na stronie głównej i sekcja w Ustawieniach (nieaktywne do VO-006). Grupa przycisków ma wysokość i czcionkę pojedynczego przycisku (28 px w trybie myszy). CI serwera bierze migracje z tej samej gałęzi repo verseon. Zrzuty obejrzane, e2e 34/34, desktop 6/6.
+
 ## 2026-12-18 · VO-022 · krok 6 na stagingu
 
 Commit `43e0249` na test.verseon.app i admin-test. Migracja 0006 weszła na staging przy starcie. „Testy stagingu” (`api`, `panel`, `strona`) zielone, wynik `testy-43e0249…` zapisany. Zrzuty panelu ze stagingu obejrzane: skrzynka z „Pokaż wykluczone”, zakładka „Wykluczenia”, odpowiedź z HTML w ramce. Kandydat do produkcji czeka na zgodę właściciela (STAN, krok 8).

@@ -88,7 +88,7 @@ function createWindow(): BrowserWindow {
   return win;
 }
 
-/** Ustawienia i dokumenty (instrukcja, polityka, regulamin) jako natywne okna nad głównym (jedno okno na rodzaj). Ta sama paczka, widok #/okno/<rodzaj>. */
+/** Ustawienia i dokumenty (instrukcja z polityką i regulaminem) jako natywne okna nad głównym (jedno okno na rodzaj). Ta sama paczka, widok #/okno/<rodzaj>. */
 const toolWindows = new Map<ToolWindow, BrowserWindow>();
 function openToolWindow(kind: ToolWindow, lang: string) {
   const open = toolWindows.get(kind);

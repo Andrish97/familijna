@@ -57,15 +57,15 @@ export const SCENES: Scene[] = [
     },
   },
   {
-    id: 'app-terms',
+    id: 'app-docs',
     path: '/app/',
     session: true,
     sources: ['apps/web/src/workspace/', 'apps/web/src/site/', 'packages/shared-ui/src/doc.tsx', 'packages/i18n/'],
     prepare: async page => {
       if ((page.viewportSize()?.width ?? 0) < 900) return; // telefon: aplikacja zablokowana (WindowGuard)
-      await page.getByTestId('settings-open').click();
-      await page.getByTestId('terms-open').click();
-      await page.getByTestId('doc-dialog').waitFor();
+      await page.getByTestId('manual-open').click();
+      await page.getByTestId('doc-dialog').getByTestId('doc-switch').locator('label').nth(2).click();
+      await page.getByTestId('doc-dialog').getByTestId('doc-terms').waitFor();
     },
   },
   {

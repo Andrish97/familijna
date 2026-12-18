@@ -15,9 +15,9 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 
 | Element | Kiedy | Jak |
 |---|---|---|
-| Pasek strony (`.topbar`) | Strony bez logowania | Znak (link do strony głównej), „Wstecz” obok znaku, gdy strona ma powrót (`?ret=`), po prawej instrukcja, „Zaloguj się”, motyw i język jako ikony. Na telefonie napisy przycisków (`.btn-label`) chowają się do ikon, pasek ma jeden wiersz |
+| Pasek strony (`.topbar`) | Strony bez logowania | Znak (link do strony głównej), „Wstecz” obok znaku, gdy strona ma powrót (`?ret=`), po prawej instrukcja, motyw i język jako ikony, a „Zaloguj się” najdalej po prawej. Na telefonie napisy przycisków (`.btn-label`) chowają się do ikon, pasek ma jeden wiersz |
 | Rogi stron kont (`.auth-corner`) | Logowanie, reset, potwierdzenie, konto | Lewy róg: „Strona główna” albo powrót do aplikacji. Prawy róg: „?”, motyw, język |
-| Pasek aplikacji (`.app-topbar`, `.ws-bar`) | Przestrzeń robocza | Trzy części: plan/historia i zwijanie kolumny; cztery tryby i biblioteka; widoki, „Pobierz” (tylko web), ustawienia, „?”. W desktopie to pasek tytułu okna |
+| Pasek aplikacji (`.app-topbar`, `.ws-bar`) | Przestrzeń robocza | Trzy części: plan/historia i zwijanie kolumny; cztery tryby i biblioteka; widoki, „Pobierz” (tylko web), „Kontakt” (koperta), ustawienia, „?” (dokumenty). W desktopie to pasek tytułu okna |
 
 ## Przyciski i kontrolki
 
@@ -27,7 +27,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `.btn.icon` | Przycisk z samą ikoną | Zawsze `aria-label` i `title` |
 | `Menu` | Kilka czynności pod jednym przyciskiem | Np. „Pobierz”: aplikacja web, wersja dla systemu, inne systemy |
 | `Select` | Wybór jednej wartości z listy | `iconOnly` na pasku górnym (motyw, język) |
-| `ToggleGroup` | 2–5 wzajemnie wykluczających się opcji widocznych naraz | Np. Plan/Historia, status zgłoszeń |
+| `ToggleGroup` | 2–5 wzajemnie wykluczających się opcji widocznych naraz | Np. Plan/Historia, status zgłoszeń. Ta sama wysokość i czcionka co pojedynczy przycisk (`--ctl-h`) |
 | `Tabs`, `TabsCard`, `tabFromUrl` | Przełączanie sekcji jednego ekranu | Zakładka w adresie (`param`), np. panel admina |
 | `Field`, `.inp` | Pole formularza | Etykieta, podpowiedź i błąd powiązane przez `aria` |
 | `SearchField` | Filtrowanie listy | X czyści, Escape czyści |
@@ -48,11 +48,11 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 
 ## Dokumenty
 
-`DocLayout` (style `.doc-*`) dla instrukcji, polityki i regulaminu, na stronie i w oknie. Spis rozdziałów z boku, jeden rozdział naraz, karty „Poprzedni / Następny”. Na wąskim ekranie spis jest szufladą z paskiem „Spis treści”. Na stronie rozdział jest w adresie (`?ch=`). „?” otwiera rozdział dla bieżącego miejsca (pole `manual` w mapie stron `packages/core/src/nav.ts`). Miejsca: instrukcja na pasku strony i pod „?” w aplikacji; polityka i regulamin w stopce strony i w oknie Ustawień aplikacji („Informacje”).
+`DocLayout` (style `.doc-*`) dla instrukcji, polityki i regulaminu, na stronie i w oknie (`Modal size="doc"`, w desktopie natywne okno). Nad spisem przełącznik „Instrukcja · Prywatność · Regulamin” (`ToggleGroup` z ikonami): jedyne miejsce polityki i regulaminu. Spis rozdziałów z boku z linią do końca strony, jeden rozdział naraz, karty „Poprzedni / Następny”. Na wąskim ekranie spis jest szufladą z paskiem „Spis treści”, a przełącznik zostaje widoczny nad nim. Na stronie rozdział jest w adresie (`?ch=`). „?” otwiera rozdział dla bieżącego miejsca (pole `manual` w mapie stron `packages/core/src/nav.ts`). Miejsca: „Instrukcja” na pasku strony, „?” na pasku aplikacji i w rogu stron kont.
 
 ## Stopka
 
-`SiteFooter` (`.footer`) na stronach bez logowania i na stronach kont przed zalogowaniem: tekst, polityka, regulamin, kontakt. Stoi na dole każdej krótkiej strony (korzeń `#root` przedłuża kolumnę `body`). Aplikacja nie ma stopki.
+`SiteFooter` (`.footer`) na stronach bez logowania i na stronach kont przed zalogowaniem: tekst i tylko „Kontakt”. Stoi na dole każdej krótkiej strony (korzeń `#root` przedłuża kolumnę `body`). Aplikacja nie ma stopki.
 
 ## Urządzenia
 
@@ -60,6 +60,10 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 - **Strefy bezpieczne.** Strony mają `viewport-fit=cover`. Pasek, stopka, okna i szuflady biorą odstępy z `env(safe-area-inset-*)` przez `--page-pad-left`, `--page-pad-right` i `--safe-bottom`. Nowy element przy krawędzi ekranu używa tych zmiennych.
 - **Klawiatura ekranowa.** Zasłania stronę, nie zmienia układu (`interactive-widget=resizes-visual`). Aktywne pole przesuwa się 12 px nad klawiaturę tylko wtedy, gdy byłoby zasłonięte (`installKeyboard`, `--keyboard-h`, `data-keyboard`).
 - Atrybuty `<html>` dla stylów: `data-device`, `data-input`, `data-compact`, `data-sheet`, `data-keyboard` (`useDeviceAttributes`).
+
+## Wsparcie
+
+`SupportButton` („Postaw kawę”, ikona `coffee`): karta „Wesprzyj VerseOn” na końcu strony głównej i sekcja „Wesprzyj” w Ustawieniach aplikacji. Nieaktywny do czasu profilu wsparcia.
 
 ## Motyw, język, znak
 

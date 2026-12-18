@@ -36,8 +36,10 @@
     .searchBox--field { height: var(--ctl-h); padding: 0 4px 0 8px; gap: 6px; }
     .searchBox--field > svg, .searchBox--field > .ico { width: 14px; height: 14px; }
     .searchText { font-size: 13px; }
-    .toggle-slider { padding: 6px 10px; font-size: 12px; font-weight: 800; }
-    .toggle-group--sm .toggle-slider { padding: 4px 8px; font-size: 11px; }
+    /* Grupa przycisków ma tę samą wysokość i czcionkę co pojedynczy przycisk (uwaga właściciela 2026-12-18). */
+    .toggle-group { min-height: var(--ctl-h); }
+    .toggle-slider { padding: 4px 10px; font-size: 12px; font-weight: 800; }
+    .toggle-group--sm .toggle-slider { padding: 4px 8px; font-size: 12px; }
 
     /* Odstępy: pole = etykieta, kontrolka, podpowiedź co 4 px; bloki co --gap. */
     .field { gap: 4px; }

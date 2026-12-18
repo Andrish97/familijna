@@ -80,7 +80,7 @@ export interface DesktopBridge {
   };
 }
 
-export const TOOL_WINDOWS = ['settings', 'manual', 'privacy', 'terms'] as const;
+export const TOOL_WINDOWS = ['settings', 'manual'] as const;
 export type ToolWindow = (typeof TOOL_WINDOWS)[number];
 
 export interface LocalProject {id: string; name: string; created_at: string; updated_at: string; opened_at: string | null}

@@ -1,11 +1,12 @@
 /* global window, navigator, document */
 // Strony publiczne (ADR-014): strona główna (tylko bez logowania), instrukcja, polityka, regulamin i 404.
-// Pasek górny z instrukcją i ikonami języka i motywu; polityka, regulamin i kontakt tylko w stopce. W aplikacji
+// Pasek górny z instrukcją, ikonami języka i motywu i „Zaloguj się” na końcu; w stopce tylko kontakt. Polityka i regulamin
+// są w przeglądarce dokumentów (przełącznik nad spisem). W aplikacji
 // dokumenty otwierają się w oknie (AppDocDialog), a „Pobierz” daje aplikację web albo wersję dla systemu (DownloadMenu).
 import {useEffect, useState, type ReactNode} from 'react';
 import {PAGES, type PageId} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
-import {Brand, DocLayout, Icon, LangSwitcher, Menu, Modal, ThemeSwitcher, useI18n} from '@verseon/shared-ui';
+import {Brand, DocLayout, Icon, LangSwitcher, Menu, Modal, ThemeSwitcher, ToggleGroup, useI18n} from '@verseon/shared-ui';
 import {storedSession} from '../account/api';
 import {ContactDialog} from '../support/ContactDialog';
 import {useNav} from './nav';
@@ -14,16 +15,12 @@ import {navigate, useLocationHref} from './router';
 /** Stopka stron, które nie są aplikacją: strona główna, logowanie, instrukcja, polityka, 404. */
 export function SiteFooter() {
   const {t} = useI18n();
-  const nav = useNav();
   const [contact, setContact] = useState(false);
   return (
     <footer className="footer wrap site-footer" data-testid="site-footer">
       <span>{t('site.footer')}</span>
-      <span className="cluster">
-        <a className="link" href={nav.link('privacy')} data-testid="privacy-link">{t('nav.page.privacy')}</a>
-        <a className="link" href={nav.link('terms')} data-testid="terms-link">{t('nav.page.terms')}</a>
-        <a className="link" href="#kontakt" role="button" onClick={e => { e.preventDefault(); setContact(true); }} data-testid="contact-link">{t('contact.open')}</a>
-      </span>
+      {/* W stopce tylko kontakt (uwaga właściciela 2026-12-18); polityka i regulamin są w przeglądarce dokumentów. */}
+      <a className="link" href="#kontakt" role="button" onClick={e => { e.preventDefault(); setContact(true); }} data-testid="contact-link">{t('contact.open')}</a>
       <ContactDialog open={contact} onClose={() => setContact(false)} />
     </footer>
   );
@@ -41,9 +38,10 @@ function SiteShell({page, children}: {page: PageId | null; children: ReactNode})
         {back && <a className="btn sm" href={back.href} aria-label={t(`nav.page.${back.page}` as MessageKey)} data-testid="back"><Icon name="arrow-left" /><span className="btn-label">{t(`nav.page.${back.page}` as MessageKey)}</span></a>}
         <span className="topbar-spacer" />
         {page !== 'manual' && <a className="btn sm" href={nav.link('manual', {ch: page ? PAGES[page].manual : undefined})} aria-label={t('nav.page.manual')} data-testid="manual-link"><Icon name="help" /><span className="btn-label">{t('nav.page.manual')}</span></a>}
-        <a className="btn sm gold" href={nav.link('login', {next: '/app/'})} aria-label={t('home.cta.login')} data-testid="login-link"><Icon name="person" /><span className="btn-label">{t('home.cta.login')}</span></a>
         <ThemeSwitcher className="lang-pick" iconOnly />
         <LangSwitcher className="lang-pick" iconOnly />
+        {/* „Zaloguj się” najdalej po prawej. */}
+        <a className="btn sm gold" href={nav.link('login', {next: '/app/'})} aria-label={t('home.cta.login')} data-testid="login-link"><Icon name="person" /><span className="btn-label">{t('home.cta.login')}</span></a>
       </header>
       {children}
       <SiteFooter />
@@ -120,6 +118,17 @@ export function DownloadMenu() {
   );
 }
 
+// ── Wsparcie („Postaw kawę”) ───────────────────────────────────────
+/** Adres profilu wsparcia pojawi się po założeniu profilu (VO-006). Do tego czasu przycisk jest nieaktywny. */
+const SUPPORT_URL = '';
+/** Przycisk „Postaw kawę”: na stronie głównej (karta „Wesprzyj VerseOn”) i w Ustawieniach aplikacji. */
+export function SupportButton() {
+  const {t} = useI18n();
+  return SUPPORT_URL
+    ? <a className="btn" href={SUPPORT_URL} target="_blank" rel="noopener" data-testid="support"><Icon name="coffee" /><span>{t('support.button')}</span></a>
+    : <button type="button" className="btn" disabled title={t('support.soon')} data-testid="support"><Icon name="coffee" /><span>{t('support.button')}</span></button>;
+}
+
 // ── Strona główna ──────────────────────────────────────────────────
 const FEATURES = ['bible', 'songs', 'screens', 'offline'] as const;
 const FEATURE_ICON: Record<(typeof FEATURES)[number], string> = {bible: 'file-doc', songs: 'text', screens: 'display', offline: 'shield'};
@@ -137,10 +146,6 @@ export function HomePage() {
         <section className="card site-hero">
           <h1 className="site-title">{t('home.title')}</h1>
           <p className="site-lead">{t('home.lead')}</p>
-          <div className="cluster">
-            {/* „Zaloguj się” jest tylko na pasku górnym (każdy przycisk w jednym miejscu). */}
-            <a className="btn gold" href="#download"><Icon name="download" /><span>{t('home.cta.download')}</span></a>
-          </div>
           <p className="callout callout--info site-status">{t('home.status')}</p>
         </section>
         <section aria-labelledby="features-title" className="site-section">
@@ -164,6 +169,11 @@ export function HomePage() {
             <h2>{t('home.web.title')}</h2>
             <p className="hint">{t('home.web.text')}</p>
           </article>
+        </section>
+        <section className="card site-feature site-section" data-testid="support-card">
+          <h2><Icon name="coffee" />{t('support.title')}</h2>
+          <p className="hint">{t('support.text')}</p>
+          <div className="cluster"><SupportButton /></div>
         </section>
       </main>
     </SiteShell>
@@ -197,14 +207,20 @@ const firstChapter = (doc: Doc): string => SECTIONS[doc][0] ?? '';
 const validChapter = (doc: Doc, ch: string | null | undefined) => (ch && SECTIONS[doc].includes(ch) ? ch : firstChapter(doc));
 
 /** Dokument w układzie instrukcji; rozdział podaje strona (adres) albo okno (stan). */
-export function DocView({doc, chapter, onChapter}: {doc: Doc; chapter: string; onChapter: (ch: string) => void}) {
+const DOC_ICON: Record<Doc, string> = {manual: 'help', privacy: 'shield', terms: 'file-doc'};
+
+/** Dokument w układzie instrukcji z przełącznikiem „Instrukcja · Prywatność · Regulamin” nad spisem (jedno miejsce dokumentów). */
+export function DocView({doc, chapter, onChapter, onDoc}: {doc: Doc; chapter: string; onChapter: (ch: string) => void; onDoc: (d: Doc) => void}) {
   const {t} = useI18n();
   const chapters = SECTIONS[doc].map(s => ({id: s, title: t(`${doc}.${s}.title` as MessageKey), body: <Body text={t(`${doc}.${s}.body` as MessageKey)} />}));
-  return <DocLayout title={t(`nav.page.${doc}`)} lead={t(INTRO[doc])} chapters={chapters} current={validChapter(doc, chapter)} onSelect={onChapter} testId={`doc-${doc}`} />;
+  const top = <ToggleGroup value={doc} onChange={v => onDoc(v as Doc)} label={t('doc.switch')} testId="doc-switch"
+    options={DOCS.map(d => ({value: d, label: t(`doc.tab.${d}`), icon: DOC_ICON[d]}))} />;
+  return <DocLayout title={t(`nav.page.${doc}`)} lead={t(INTRO[doc])} chapters={chapters} current={validChapter(doc, chapter)} onSelect={onChapter} top={top} testId={`doc-${doc}`} />;
 }
 
 function DocPage({doc}: {doc: Doc}) {
   const {t} = useI18n();
+  const nav = useNav();
   const href = useLocationHref();
   const chapter = validChapter(doc, new URL(href).searchParams.get('ch'));
   useEffect(() => { document.title = `${t(`nav.page.${doc}`)} · VerseOn`; }, [doc, t]);
@@ -213,10 +229,15 @@ function DocPage({doc}: {doc: Doc}) {
     if (ch === firstChapter(doc)) url.searchParams.delete('ch'); else url.searchParams.set('ch', ch);
     navigate(url.pathname + url.search, {replace: true});
   };
+  // Inny dokument: ta sama strefa stron, ten sam powrót (ret), pierwszy rozdział.
+  const openDoc = (d: Doc) => {
+    const ret = new URL(window.location.href).searchParams.get('ret');
+    navigate(nav.path(d) + (ret ? '?ret=' + encodeURIComponent(ret) : ''));
+  };
   return (
     <SiteShell page={doc}>
       <main className="wrap site-main" data-testid={`${doc}-page`}>
-        <DocView doc={doc} chapter={chapter} onChapter={select} />
+        <DocView doc={doc} chapter={chapter} onChapter={select} onDoc={openDoc} />
       </main>
     </SiteShell>
   );
@@ -227,17 +248,18 @@ export const ManualPage = () => <DocPage doc="manual" />;
 export const TermsPage = () => <DocPage doc="terms" />;
 
 /** Treść okna dokumentu: wspólna dla Modal aplikacji web i natywnego okna desktopu. */
-export function DocWindowBody({doc, chapter}: {doc: Doc; chapter?: string}) {
-  const [ch, setCh] = useState(() => validChapter(doc, chapter));
-  useEffect(() => setCh(validChapter(doc, chapter)), [doc, chapter]);
-  return <DocView doc={doc} chapter={ch} onChapter={setCh} />;
+export function DocWindowBody({doc: initial, chapter}: {doc: Doc; chapter?: string}) {
+  const [doc, setDoc] = useState<Doc>(initial);
+  const [ch, setCh] = useState(() => validChapter(initial, chapter));
+  useEffect(() => { setDoc(initial); setCh(validChapter(initial, chapter)); }, [initial, chapter]);
+  return <DocView doc={doc} chapter={ch} onChapter={setCh} onDoc={d => { setDoc(d); setCh(firstChapter(d)); }} />;
 }
 
 /** W aplikacji web dokument w oknie Modal z X (ADR-014). W desktopie ta sama treść w natywnym oknie (workspace/ToolWindow). */
 export function AppDocDialog({doc, chapter, onClose}: {doc: Doc | null; chapter?: string; onClose: () => void}) {
   const {t} = useI18n();
   return (
-    <Modal open={doc !== null} title={doc ? t(`nav.page.${doc}`) : ''} onClose={onClose} size="doc" testId="doc-dialog">
+    <Modal open={doc !== null} title={t('doc.switch')} onClose={onClose} size="doc" testId="doc-dialog">
       {doc && <DocWindowBody doc={doc} chapter={chapter} />}
     </Modal>
   );
