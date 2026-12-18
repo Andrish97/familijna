@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-030 · ogłoszenia: model i kontrakt
+
+Kolejny wycinek w tym samym wzorcu co pieśni: model ogłoszeń w `@verseon/core` (§7): dokument JSON zwalidowany bez HTML (linki tylko http(s) i mailto jako tekst), proporcje rozmiarów 1–10 z dopasowaniem całego dokumentu do pola i ostrzeżeniem o zbyt małym tekście, kategorie, status i `revision` z wykrywaniem konfliktu. Kontrakt `AnnouncementRepository` ze wspólnym zestawem testów dla pamięci i SQLite, migracja 4 lokalnej bazy. Testy: Vitest 90/90, desktop 6/6.
+
 ## 2026-12-18 · VO-022 · krok 6.5: bez mignięcia przed aplikacją
 
 Przyczyna krótkiego ekranu z przyciskiem „Aplikacja”: na czas sprawdzania jednej sesji (ADR-010) `AppPage` pokazywał powłokę stron konta z napisem oczekiwania. Teraz przestrzeń robocza pokazuje się od razu, a pytanie o przejęcie zastępuje ją tylko wtedy, gdy konto jest otwarte gdzie indziej (zapisy w chmurze i tak chroni baza). Próba z serwerem odpowiadającym po 0,8 s: klatki co 50 ms pokazują tylko pustą stronę, a potem przestrzeń. Testy: e2e 37/37, Vitest 75/75.

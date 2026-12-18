@@ -100,4 +100,26 @@ CREATE TABLE song_section_texts (
 ) STRICT;
 `,
   },
+  {
+    // VO-030: ogłoszenia (§7, §21.2). Treść to dokument JSON zwalidowany w @verseon/core; baza pilnuje JSON, statusu i numeru wersji.
+    version: 4,
+    name: 'ogloszenia',
+    sql: `
+CREATE TABLE announcement_categories (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 100)
+) STRICT;
+CREATE TABLE announcements (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  title TEXT NOT NULL DEFAULT '' CHECK (length(title) <= 300),
+  category_id TEXT REFERENCES announcement_categories (id) ON DELETE SET NULL,
+  doc TEXT NOT NULL CHECK (json_valid(doc) AND json_extract(doc, '$.type') = 'doc'),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'approved')),
+  revision INTEGER NOT NULL CHECK (revision >= 1),
+  updated_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX announcements_recent_idx ON announcements (updated_at DESC);
+CREATE INDEX announcements_category_idx ON announcements (category_id);
+`,
+  },
 ];

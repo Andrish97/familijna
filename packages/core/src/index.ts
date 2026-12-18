@@ -93,3 +93,4 @@ export * from './nav';
 export * from './songs';
 export * from './bible';
 export * from './plans';
+export * from './announcements';
