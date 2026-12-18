@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6 na stagingu
+
+Commit `43e0249` na test.verseon.app i admin-test. Migracja 0006 weszła na staging przy starcie. „Testy stagingu” (`api`, `panel`, `strona`) zielone, wynik `testy-43e0249…` zapisany. Zrzuty panelu ze stagingu obejrzane: skrzynka z „Pokaż wykluczone”, zakładka „Wykluczenia”, odpowiedź z HTML w ramce. Kandydat do produkcji czeka na zgodę właściciela (STAN, krok 8).
+
 ## 2026-12-17 · VO-022 · krok 6a: panel admina (CSP, 502, wykluczenia)
 
 Błąd CSP „Applying inline style”: ramka `srcdoc` z HTML maila dziedziczy politykę panelu (`style-src 'self'`), więc każdy `<style>` i `style=` w mailu był blokowany. HTML podaje teraz funkcja serwera jako osobny dokument z własną, wąską polityką (jak załączniki). Pasek użycia dostawcy to `<progress>` zamiast stylu inline. Przy zatrzymanym stagingu (502) panel pokazuje jeden stan „Środowisko jest zatrzymane” z „Spróbuj ponownie”. Zakładka „Wykluczenia” według poprzedniego projektu: migracja 0006 z wzorcami adresów, wzorce testów automatyczne, „Pokaż wykluczone” w skrzynce. Testy: migracje na obrazie bazy serwera (lokalnie, 6/6), funkcje serwera na odizolowanym stosie 16/16, zrzuty panelu obejrzane. Na stagingu ramka pokazuje HTML odpowiedzi bez błędów stylu (test sprawdza treść ramki). Test wykrył drugi błąd konsoli: Cloudflare wstrzykuje do panelu skrypt Web Analytics (`beacon.min.js`), który łamie `script-src 'self'`. Strona (Worker) i panel (Caddy) wysyłają teraz HTML z `Cache-Control: no-store, no-transform`. Panel dostanie to po operacji „panel”, która zmienia też produkcję, więc czeka na zgodę właściciela.
