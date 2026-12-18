@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.5: bez mignięcia przed aplikacją
+
+Przyczyna krótkiego ekranu z przyciskiem „Aplikacja”: na czas sprawdzania jednej sesji (ADR-010) `AppPage` pokazywał powłokę stron konta z napisem oczekiwania. Teraz przestrzeń robocza pokazuje się od razu, a pytanie o przejęcie zastępuje ją tylko wtedy, gdy konto jest otwarte gdzie indziej (zapisy w chmurze i tak chroni baza). Próba z serwerem odpowiadającym po 0,8 s: klatki co 50 ms pokazują tylko pustą stronę, a potem przestrzeń. Testy: e2e 37/37, Vitest 75/75.
+
 ## 2026-12-18 · VO-022 · krok 6.5: przycisk kolumny planu
 
 Według uwag właściciela: ikona panelu bocznego zamiast szuflady. Jeden przycisk trybu w stałym miejscu (kolumna przypięta albo zasłonka), w trybie zasłonki dodatkowo wysuń/schowaj (X), Plan/Historia w środku zasłonki tylko w tym trybie. Animacje zmiany ikon, treści i przejścia kolumna ↔ zasłonka. Nowe ikony: Biblia (książka z krzyżem), Pieśni (nuta). Zasłonka planu wysuwa się z lewej pod paskiem (wcześniej z prawej i zasłaniała przycisk). Test e2e (8 powtórzeń), zrzuty 1024 i 1400 px po ukraińsku.
