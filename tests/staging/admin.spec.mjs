@@ -154,7 +154,7 @@ test('powiadomienia: klucz VAPID środowiska, service worker, manifest i okno', 
   expect((await page.request.get('/manifest.json')).status()).toBe(200);
   await page.getByTestId('push-open').click();
   const status = page.getByTestId('push-status');
-  await expect(status).not.toHaveText('Sprawdzanie…');
+  await expect(status).not.toHaveText('Sprawdzanie…', {timeout: 15000});
   await expect(status).not.toHaveText(/nie są skonfigurowane/);
   await page.screenshot({path: `${OUT}/admin-powiadomienia.png`});
 });

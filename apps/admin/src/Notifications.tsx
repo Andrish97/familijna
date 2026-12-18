@@ -26,8 +26,9 @@ export function registerPanelWorker(): void {
 }
 
 async function registration(): Promise<ServiceWorkerRegistration> {
-  await navigator.serviceWorker.register('/sw.js').catch(() => {});
-  // ready nie kończy się, gdy rejestracja jest zablokowana: limit czasu.
+  // Błąd rejestracji (np. wygasła sesja Access) kończy sprawdzanie od razu; ready czeka na aktywację z limitem czasu.
+  const reg = await navigator.serviceWorker.register('/sw.js');
+  if (reg.active) return reg;
   return Promise.race([navigator.serviceWorker.ready,
     new Promise<never>((_, reject) => setTimeout(() => reject(new ApiError('network')), 8000))]);
 }
