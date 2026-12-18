@@ -13,6 +13,7 @@ const parts = {
   connect: () => import('./connect/ConnectPage'),
   login: () => import('./account/LoginPage'),
   links: () => import('./account/LinkPages'),
+  captcha: () => import('./account/DesktopCaptcha'),
   account: () => import('./account/AccountPage'),
   app: () => import('./workspace/AppPage'),
   workspace: () => import('./workspace/Workspace'),
@@ -25,6 +26,7 @@ const PrivacyPage = part(parts.site, 'PrivacyPage');
 const TermsPage = part(parts.site, 'TermsPage');
 const NotFoundPage = part(parts.site, 'NotFoundPage');
 const ConnectPage = part(parts.connect, 'ConnectPage');
+const DesktopCaptchaPage = part(parts.captcha, 'DesktopCaptchaPage');
 const LoginPage = part(parts.login, 'LoginPage');
 const ConfirmPage = part(parts.links, 'ConfirmPage');
 const ResetPage = part(parts.links, 'ResetPage');
@@ -33,7 +35,7 @@ const AppPage = part(parts.app, 'AppPage');
 const Workspace = part(parts.workspace, 'Workspace');
 const ToolWindowPage = lazy(async () => {
   const {ToolWindowPage: Tool} = await parts.workspace();
-  const kind = /^#\/okno\/(settings|manual|contact)$/.exec(window.location.hash)?.[1] ?? 'manual';
+  const kind = /^#\/okno\/(settings|manual|contact|login)$/.exec(window.location.hash)?.[1] ?? 'manual';
   return {default: () => <Tool kind={kind} />};
 });
 
@@ -73,7 +75,7 @@ function Page() {
   const page = currentPage();
   usePrefetch(page);
   // Natywne okno desktopu (ustawienia, dokumenty, kontakt): ta sama paczka, widok z #/okno/<rodzaj>.
-  if (desktop() && /^#\/okno\/(settings|manual|contact)$/.test(window.location.hash)) return <ToolWindowPage />;
+  if (desktop() && /^#\/okno\/(settings|manual|contact|login)$/.test(window.location.hash)) return <ToolWindowPage />;
   // Aplikacja desktopowa startuje z app://verseon/index.html: korzeń to od razu aplikacja.
   if (desktop() && page === 'home') return <Workspace />;
   switch (page) {
@@ -87,6 +89,7 @@ function Page() {
     case 'privacy': return <PrivacyPage />;
     case 'terms': return <TermsPage />;
     case 'connect': return <ConnectPage />;
+    case 'desktopCaptcha': return <DesktopCaptchaPage />;
     default: return <NotFoundPage />;
   }
 }

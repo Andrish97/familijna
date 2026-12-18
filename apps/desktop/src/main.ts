@@ -1,8 +1,8 @@
-import {app, BrowserWindow, dialog, ipcMain, net, protocol, screen, session, shell} from 'electron';
+import {app, BrowserWindow, dialog, ipcMain, nativeTheme, net, protocol, screen, session, shell} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {channelConfig, TOOL_WINDOWS, type DesktopLoginResult, type DisplayInfo, type Plan, type ToolWindow} from '@verseon/core';
-import {startLoopbackLogin, type LoopbackLogin} from './auth/loopback';
+import {channelConfig, TOOL_WINDOWS, type DisplayInfo, type Plan, type ToolWindow} from '@verseon/core';
+import {attachCaptcha, captchaReady, passwordLogin, placeCaptcha} from './auth/captcha';
 import {contentType, resolveAppPath} from './protocol';
 import {Workspace} from './data/workspace';
 import {cleanupAssets} from './data/assets';
@@ -32,30 +32,10 @@ function listDisplays(): DisplayInfo[] {
   }));
 }
 
-let pending: LoopbackLogin | null = null;
-/** Logowanie w przeglądarce systemowej: strona kanału, powrót na 127.0.0.1, wymiana refresh tokenu na nową sesję. */
-async function browserLogin(lang: string): Promise<DesktopLoginResult> {
-  if (pending) return {ok: false, error: 'login_busy'};
-  const login = await startLoopbackLogin(config.siteUrl, ['pl', 'en', 'uk'].includes(lang) ? lang : 'pl');
-  pending = login;
-  try {
-    await shell.openExternal(login.url);
-    const refresh = await login.result;
-    const res = await net.fetch(`${config.apiUrl}/auth/v1/token?grant_type=refresh_token`, {method: 'POST',
-      headers: {'Content-Type': 'application/json'}, body: JSON.stringify({refresh_token: refresh})});
-    if (!res.ok) return {ok: false, error: res.status >= 500 || res.status === 0 ? 'network' : 'invalid_session'};
-    const s = await res.json() as {access_token?: string; refresh_token?: string; expires_in?: number; expires_at?: number};
-    if (!s.access_token || !s.refresh_token) return {ok: false, error: 'invalid_session'};
-    const [win] = BrowserWindow.getAllWindows();
-    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
-    return {ok: true, session: {access_token: s.access_token, refresh_token: s.refresh_token, expires_in: s.expires_in, expires_at: s.expires_at}};
-  } catch (e) {
-    const m = e instanceof Error ? e.message : '';
-    return {ok: false, error: m === 'login_timeout' || m === 'login_cancelled' ? m : 'network'};
-  } finally {
-    pending = null;
-  }
-}
+// Testy automatyczne podstawiają stronę i API kanału tylko adresem lokalnym (atrapa CAPTCHA i funkcji logowania).
+const local = (v: string | undefined) => (v && /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(v) ? v : null);
+const siteUrl = local(process.env.VERSEON_TEST_SITE) ?? config.siteUrl;
+const apiUrl = local(process.env.VERSEON_TEST_API) ?? config.apiUrl;
 
 /** Pasek aplikacji jest paskiem tytułu okna (ADR-009, ADR-014): macOS przyciski w lewym rogu, Windows i Linux nakładka systemowa. */
 const titleBar = () => (process.platform === 'darwin'
@@ -97,9 +77,10 @@ function openToolWindow(kind: ToolWindow, lang: string) {
   if (open && !open.isDestroyed()) { open.focus(); return; }
   const win = new BrowserWindow({
     parent: mainWindow ?? undefined,
-    width: kind === 'manual' ? 1040 : 640,
-    height: kind === 'manual' ? 720 : kind === 'contact' ? 540 : 560,
-    minWidth: 480,
+    // Logowanie (ADR-018): małe okno z formularzem i widokiem CAPTCHA pod nim.
+    width: kind === 'manual' ? 1040 : kind === 'login' ? 420 : 640,
+    height: kind === 'manual' ? 720 : kind === 'contact' ? 540 : kind === 'login' ? 460 : 560,
+    minWidth: kind === 'login' ? 380 : 480,
     minHeight: 400,
     backgroundColor: '#050914',
     title: config.productName,
@@ -110,7 +91,9 @@ function openToolWindow(kind: ToolWindow, lang: string) {
   toolWindows.set(kind, win);
   win.on('closed', () => toolWindows.delete(kind));
   win.once('ready-to-show', () => win.show());
-  void win.loadURL(`${APP_ORIGIN}/index.html?lang=${['pl', 'en', 'uk'].includes(lang) ? lang : 'pl'}#/okno/${kind}`);
+  const l = ['pl', 'en', 'uk'].includes(lang) ? lang : 'pl';
+  if (kind === 'login') attachCaptcha(win, siteUrl, l, nativeTheme.shouldUseDarkColors ? 'dark' : 'light');
+  void win.loadURL(`${APP_ORIGIN}/index.html?lang=${l}#/okno/${kind}`);
 }
 
 app.on('web-contents-created', (_event, contents) => {
@@ -164,8 +147,9 @@ void app.whenReady().then(() => {
     if (!(TOOL_WINDOWS as readonly string[]).includes(String(kind))) throw new Error('Nieznane okno');
     openToolWindow(kind as ToolWindow, String(lang || 'pl'));
   });
-  ipcMain.handle('auth:browser-login', (_e, lang: unknown) => browserLogin(String(lang || 'pl')));
-  ipcMain.handle('auth:browser-cancel', () => { pending?.cancel(); });
+  ipcMain.handle('auth:login', (e, login: unknown, password: unknown) => passwordLogin(e.sender, apiUrl, login, password));
+  ipcMain.handle('login:place', (e, rect: unknown) => placeCaptcha(e.sender, rect));
+  ipcMain.handle('login:captcha-state', e => captchaReady(e.sender));
   ipcMain.handle('app:info', () => ({channel: config.channel, version: app.getVersion(), platform: process.platform}));
   createWindow();
   app.on('activate', () => {

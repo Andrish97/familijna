@@ -187,16 +187,13 @@ test('okno kontaktu: zgłoszenie z CAPTCHA, numer i potwierdzenie mailem', async
   expect(sent[0]?.body).toMatchObject({email: 'anna@example.com', subject: 'Pytanie', lang: 'pl', captcha_token: 'tok'});
 });
 
-test('logowanie dla aplikacji desktopowej: sesja wraca na 127.0.0.1 i nie zostaje w przeglądarce', async ({page}) => {
+test('strona widżetu CAPTCHA dla okna logowania desktopu (ADR-018): token tylko we fragmencie adresu', async ({page}) => {
   await backend(page);
-  const state = 'S'.repeat(43);
-  let back = '';
-  await page.route('http://127.0.0.1:40123/**', r => { back = r.request().url(); return r.fulfill({contentType: 'text/html', body: '<p>ok</p>'}); });
-  await page.goto(`/login/?desktop=40123&state=${state}&lang=pl`);
-  await page.getByTestId('login-name').fill('jan');
-  await page.getByTestId('password').fill('Dobre-haslo-1');
-  await page.getByTestId('submit').click();
-  await expect.poll(() => back).toContain(`http://127.0.0.1:40123/callback?state=${state}`);
-  expect(page.url()).toContain('#refresh_token=rt');
-  expect(await page.evaluate(() => localStorage.getItem('verseon.session'))).toBeNull();
+  await page.goto('/pl/desktop-captcha/?action=login&theme=light');
+  await expect(page.getByTestId('desktop-captcha')).toBeAttached();
+  await expect(page).toHaveURL(/\/pl\/desktop-captcha\/\?action=login&theme=light#token=tok$/);
+  const ts = await page.evaluate(() => (window as unknown as {__ts: {action: string; theme: string}[]}).__ts);
+  expect(ts.at(-1)).toMatchObject({action: 'login', theme: 'light'});
+  // Bez paska, stopki i przycisków strony.
+  await expect(page.locator('.topbar, footer, button')).toHaveCount(0);
 });

@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 7: logowanie w desktopie (ADR-018)
+
+W Ustawieniach desktopu sekcja „Konto”: „Zaloguj się” otwiera małe natywne okno z formularzem, pod którym proces główny kładzie `WebContentsView` ze stroną `/xx/desktop-captcha/` (sam widżet Turnstile, osobna sesja w pamięci, bez mostu). Token idzie tylko fragmentem adresu do procesu głównego, który sprawdza źródło (`captchaToken` w core), woła funkcję logowania i zużywa token przy jednej próbie. Interfejs dostaje tylko stan „gotowe”. Po zalogowaniu zajęcie konta i zamknięcie okna. Pętla zwrotna z ADR-011 (`loopback.ts`, `?desktop=` na stronie logowania) usunięta. Testy: Vitest 127/127, e2e web i strona 42/42 (nowy test strony widżetu, 8 powtórzeń), smoke Electrona 7/7 (nowy: okno, widok bez mostu, jednorazowy token, zapis sesji z atrapą strony i funkcji), budżet. Zrzuty okna logowania i ustawień desktopu obejrzane. Otwarte: próba z prawdziwym widżetem (staging za Access).
+
 ## 2026-12-18 · VO-022 · krok 6.4: strona „Podłącz”
 
 Zalążek strony `/xx/connect/` według ADR-017 i „Podłącz urządzenie” z poprzedniego projektu (rewizja eeb2337f): jedno pole na 6-cyfrowy kod, link `?k=`, potwierdzenie w oknie, kafelki „Ekran” i „Pilot”, na telefonie i tablecie „Skanuj QR” (BarcodeDetector, na iOS `jsqr` pobierany przy skanowaniu, bez aparatu zdjęcie). Strona działa na telefonie bez blokady, „Podłącz” na pasku stron, rozdział instrukcji 5. Kody testowe i limit prób w przeglądarce do czasu funkcji serwera. Worker i `_headers` z `camera=(self)`. Budżet: osobny próg 50 kB dla bibliotek pobieranych po czynności (jsQR 46,6 kB gzip). Zrzuty `connect`, `connect-error`, `connect-done` i `home` w trzech językach, komputer i telefon, obejrzane. Testy: e2e web i strona 42/42 (nowy `connect.spec.ts`, 8 powtórzeń), Vitest 127/127.

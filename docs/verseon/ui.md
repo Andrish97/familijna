@@ -54,7 +54,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `.drawer` (szuflada układu) | Spis lub panel, który na wąskim ekranie się chowa | Na komputerze stoi w układzie, ≤ 980 px wysuwa się z lewej |
 | `TooltipLayer` | Podpowiedzi z `title` | Raz na aplikację |
 | `.qr-scan` | Skaner kodu QR na telefonie i tablecie (strona „Podłącz”) | Obraz z aparatu na całym ekranie, X w rogu (`.qr-scan-close`) w strefie bezpiecznej |
-| Okna natywne (desktop) | Ustawienia, dokumenty (instrukcja, polityka, regulamin), kontakt | `bridge.openWindow(rodzaj)`: osobne okno systemu z jego przyciskami i X, nasz tytuł na pasku; ta sama treść co `Modal` w web. Krótkie potwierdzenia (`useDialogs`) zostają oknami w oknie, jak systemowe arkusze potwierdzeń |
+| Okna natywne (desktop) | Ustawienia, dokumenty (instrukcja, polityka, regulamin), kontakt, logowanie (małe okno z widokiem CAPTCHA pod formularzem, ADR-018) | `bridge.openWindow(rodzaj)`: osobne okno systemu z jego przyciskami i X, nasz tytuł na pasku; ta sama treść co `Modal` w web. Krótkie potwierdzenia (`useDialogs`) zostają oknami w oknie, jak systemowe arkusze potwierdzeń |
 
 ## Dokumenty
 

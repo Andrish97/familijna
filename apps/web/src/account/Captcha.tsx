@@ -29,10 +29,11 @@ function load(): Promise<Turnstile> {
 
 export type CaptchaHandle = {reset: () => void};
 
-export const Captcha = forwardRef<CaptchaHandle, {action: string; onToken: (token: string) => void; testId?: string}>(
-  function Captcha({action, onToken, testId}, ref) {
+export const Captcha = forwardRef<CaptchaHandle, {action: string; onToken: (token: string) => void; testId?: string; theme?: 'light' | 'dark'; appearance?: 'always' | 'interaction-only'}>(
+  function Captcha({action, onToken, testId, theme: forced, appearance = 'interaction-only'}, ref) {
     const {lang} = useI18n();
-    const {theme} = useTheme();
+    const ui = useTheme().theme;
+    const theme = forced ?? ui;
     const box = useRef<HTMLDivElement>(null);
     const id = useRef<string | null>(null);
     const cb = useRef(onToken);
@@ -46,7 +47,7 @@ export const Captcha = forwardRef<CaptchaHandle, {action: string; onToken: (toke
       load().then(t => {
         if (!alive || !box.current) return;
         id.current = t.render(box.current, {
-          sitekey: config().turnstileSiteKey, action, language: lang, theme, appearance: 'interaction-only',
+          sitekey: config().turnstileSiteKey, action, language: lang, theme, appearance,
           callback: (token: string) => cb.current(token),
           'expired-callback': () => cb.current(''),
           'error-callback': () => cb.current(''),
@@ -58,6 +59,6 @@ export const Captcha = forwardRef<CaptchaHandle, {action: string; onToken: (toke
         if (id.current) window.turnstile?.remove(id.current);
         id.current = null;
       };
-    }, [action, lang, theme]);
+    }, [action, lang, theme, appearance]);
     return <div ref={box} className="contact-captcha" data-testid={testId} />;
   });

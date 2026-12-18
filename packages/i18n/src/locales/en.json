@@ -229,10 +229,6 @@
   "contact.sent": "Request {ticket} saved. We sent a confirmation to {email}.",
   "contact.sentNoMail": "Request {ticket} saved. We could not send a confirmation, but we will reply to the given address.",
   "contact.signedInAs": "We will reply to your account address: {email}.",
-  "auth.desktop.intro": "Sign-in opens in your browser. After signing in, return to the app.",
-  "auth.desktop.open": "Sign in with browser",
-  "auth.desktop.waiting": "Waiting for sign-in in the browser…",
-  "auth.desktop.handoff": "Signed in. Handing over to the VerseOn app…",
   "auth.err.login_timeout": "Sign-in timed out. Please try again.",
   "auth.err.login_cancelled": "Sign-in cancelled.",
   "auth.err.login_busy": "Browser sign-in is already in progress.",
@@ -581,5 +577,10 @@
   "connect.scan.noQr": "No QR code found in the photo.",
   "connect.scan.foreign": "This QR code does not lead to the VerseOn “Connect” page.",
   "manual.connect.title": "5. Connecting screens and remotes",
-  "manual.connect.body": "You connect a screen (TV, projector, second computer) and a remote (phone, tablet) without an account on the “Connect device” page.\n\n- Enter the 6-digit code from the app or scan the QR code. A link with the code opens the page right away.\n- The code decides the device type: a screen shows the presentation, a remote only the allowed actions.\n- The code is valid for a few minutes. The operator can change it or disconnect the device at any time.\n- On a phone you can add the page to the home screen like an app."
+  "manual.connect.body": "You connect a screen (TV, projector, second computer) and a remote (phone, tablet) without an account on the “Connect device” page.\n\n- Enter the 6-digit code from the app or scan the QR code. A link with the code opens the page right away.\n- The code decides the device type: a screen shows the presentation, a remote only the allowed actions.\n- The code is valid for a few minutes. The operator can change it or disconnect the device at any time.\n- On a phone you can add the page to the home screen like an app.",
+  "auth.desktop.showPassword": "Show password",
+  "auth.desktop.signup": "No account yet?",
+  "auth.desktop.reset": "Forgot your password?",
+  "account.desktop.signedIn": "You are signed in to this app.",
+  "account.desktop.signedOut": "The app works without an account. Sign in to use online services."
 }

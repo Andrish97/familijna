@@ -7,7 +7,7 @@
 export const SITE_LANGS = ['pl', 'en', 'uk'] as const;
 export type SiteLang = (typeof SITE_LANGS)[number];
 
-export type PageId = 'home' | 'app' | 'login' | 'loginConfirm' | 'loginReset' | 'account' | 'manual' | 'privacy' | 'terms' | 'connect';
+export type PageId = 'home' | 'app' | 'login' | 'loginConfirm' | 'loginReset' | 'account' | 'manual' | 'privacy' | 'terms' | 'connect' | 'desktopCaptcha';
 export interface PageSpec {
   /** Adres bez tagu języka, zawsze z końcowym „/”. */
   path: string;
@@ -34,6 +34,8 @@ export const PAGES: Record<PageId, PageSpec> = {
   terms: {path: '/terms/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'privacy', 'connect']},
   // Podłączanie ekranów i pilotów kodem albo linkiem (ADR-017): bez konta, działa także na telefonie.
   connect: {path: '/connect/', parent: 'home', from: ['home', 'manual', 'privacy', 'terms'], manual: 'connect'},
+  // Sam widżet CAPTCHA dla okna logowania aplikacji desktopowej (ADR-018): bez paska i stopki, nie jest celem powrotu.
+  desktopCaptcha: {path: '/desktop-captcha/', parent: null, from: []},
 };
 
 /** Dawne i skrócone adresy (bez tagu języka) → strona. Zostają na stałe, żeby stare linki działały. */

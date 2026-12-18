@@ -1,25 +1,55 @@
 import {test, expect, _electron as electron, type ElectronApplication} from '@playwright/test';
 import {existsSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {createServer, type Server} from 'node:http';
+import type {AddressInfo} from 'node:net';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
 const appDir = resolve(__dirname, '../../apps/desktop');
 let app: ElectronApplication;
 let userData: string;
+// Atrapa strony kanału (sam widżet CAPTCHA wydaje token we fragmencie adresu) i funkcji logowania (ADR-018).
+const CAPTCHA_TOKEN = 'TEST.captcha-token_123';
+const logins: Record<string, unknown>[] = [];
+let fake: Server;
+let origin = '';
 
 test.beforeAll(async () => {
+  fake = createServer((req, res) => {
+    if (req.url?.startsWith('/pl/desktop-captcha/')) {
+      res.writeHead(200, {'Content-Type': 'text/html'});
+      res.end(`<!doctype html><body><script>setTimeout(() => location.replace('#token=${CAPTCHA_TOKEN}'), 50)</script></body>`);
+      return;
+    }
+    if (req.method === 'POST' && req.url === '/functions/v1/auth/login') {
+      let body = '';
+      req.on('data', c => { body += c; });
+      req.on('end', () => {
+        const b = JSON.parse(body) as {password?: string; captcha_token?: string};
+        logins.push(b);
+        const ok = b.captcha_token === CAPTCHA_TOKEN && b.password === 'Dobre-haslo-1';
+        res.writeHead(ok ? 200 : 400, {'Content-Type': 'application/json'});
+        res.end(JSON.stringify(ok ? {ok: true, session: {access_token: 'at', refresh_token: 'rt', expires_in: 3600}} : {ok: false, error: 'invalid_credentials'}));
+      });
+      return;
+    }
+    res.writeHead(404).end();
+  });
+  await new Promise<void>(r => fake.listen(0, '127.0.0.1', r));
+  origin = `http://127.0.0.1:${(fake.address() as AddressInfo).port}`;
   userData = mkdtempSync(join(tmpdir(), 'verseon-e2e-'));
   // VERSEON_APP_PATH: rozpakowana paczka z electron-builder --dir; domyślnie dist z buildu.
   const packaged = process.env.VERSEON_APP_PATH;
   // --lang ustala język interfejsu niezależnie od systemu maszyny testowej.
   app = await electron.launch({
     ...(packaged ? {executablePath: packaged, args: ['--lang=pl-PL']} : {args: [appDir, '--lang=pl-PL']}),
-    env: {...process.env, VERSEON_USER_DATA: userData},
+    env: {...process.env, VERSEON_USER_DATA: userData, VERSEON_TEST_SITE: origin, VERSEON_TEST_API: origin},
   });
 });
 
 test.afterAll(async () => {
   await app?.close();
+  fake?.close();
   rmSync(userData, {recursive: true, force: true});
 });
 
@@ -71,7 +101,7 @@ test('preload udostępnia ekrany i wersję', async () => {
   const displays = await win.evaluate(() => window.verseon!.displays());
   expect(displays.length).toBeGreaterThan(0);
   expect(displays.filter(d => d.primary)).toHaveLength(1);
-  expect(await win.evaluate(() => [typeof window.verseon!.login, typeof window.verseon!.cancelLogin])).toEqual(['function', 'function']);
+  expect(await win.evaluate(() => [typeof window.verseon!.login, typeof window.verseon!.placeCaptcha, typeof window.verseon!.onCaptcha])).toEqual(['function', 'function', 'function']);
 });
 
 test('blokuje nawigację poza aplikację i ścieżki spoza paczki', async () => {
@@ -102,11 +132,42 @@ test('lokalna baza: plan zostaje po ponownym uruchomieniu, bez sieci i konta (AD
   const packaged = process.env.VERSEON_APP_PATH;
   app = await electron.launch({
     ...(packaged ? {executablePath: packaged, args: ['--lang=pl-PL']} : {args: [appDir, '--lang=pl-PL']}),
-    env: {...process.env, VERSEON_USER_DATA: userData},
+    env: {...process.env, VERSEON_USER_DATA: userData, VERSEON_TEST_SITE: origin, VERSEON_TEST_API: origin},
   });
   const again = await app.firstWindow();
   expect(await again.evaluate(() => window.verseon!.plans.list(false))).toEqual([plan]);
   expect(existsSync(join(userData, 'database', 'workspace.sqlite'))).toBe(true);
   await expect.poll(() => existsSync(part)).toBe(false);
   for (const d of ['assets/media', 'assets/view-assets', 'assets/protected', 'cache', 'temp', 'backups']) expect(existsSync(join(userData, d))).toBe(true);
+});
+
+test('logowanie w małym oknie: widok CAPTCHA bez mostu, token tylko w procesie głównym (ADR-018)', async () => {
+  const win = await app.firstWindow();
+  const [settings] = await Promise.all([app.waitForEvent('window'), win.getByTestId('settings-open').click()]);
+  await expect(settings.getByTestId('desktop-account-state')).toContainText('bez konta');
+  await settings.screenshot({path: 'tests/test-results/desktop-ustawienia.png'});
+  const [login] = await Promise.all([app.waitForEvent('window', {predicate: p => p.url().includes('#/okno/login')}), settings.getByTestId('desktop-login-open').click()]);
+  await expect(login.getByTestId('desktop-login')).toBeVisible();
+  await expect(login.getByTestId('captcha-slot')).toHaveAttribute('data-ready', 'true');
+  // Widok strony: bez mostu verseon, w miejscu pola pod formularzem; interfejs nie zna tokenu.
+  const view = await app.evaluate(async ({webContents}) => {
+    const wc = webContents.getAllWebContents().find(w => w.getURL().includes('/desktop-captcha/'))!;
+    return {bridge: await wc.executeJavaScript('typeof window.verseon'), url: wc.getURL()};
+  });
+  expect(view.bridge).toBe('undefined');
+  expect(view.url).toContain('/pl/desktop-captcha/?action=login');
+  expect(await login.content()).not.toContain(CAPTCHA_TOKEN);
+  await login.getByTestId('login-name').fill('jan');
+  await login.getByTestId('password').fill('złe');
+  await login.getByTestId('submit').click();
+  await expect(login.getByTestId('auth-error')).not.toBeEmpty();
+  // Token jest jednorazowy: widok wydaje nowy, dopiero wtedy druga próba.
+  await expect(login.getByTestId('captcha-slot')).toHaveAttribute('data-ready', 'true');
+  await login.getByTestId('password').fill('Dobre-haslo-1');
+  await login.getByTestId('submit').click();
+  await expect.poll(() => login.evaluate(() => localStorage.getItem('verseon.session'))).toContain('"access_token":"at"');
+  expect(logins.map(l => l.captcha_token)).toEqual([CAPTCHA_TOKEN, CAPTCHA_TOKEN]);
+  await login.screenshot({path: 'tests/test-results/desktop-logowanie.png'});
+  if (!login.isClosed()) await login.close();
+  await settings.close();
 });

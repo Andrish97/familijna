@@ -11,6 +11,7 @@ import {PAGES, SAMPLE_OUTPUTS, columnOutputs, type AppInfo, type DisplayInfo} fr
 import type {MessageKey} from '@verseon/i18n';
 import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, OutputCard, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n, useStoredWidth} from '@verseon/shared-ui';
 import {currentChannel} from '../account/api';
+import {DesktopAccount, DesktopLoginWindow} from '../account/DesktopLogin';
 import {desktop} from '../env';
 import {Gallery} from '../Gallery';
 import {AppDocDialog, DocWindowBody, DownloadMenu, SupportButton, type Doc} from '../site/Site';
@@ -263,10 +264,11 @@ function SettingsBody({onClose}: {onClose: () => void}) {
       <h3 className="section-title">{t('ws.settings.look')}</h3>
       <div className="cluster"><ThemeSwitcher /><LangSwitcher /></div>
       <h3 className="section-title">{t('account.title')}</h3>
-      <div className="cluster">
-        {!bridge && <a className="btn sm" href={nav.link('account')} data-testid="account-link"><Icon name="person" /><span>{t('account.title')}</span></a>}
-        {!bridge && <a className="btn sm" href="#/ui" onClick={onClose} data-testid="gallery-open"><Icon name="categories" /><span>{t('gallery.open')}</span></a>}
-      </div>
+      {bridge && <DesktopAccount />}
+      {!bridge && <div className="cluster">
+        <a className="btn sm" href={nav.link('account')} data-testid="account-link"><Icon name="person" /><span>{t('account.title')}</span></a>
+        <a className="btn sm" href="#/ui" onClick={onClose} data-testid="gallery-open"><Icon name="categories" /><span>{t('gallery.open')}</span></a>
+      </div>}
       <h3 className="section-title">{t('support.title')}</h3>
       <p className="hint">{t('support.text')}</p>
       <div className="cluster"><SupportButton /></div>
@@ -282,7 +284,7 @@ export function ToolWindowPage({kind}: {kind: string}) {
   const {t} = useI18n();
   const bridge = desktop();
   useEffect(() => { if (bridge) document.documentElement.dataset.desktop = bridge.platform; }, [bridge]);
-  const title = kind === 'manual' ? t('doc.switch') : kind === 'contact' ? t('contact.title') : t('app.settings');
+  const title = kind === 'manual' ? t('doc.switch') : kind === 'contact' ? t('contact.title') : kind === 'login' ? t('auth.login.title') : t('app.settings');
   useEffect(() => { document.title = `${title} · VerseOn`; }, [title]);
   return (
     <>
@@ -290,6 +292,7 @@ export function ToolWindowPage({kind}: {kind: string}) {
       <main className="wrap ws-full tool-window" data-testid={`tool-window-${kind}`}>
         {kind === 'manual' ? <DocWindowBody doc="manual" chapter={PAGES.app.manual} />
           : kind === 'contact' ? <ContactDialog open inline onClose={() => window.close()} />
+          : kind === 'login' ? <DesktopLoginWindow />
           : <SettingsBody onClose={() => window.close()} />}
       </main>
     </>

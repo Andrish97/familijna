@@ -79,6 +79,13 @@
   .connect-form > .field { margin: 0; }
   .connect-row { display: flex; gap: 10px; }
   .connect-row > .inp { flex: 1 1 auto; min-width: 0; width: 100%; }
+  /* Strona samego widżetu CAPTCHA (ADR-018): przezroczysta, widżet w lewym górnym rogu widoku okna logowania. */
+  html.captcha-only, html.captcha-only body, html.captcha-only #root { background: transparent; min-height: 0; }
+  .captcha-only-main { margin: 0; padding: 0; }
+  /* Okno logowania w desktopie: formularz w jednej kolumnie, miejsce na widok CAPTCHA (300 × 65) pod polami. */
+  .desktop-login { display: grid; gap: 10px; }
+  .desktop-login > .field, .desktop-login > .hint, .desktop-login .callout { margin: 0; }
+  .desktop-captcha-slot { width: 300px; height: 65px; justify-self: center; }
   @media (min-width: 720px) {
     .connect-grid { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
   }

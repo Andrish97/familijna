@@ -64,10 +64,15 @@ export interface DesktopBridge {
   platform: string;
   info(): Promise<AppInfo>;
   displays(): Promise<DisplayInfo[]>;
-  /** Logowanie przez stronę w przeglądarce systemowej (127.0.0.1, RFC 8252). Zwraca nową sesję GoTrue. */
-  login(lang: string): Promise<DesktopLoginResult>;
-  /** Anuluje trwające logowanie w przeglądarce. */
-  cancelLogin(): Promise<void>;
+  /**
+   * Logowanie w małym oknie (ADR-018): proces główny woła funkcję logowania kanału z tokenem CAPTCHA z widoku strony.
+   * Token nie trafia do interfejsu; po każdej próbie widok wydaje nowy.
+   */
+  login(login: string, password: string): Promise<DesktopLoginResult>;
+  /** Miejsce widoku CAPTCHA w oknie logowania (piksele CSS od lewego górnego rogu treści). */
+  placeCaptcha(rect: {x: number; y: number; width: number; height: number}): Promise<void>;
+  /** Stan CAPTCHA w oknie logowania: gotowa (jest token) albo nie. Zwraca funkcję wypisania. */
+  onCaptcha(listener: (ready: boolean) => void): () => void;
   /** Okno narzędziowe (ustawienia, instrukcja) jako natywne okno systemowe nad głównym (ADR-014). */
   openWindow(kind: ToolWindow, lang: string): Promise<void>;
   /** Lokalne dane (§16.1): wersja schematu bazy SQLite w katalogu danych aplikacji. */
@@ -80,12 +85,24 @@ export interface DesktopBridge {
   };
 }
 
-export const TOOL_WINDOWS = ['settings', 'manual', 'contact'] as const;
+export const TOOL_WINDOWS = ['settings', 'manual', 'contact', 'login'] as const;
 export type ToolWindow = (typeof TOOL_WINDOWS)[number];
 
 export type DesktopLoginResult =
   | {ok: true; session: {access_token: string; refresh_token: string; expires_in?: number; expires_at?: number}}
-  | {ok: false; error: 'login_timeout' | 'login_cancelled' | 'login_busy' | 'network' | 'invalid_session'};
+  | {ok: false; error: string};
+
+/**
+ * Wąski kanał tokenu CAPTCHA (ADR-018): strona `/xx/desktop-captcha/` kanału po wydaniu tokenu zmienia tylko fragment
+ * adresu (`#token=…`). Token liczy się tylko ze źródła strony kanału i z tej ścieżki; inaczej null.
+ */
+export function captchaToken(url: string, siteOrigin: string): string | null {
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  if (u.origin !== siteOrigin || !/^\/(?:pl|en|uk)\/desktop-captcha\/$/.test(u.pathname)) return null;
+  const token = new URLSearchParams(u.hash.slice(1)).get('token');
+  return token && /^[A-Za-z0-9._-]{10,4096}$/.test(token) ? token : null;
+}
 
 export * from './nav';
 export * from './songs';

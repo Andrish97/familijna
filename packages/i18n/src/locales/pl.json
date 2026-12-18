@@ -229,10 +229,6 @@
   "contact.sent": "Zgłoszenie {ticket} zapisane. Potwierdzenie wysłaliśmy na {email}.",
   "contact.sentNoMail": "Zgłoszenie {ticket} zapisane. Potwierdzenia nie udało się wysłać, ale odpowiemy na podany adres.",
   "contact.signedInAs": "Odpowiemy na adres konta: {email}.",
-  "auth.desktop.intro": "Logowanie otworzy się w przeglądarce. Po zalogowaniu wróć do aplikacji.",
-  "auth.desktop.open": "Zaloguj w przeglądarce",
-  "auth.desktop.waiting": "Czekam na logowanie w przeglądarce…",
-  "auth.desktop.handoff": "Zalogowano. Przekazuję logowanie do aplikacji VerseOn…",
   "auth.err.login_timeout": "Minął czas na logowanie. Spróbuj ponownie.",
   "auth.err.login_cancelled": "Logowanie anulowane.",
   "auth.err.login_busy": "Logowanie w przeglądarce już trwa.",
@@ -581,5 +577,10 @@
   "connect.scan.noQr": "Nie znaleziono kodu QR na zdjęciu.",
   "connect.scan.foreign": "Ten kod QR nie prowadzi do strony „Podłącz” VerseOn.",
   "manual.connect.title": "5. Podłączanie ekranów i pilotów",
-  "manual.connect.body": "Ekran (telewizor, projektor, drugi komputer) i pilot (telefon, tablet) podłączysz bez konta na stronie „Podłącz urządzenie”.\n\n- Wpisz 6 cyfr kodu z aplikacji albo zeskanuj kod QR. Link z kodem otwiera stronę od razu.\n- Typ urządzenia wynika z kodu: ekran pokazuje prezentację, pilot tylko dozwolone czynności.\n- Kod jest ważny kilka minut. Operator może go zmienić albo odłączyć urządzenie w każdej chwili.\n- Na telefonie stronę dodasz do ekranu początkowego jak aplikację."
+  "manual.connect.body": "Ekran (telewizor, projektor, drugi komputer) i pilot (telefon, tablet) podłączysz bez konta na stronie „Podłącz urządzenie”.\n\n- Wpisz 6 cyfr kodu z aplikacji albo zeskanuj kod QR. Link z kodem otwiera stronę od razu.\n- Typ urządzenia wynika z kodu: ekran pokazuje prezentację, pilot tylko dozwolone czynności.\n- Kod jest ważny kilka minut. Operator może go zmienić albo odłączyć urządzenie w każdej chwili.\n- Na telefonie stronę dodasz do ekranu początkowego jak aplikację.",
+  "auth.desktop.showPassword": "Pokaż hasło",
+  "auth.desktop.signup": "Nie masz konta?",
+  "auth.desktop.reset": "Nie pamiętasz hasła?",
+  "account.desktop.signedIn": "Jesteś zalogowany w tej aplikacji.",
+  "account.desktop.signedOut": "Aplikacja działa bez konta. Zaloguj się, żeby korzystać z usług sieciowych."
 }

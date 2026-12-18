@@ -19,6 +19,8 @@ Aplikacja desktopowa potrzebuje sesji konta. Logowanie hasłem przechodzi przez 
 - **Logowanie.** Formularz oddaje dane procesowi głównemu (IPC), który woła `/functions/v1/auth/login` kanału z tokenem i zapisuje sesję tak jak dziś (proces główny, ADR-010: konto zajmuje `desktop`, przy zajętym koncie to samo okno „przejąć?” co w web). Hasło nie trafia do widoku strony ani do logów.
 - **Koszt.** Nowa minimalna strona w mapie stron Workera (ADR-014), okno logowania w desktopie, obsługa widoku i kanału w procesie głównym. Kod ADR-011 (`loopback.ts`) zostaje usunięty po wdrożeniu tej decyzji.
 
+**Wykonanie (2026-12-18):** okno, widok, kanał i logowanie zrobione według decyzji; `loopback.ts` i ścieżka `?desktop=` strony logowania usunięte. Szczegóły w [silnikach](../silniki.md). Widżet na stronie widoku jest zawsze widoczny (`appearance: always`), żeby miejsce pod formularzem nie było puste. Otwarte: próba na stagingu. Strona i API stagingu stoją za Access, więc wersja testowa aplikacji potrzebuje wyjątku Access dla `/xx/desktop-captcha/` i funkcji logowania albo próby od razu na produkcji przez właściciela. Rozrost widoku przy większym wyzwaniu Cloudflare sprawdzimy w tej próbie.
+
 ## Weryfikacja i powrót do tematu
 Testy: jednostkowe kanału (zły źródłowy host, brak tokenu, token odczytany raz), e2e strony `desktop-captcha` z testowym kluczem Turnstile (`1x00000000000000000000AA`), smoke Electrona (okno, widok bez mostu, logowanie z atrapą funkcji), próba na stagingu z prawdziwym widżetem (staging przyjmuje testowy token dla automatów). Ręcznie właściciel: logowanie na Windows, macOS i Linux.
 

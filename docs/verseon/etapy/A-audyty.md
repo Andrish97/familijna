@@ -27,7 +27,7 @@ Decyzje: **zostaw** (używamy bez zmian), **dostosuj** (zostaje po zmianie) albo
 | `packages/core` (kanały, most desktopu) | brak | kod własny | `index.test.ts` | zostaw |
 | `packages/fonts` (55 krojów Makietki) | @fontsource przy odtwarzaniu | OFL 1.1, Roboto Slab Apache 2.0 | test licencji | zostaw. Kroje widoków (D) z tej listy |
 | `apps/web` (strony kont, kontakt) | React, Vite 8.4 | MIT | e2e kont i kontaktu, zrzuty | zostaw |
-| `apps/desktop` (Electron 45.7, protokół `app://`, podpis aktualizacji, logowanie przez przeglądarkę) | electron-builder 26.18, esbuild 0.28 | MIT | smoke Electrona na 3 systemach, `protocol.test.ts`, `signature.test.ts`, `loopback.test.ts` | zostaw. Okna wyjść i media mierzy A5 |
+| `apps/desktop` (Electron 45.7, protokół `app://`, podpis aktualizacji, logowanie w małym oknie z CAPTCHA strony, ADR-018) | electron-builder 26.18, esbuild 0.28 | MIT | smoke Electrona na 3 systemach, `protocol.test.ts`, `signature.test.ts` (dawny `loopback.test.ts` usunięty z ADR-018) | zostaw. Okna wyjść i media mierzy A5 |
 | `infra/migrate.py` i migracje 0001–0004 | Python 3, psql | kod własny | `test_migrate.py` na czystym Postgresie w CI | zostaw |
 | `tests/` (Vitest 5.1, Playwright 1.63, zrzuty, staging) | — | MIT, Apache 2.0 | sam jest testem | zostaw |
 

@@ -7,8 +7,15 @@ const bridge: DesktopBridge = {
   platform: process.platform,
   info: () => ipcRenderer.invoke('app:info') as Promise<AppInfo>,
   displays: () => ipcRenderer.invoke('displays:list') as Promise<DisplayInfo[]>,
-  login: (lang: string) => ipcRenderer.invoke('auth:browser-login', lang) as Promise<DesktopLoginResult>,
-  cancelLogin: () => ipcRenderer.invoke('auth:browser-cancel') as Promise<void>,
+  login: (login: string, password: string) => ipcRenderer.invoke('auth:login', String(login), String(password)) as Promise<DesktopLoginResult>,
+  placeCaptcha: rect => ipcRenderer.invoke('login:place', {x: Number(rect.x), y: Number(rect.y), width: Number(rect.width), height: Number(rect.height)}) as Promise<void>,
+  onCaptcha: listener => {
+    const handler = (_e: unknown, ready: unknown) => listener(ready === true);
+    ipcRenderer.on('login:captcha', handler);
+    // Widok mógł wydać token, zanim okno zaczęło słuchać: bieżący stan od razu.
+    void ipcRenderer.invoke('login:captcha-state').then(ready => listener(ready === true));
+    return () => { ipcRenderer.removeListener('login:captcha', handler); };
+  },
   openWindow: (kind: ToolWindow, lang: string) => ipcRenderer.invoke('window:open', String(kind), String(lang)) as Promise<void>,
   data: () => ipcRenderer.invoke('data:info') as Promise<{schemaVersion: number}>,
   plans: {
