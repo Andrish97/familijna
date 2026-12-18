@@ -39,7 +39,7 @@ export function MailSettingsTab() {
   if (!data) return <EmptyState>{t('admin.loading')}</EmptyState>;
   return (
     <div className="admin-settings" data-testid="mail-settings">
-      <section className="admin-section">
+      <section className="card card--inset">
         <div className="admin-section-head">
           <h2>{t('admin.providers.title')}</h2>
           <span className="hint">{t('admin.providers.hint')}</span>
@@ -73,7 +73,7 @@ export function MailSettingsTab() {
           })}
         </ol>
       </section>
-      <section className="admin-section">
+      <section className="card card--inset">
         <div className="admin-section-head">
           <h2>{t('admin.cd.title')}</h2>
           <span className="hint">{t('admin.cd.hint')}</span>

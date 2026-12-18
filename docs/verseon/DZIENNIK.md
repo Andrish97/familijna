@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.5: pasek podzielony jak kolumny
+
+Poprawka po uwadze właściciela: pasek aplikacji też jest podzielony. Części paska mają szerokości kolumn pod nimi, rozdzielniki przechodzą przez pasek do górnej krawędzi (chwytane także w pasku), każda część osobno przechodzi na ikony, a kolumna nie zwęża się poniżej swojej części paska z ikonami (w desktopie z miejscem na przyciski okna). Ustawienia maili wracają do dwóch kart sekcji (właściciel: przy dwóch sekcjach karty są w porządku), zbędne karty dostawców w środku zostały wierszami. Testy: e2e 36/36 (nowe testy 8 powtórzeń), desktop 6/6 ze zrzutem okna, zrzuty paska 1024–1920 px po ukraińsku i po polsku. Staging `d9cd486` (poprzednia wersja kroku) ma zielone testy stagingu.
+
 ## 2026-12-18 · VO-022 · krok 6.5: rozdzielniki, pasek, okna
 
 Według trzeciego przeglądu właściciela. Kolumny aplikacji i skrzynki panelu są płaskie i rozdzielone liniami od paska do dołu okna (`Splitter`): przeciąganie, klawiatura i dwuklik, granice szerokości (środek aplikacji co najmniej 420 px), szerokość zapamiętana. Pomiar paska przeniesiony do `useFitBar`: panel admina też przechodzi na same ikony, gdy napisy się nie mieszczą. Zakładki panelu bez kart, linie sekcji i wierszy do krawędzi okna. Okno w przeglądarce ma nagłówek, treść i przyciski oddzielone liniami; natywne okno desktopu ma przyciski w stopce na dole okna. Linie stopki strony, przełącznika dokumentów i arkusza na telefonie sięgają krawędzi. Nowe zasady w [ui.md](ui.md). Testy: e2e 36/36 (nowy test rozdzielników, 8 powtórzeń), Vitest 75/75, desktop 6/6, zrzuty aplikacji, okien, dokumentów (desktop i telefon, ukraiński) i panelu (1366 i 1000 px) obejrzane.

@@ -110,8 +110,15 @@
   .admin-section { padding: 4px 0 16px; }
   .admin-section + .admin-section { border-top: 1px solid var(--line); padding-top: 16px; }
   /* Sekcja kończąca się listą: linia ostatniego wiersza jest zarazem linią między sekcjami. */
-  .admin-section:has(> .provider-list:last-child) { padding-bottom: 0; }
-  .admin-section:has(> .provider-list:last-child) + .admin-section { border-top: 0; }
+  /* Kilka sekcji (Ustawienia maili): karty z marginesem okna (uwaga właściciela 2026-12-18: przy dwóch sekcjach karty są
+     w porządku). W karcie wiersze list i tabel bez kart, linie od krawędzi do krawędzi karty. */
+  .admin-settings:has(> .card) { gap: 14px; }
+  .admin-settings > .card { margin-inline: var(--pad-l) var(--pad-r); --pad-l: 12px; --pad-r: 12px; }
+  .admin-settings > .card :is(.admin-section-head, .admin-stats) { margin-inline: 0; }
+  .card > :is(.provider-list, .admin-table) { margin-inline: -12px; width: calc(100% + 24px); }
+  .card > :is(.provider-list, .admin-table):last-child { margin-bottom: -12px; }
+  .card > .provider-list > .provider:last-child { border-bottom: 0; }
+  .card > .admin-table tr:last-child td { border-bottom: 0; }
   .admin-section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
   .admin-section-head h2 { margin: 0; font-size: 1.05rem; }
   .admin-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }

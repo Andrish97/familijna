@@ -5,10 +5,10 @@
 //   środek — cztery tryby; w Biblii i Pieśniach dostęp do biblioteki;
 //   prawa  — widoki, kontakt, ustawienia (okno), „?” dokumenty: instrukcja, polityka, regulamin (okno), w web także „Pobierz”.
 // Biblioteka i widoki zastępują całą przestrzeń i mają powrót. W desktopie pasek jest paskiem tytułu okna (ADR-009).
-import {useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {PAGES, type AppInfo, type DisplayInfo} from '@verseon/core';
 import type {MessageKey} from '@verseon/i18n';
-import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, useFitBar, useI18n, useStoredWidth} from '@verseon/shared-ui';
+import {Brand, Drawer, EmptyState, Icon, LangSwitcher, Modal, Splitter, ThemeSwitcher, ToggleGroup, consoleWarning, useI18n, useStoredWidth} from '@verseon/shared-ui';
 import {desktop} from '../env';
 import {Gallery} from '../Gallery';
 import {AppDocDialog, DocWindowBody, DownloadMenu, SupportButton, type Doc} from '../site/Site';
@@ -59,8 +59,15 @@ export function Workspace() {
   const winW = useWindowWidth();
   const wide = winW >= LEFT_INLINE_MIN;
   const inline = wide && state.leftOpen;
-  const [rightW, setRightW] = useStoredWidth('verseon.ws.right', RIGHT.initial, RIGHT.min, Math.min(RIGHT.max, winW - (inline ? LEFT.min : 0) - CENTER_MIN));
-  const [leftW, setLeftW] = useStoredWidth('verseon.ws.left', LEFT.initial, LEFT.min, Math.min(LEFT.max, winW - rightW - CENTER_MIN));
+  // Najmniejsze szerokości kolumn: nie węższe niż ich część paska w wersji z samymi ikonami (mierzone niżej).
+  const [mins, setMins] = useState({l: LEFT.min, c: CENTER_MIN, r: RIGHT.min});
+  const minL = Math.max(LEFT.min, mins.l);
+  const minR = Math.max(RIGHT.min, mins.r);
+  const minC = Math.max(CENTER_MIN, mins.c);
+  const maxR = Math.min(RIGHT.max, winW - (inline ? minL : 0) - minC);
+  const [rightW, setRightW] = useStoredWidth('verseon.ws.right', RIGHT.initial, minR, maxR);
+  const maxL = Math.min(LEFT.max, winW - rightW - minC);
+  const [leftW, setLeftW] = useStoredWidth('verseon.ws.left', LEFT.initial, minL, maxL);
 
   useEffect(() => consoleWarning(lang), [lang]);
   useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* tryb prywatny */ } }, [state]);
@@ -86,10 +93,30 @@ export function Workspace() {
   const leftToggle = () => (wide ? set({leftOpen: !state.leftOpen}) : setDrawer(d => !d));
   const library = state.mode === 'bible' || state.mode === 'songs';
 
-  // Pasek bez nakładania się części (zasada „nic uciętego”): gdy pełne napisy się nie mieszczą, same ikony z podpowiedziami.
-  // Naturalną szerokość mierzymy w trybie pomiaru (data-measure: bez kurczenia i z napisami), zanim przeglądarka narysuje pasek.
+  // Pasek podzielony jak kolumny (uwaga właściciela 2026-12-18): części paska mają szerokości kolumn pod nimi, rozdzielniki
+  // przechodzą przez pasek. Każda część osobno: gdy pełne napisy się nie mieszczą, same ikony z podpowiedziami.
+  // Naturalne szerokości (z napisami i z samymi ikonami) mierzymy w trybie pomiaru, zanim przeglądarka narysuje pasek.
   const bar = useRef<HTMLElement>(null);
-  const compact = useFitBar(bar, [lang, library, screen, gallery]);
+  const [compact, setCompact] = useState({l: false, c: false, r: false});
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const measure = () => {
+      const parts = [...el.querySelectorAll<HTMLElement>(':scope > .ws-bar-part')];
+      const was = parts.map(p => p.hasAttribute('data-compact'));
+      el.setAttribute('data-measure', '');
+      const natural = parts.map(p => { p.removeAttribute('data-compact'); return p.offsetWidth; });
+      const icons = parts.map(p => { p.setAttribute('data-compact', ''); return p.offsetWidth; });
+      el.removeAttribute('data-measure');
+      parts.forEach((p, i) => (was[i] ? p.setAttribute('data-compact', '') : p.removeAttribute('data-compact')));
+      const fits = parts.map((p, i) => natural[i]! <= p.clientWidth + 1);
+      setCompact({l: !fits[0], c: !fits[1], r: !fits[2]});
+      setMins(m => (m.l === icons[0] && m.c === icons[1] && m.r === icons[2] ? m : {l: icons[0] ?? 0, c: icons[1] ?? 0, r: icons[2] ?? 0}));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [lang, library, screen, gallery, inline, leftW, rightW, info]);
 
   if (gallery) {
     return <>
@@ -97,6 +124,11 @@ export function Workspace() {
       <Gallery />
     </>;
   }
+
+  // Jedne wartości dla paska i kolumn: rozdzielnik w pasku i pod nim to ta sama linia (da się chwycić w obu miejscach).
+  const cols = {'--ws-left': inline ? leftW + 'px' : 'max-content', '--ws-right': rightW + 'px'} as CSSProperties;
+  const splitLeft = (id: string) => <Splitter value={leftW} onChange={setLeftW} initial={LEFT.initial} min={minL} max={maxL} label={t('ws.resize.left')} testId={id} />;
+  const splitRight = (id: string) => <Splitter value={rightW} onChange={setRightW} initial={RIGHT.initial} min={minR} max={maxR} side="after" label={t('ws.resize.right')} testId={id} />;
 
   const leftPanel = (
     <div className="ws-panel" data-testid="ws-left">
@@ -106,20 +138,22 @@ export function Workspace() {
 
   return (
     <>
-      <header ref={bar} className="topbar app-topbar ws-bar" data-compact={compact || undefined} data-testid="app-topbar">
-        <div className="ws-bar-part ws-bar-left">
+      <header ref={bar} className="topbar app-topbar ws-bar" data-testid="app-topbar" style={cols}>
+        <div className="ws-bar-part ws-bar-left" data-compact={compact.l || undefined}>
           {bridge?.platform !== 'darwin' && <Brand />}
           <button type="button" className="btn sm" onClick={leftToggle} aria-expanded={inline || drawer} data-testid="left-toggle"
             title={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')} aria-label={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')}><Icon name="drawer" /></button>
           <ToggleGroup size="sm" value={state.left} onChange={v => { set({left: v as 'plan' | 'history'}); if (!wide) setDrawer(true); }} testId="left-tab"
             options={[{value: 'plan', label: t('ws.plan'), icon: 'calendar', title: t('ws.plan')}, {value: 'history', label: t('ws.history'), icon: 'hourglass', title: t('ws.history')}]} />
         </div>
-        <div className="ws-bar-part ws-bar-center">
+        {inline ? splitLeft('split-left-bar') : <span className="ws-bar-line" aria-hidden="true" />}
+        <div className="ws-bar-part ws-bar-center" data-compact={compact.c || undefined}>
           <ToggleGroup size="sm" value={state.mode} onChange={v => { set({mode: v as Mode}); setScreen('work'); }} testId="modes"
             options={MODES.map(m => ({value: m, label: t(`ws.mode.${m}` as MessageKey), icon: MODE_ICON[m], title: t(`ws.mode.${m}` as MessageKey)}))} />
           {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open" title={t('ws.library')} aria-label={t('ws.library')}><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
         </div>
-        <div className="ws-bar-part ws-bar-right">
+        {splitRight('split-right-bar')}
+        <div className="ws-bar-part ws-bar-right" data-compact={compact.r || undefined}>
           <span className="badge" data-testid="channel">{channel}</span>
           {!bridge && <DownloadMenu />}
           <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open" title={t('ws.views')} aria-label={t('ws.views')}><Icon name="display" /><span>{t('ws.views')}</span></button>
@@ -135,17 +169,14 @@ export function Workspace() {
           <EmptyState>{t(screen === 'library' ? (state.mode === 'bible' ? 'ws.library.bible' : 'ws.library.songs') : 'ws.views.empty')}</EmptyState>
         </FullScreen>
       ) : (
-        <main className={'ws-grid' + (inline ? '' : ' ws-grid--no-left')} data-testid="ws-work"
-          style={{'--ws-left': leftW + 'px', '--ws-right': rightW + 'px'} as CSSProperties}>
-          {inline && <>{leftPanel}<Splitter value={leftW} onChange={setLeftW} initial={LEFT.initial} min={LEFT.min} max={Math.min(LEFT.max, winW - rightW - CENTER_MIN)}
-            label={t('ws.resize.left')} testId="split-left" /></>}
+        <main className={'ws-grid' + (inline ? '' : ' ws-grid--no-left')} data-testid="ws-work" style={cols}>
+          {inline && <>{leftPanel}{splitLeft('split-left')}</>}
           <section className="ws-panel ws-center" data-testid="ws-center">
             <h1 className="app-title">{t(`ws.mode.${state.mode}` as MessageKey)}</h1>
             <p className={online ? 'callout callout--ok' : 'callout callout--warn'} data-testid="network">{t(online ? 'status.online' : 'status.offline')}</p>
             <EmptyState>{t('ws.mode.empty')}</EmptyState>
           </section>
-          <Splitter value={rightW} onChange={setRightW} initial={RIGHT.initial} min={RIGHT.min} max={Math.min(RIGHT.max, winW - (inline ? leftW : 0) - CENTER_MIN)}
-            side="after" label={t('ws.resize.right')} testId="split-right" />
+          {splitRight('split-right')}
           <aside className="ws-panel ws-right" data-testid="displays" aria-labelledby="displays-title">
             <h2 id="displays-title" className="section-title">{t('ws.outputs')}</h2>
             {!bridge && <p className="hint">{t('displays.empty')}</p>}

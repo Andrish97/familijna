@@ -75,19 +75,22 @@
 @layer page {
   /* Desktop: pasek aplikacji jest paskiem tytułu okna. Przeciąganie za wolne miejsce, kontrolki klikalne. */
   :root[data-desktop] .app-topbar { -webkit-app-region: drag; app-region: drag; min-height: 40px; }
-  :root[data-desktop] .app-topbar :is(a, button, .ui-select, .badge) { -webkit-app-region: no-drag; app-region: no-drag; }
+  :root[data-desktop] .app-topbar :is(a, button, .ui-select, .badge, .splitter) { -webkit-app-region: no-drag; app-region: no-drag; }
   /* macOS: miejsce na przyciski okna po lewej. Windows i Linux: miejsce na systemowe przyciski po prawej. */
-  :root[data-desktop="darwin"] .app-topbar { padding-left: 80px; }
-  :root[data-desktop]:not([data-desktop="darwin"]) .app-topbar { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px); }
+  :root[data-desktop="darwin"] .app-topbar:not(.ws-bar), :root[data-desktop="darwin"] .ws-bar > .ws-bar-left { padding-left: 80px; }
+  :root[data-desktop]:not([data-desktop="darwin"]) :is(.app-topbar:not(.ws-bar), .ws-bar > .ws-bar-right) { padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px); }
 }
 @layer page {
   /* Przestrzeń robocza (§3.1): pasek w trzech częściach, kolumny plan | tryb | wyjścia. */
-  .ws-bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
-  .ws-bar-part { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  /* Pasek podzielony jak kolumny pod nim: te same szerokości i te same rozdzielniki (od górnej krawędzi okna). */
+  .ws-bar { display: grid; grid-template-columns: var(--ws-left, 280px) 1px minmax(0, 1fr) 1px var(--ws-right, 300px); gap: 0; padding: 0; align-items: stretch; }
+  .ws-bar-part { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; padding: max(6px, env(safe-area-inset-top)) 10px 6px; }
+  .ws-bar-line { width: 1px; background: var(--line); }
   .ws-bar-center { justify-content: center; }
   .ws-bar-right { justify-content: flex-end; }
   /* Za mało miejsca na pełne napisy (mierzone w Workspace): same ikony, napis w podpowiedzi. */
-  .ws-bar[data-compact] :is(.toggle-label, .btn > span) { display: none; }
+  .ws-bar-part[data-compact] :is(.toggle-label, .btn > span) { display: none; }
+  .ws-bar[data-measure] > .ws-bar-part { width: max-content; justify-self: start; overflow: visible; }
   .ws-bar[data-measure] .ws-bar-part > * { flex-shrink: 0; max-width: none; }
   .ws-bar[data-measure] .toggle-item { min-width: max-content; }
   /* Kolumny płaskie, rozdzielone liniami od paska do dołu okna (Splitter); szerokości lewej i prawej z przeciągania. */

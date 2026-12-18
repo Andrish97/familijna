@@ -150,17 +150,23 @@ test('aplikacja bez przeładowań: dokumenty pod „?”, kontakt na pasku, „P
   expect(await page.evaluate(() => (window as unknown as {marker?: number}).marker)).toBe(1);
 });
 
-test('pasek aplikacji bez nakładania się: przy wąskim oknie same ikony z podpowiedziami', async ({page}) => {
+test('pasek aplikacji podzielony jak kolumny: części bez nakładania się, przy wąskim oknie same ikony z podpowiedziami', async ({page}) => {
   await page.addInitScript(SESSION);
   await page.setViewportSize({width: 1024, height: 768});
   await page.goto('/uk/app/');
   const bar = page.getByTestId('app-topbar');
-  await expect(bar).toHaveAttribute('data-compact');
-  const parts = await bar.locator('.ws-bar-part').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right] as [number, number]; }));
+  await expect(bar.locator('.ws-bar-center')).toHaveAttribute('data-compact');
+  const parts = await bar.locator('.ws-bar-part').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right, e.scrollWidth <= e.clientWidth + 1] as [number, number, boolean]; }));
   for (let i = 1; i < parts.length; i++) expect(parts[i]![0]).toBeGreaterThanOrEqual(parts[i - 1]![1] as number);
+  for (const p of parts) expect(p[2]).toBe(true);
   await expect(page.getByTestId('views-open')).toHaveAttribute('aria-label', /.+/);
-  await page.setViewportSize({width: 1600, height: 900});
-  await expect(bar).not.toHaveAttribute('data-compact');
+  await page.setViewportSize({width: 1920, height: 900});
+  await expect(bar.locator('.ws-bar-center')).not.toHaveAttribute('data-compact');
+  // Rozdzielniki w pasku leżą na tej samej linii co rozdzielniki kolumn.
+  const top = (await page.getByTestId('split-right-bar').boundingBox())!;
+  const below = (await page.getByTestId('split-right').boundingBox())!;
+  expect(top.x).toBeCloseTo(below.x, 0);
+  expect(top.y).toBeLessThanOrEqual(1);
 });
 
 test('kolumny: rozdzielnik od paska do dołu, przeciąganie i klawiatura w granicach, szerokość zapamiętana', async ({page}) => {
@@ -180,15 +186,19 @@ test('kolumny: rozdzielnik od paska do dołu, przeciąganie i klawiatura w grani
   await page.mouse.up();
   await expect.poll(async () => (await left.boundingBox())!.width).toBeCloseTo(w0 + 60, -1);
   await split.focus();
+  const min = Number(await split.getAttribute('aria-valuemin'));
+  expect(min).toBeGreaterThanOrEqual(200);
   await page.keyboard.press('End');
-  await expect(split).toHaveAttribute('aria-valuenow', '440');
+  await expect(split).toHaveAttribute('aria-valuenow', await split.getAttribute('aria-valuemax') as string);
   await page.keyboard.press('Home');
-  await expect(split).toHaveAttribute('aria-valuenow', '200');
+  await expect(split).toHaveAttribute('aria-valuenow', String(min));
   await page.keyboard.press('ArrowRight');
   await page.reload();
-  await expect(page.getByTestId('split-left')).toHaveAttribute('aria-valuenow', '216');
-  const right = page.getByTestId('split-right');
+  await expect(page.getByTestId('split-left')).toHaveAttribute('aria-valuenow', String(min + 16));
+  // Ta sama linia chwycona w pasku zmienia tę samą kolumnę.
+  const right = page.getByTestId('split-right-bar');
+  const r0 = Number(await right.getAttribute('aria-valuenow'));
   await right.focus();
   await page.keyboard.press('ArrowLeft');
-  await expect(right).toHaveAttribute('aria-valuenow', '316');
+  await expect(page.getByTestId('split-right')).toHaveAttribute('aria-valuenow', String(r0 + 16));
 });

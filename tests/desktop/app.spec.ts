@@ -38,6 +38,7 @@ test('okno startuje z interfejsem i bezpiecznymi ustawieniami', async () => {
   });
   expect(prefs).toEqual({contextIsolation: true, sandbox: true, nodeIntegration: false});
   expect(await win.evaluate(() => typeof (globalThis as {require?: unknown}).require)).toBe('undefined');
+  await win.screenshot({path: 'tests/test-results/desktop-okno.png'});
 });
 
 test('ustawienia, dokumenty i kontakt w natywnych oknach nad głównym (jedno okno na rodzaj)', async () => {
