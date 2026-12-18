@@ -1,9 +1,23 @@
 // Strona „Podłącz urządzenie” (ADR-017): kod z pola, link ?k=, zły kod, limit prób, działanie na telefonie bez blokady.
-// Zalążek rozstrzyga kody testowe (apps/web/src/connect/resolve.ts): 111111 ekran, 222222 pilot.
+// Kod rozstrzyga funkcja serwera (/functions/v1/connect/resolve); tu atrapa z jej zachowaniem: kody pokazowe stagingu
+// 111111 ekran i 222222 pilot, 10 nieudanych prób, potem rate_limited. CAPTCHA po łącznym limicie: kod 999999.
 import {devices, expect, test} from '@playwright/test';
 
 test.beforeEach(async ({page}) => {
   await page.route(url => !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
+  let fails = 0;
+  const demo: Record<string, {type: string; label: string}> = {'111111': {type: 'output', label: 'Demo · Wyjście 1'}, '222222': {type: 'remote', label: 'Demo · Pilot'}};
+  await page.route(url => url.pathname === '/functions/v1/connect/resolve', async route => {
+    const {code, captcha_token} = route.request().postDataJSON() as {code: string; captcha_token?: string};
+    const reply = (status: number, body: unknown) => route.fulfill({status, contentType: 'application/json', body: JSON.stringify(body),
+      headers: {'Access-Control-Allow-Origin': route.request().headers().origin ?? '*', 'Access-Control-Allow-Credentials': 'true'}});
+    if (fails >= 10) return reply(429, {ok: false, error: 'rate_limited'});
+    if (code === '999999' && !captcha_token) return reply(400, {ok: false, error: 'captcha_required'});
+    const hit = demo[code];
+    if (hit) return reply(200, {ok: true, ...hit, owner: 'demo', key: 'demo-' + code});
+    fails++;
+    return reply(404, {ok: false, error: 'not_found'});
+  });
 });
 
 test('kod z pola: zły format, nieznany kod, a poprawny po potwierdzeniu podłącza pilota', async ({page}) => {
@@ -44,6 +58,14 @@ test('po 10 nieudanych próbach strona wstrzymuje sprawdzanie', async ({page}) =
   await code.fill('111111');
   await page.getByTestId('connect-submit').click();
   await expect(page.locator('.field-error')).toContainText('Za dużo nieudanych prób');
+});
+
+test('po łącznym limicie serwer prosi o CAPTCHA: widżet pojawia się pod polem', async ({page}) => {
+  await page.goto('/pl/connect/');
+  await page.getByTestId('connect-code').fill('999999');
+  await page.getByTestId('connect-submit').click();
+  await expect(page.locator('.field-error')).toContainText('nie jesteś automatem');
+  await expect(page.getByTestId('connect-captcha')).toBeAttached();
 });
 
 test.describe('telefon', () => {

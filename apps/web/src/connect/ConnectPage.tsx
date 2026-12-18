@@ -8,11 +8,12 @@ import type {MessageKey} from '@verseon/i18n';
 import {Button, Field, Icon, useDeviceProfile, useDialogs, useI18n, useToast} from '@verseon/shared-ui';
 import {SiteShell} from '../site/Site';
 import {navigate, useLocationHref} from '../site/router';
+import {Captcha, type CaptchaHandle} from '../account/Captcha';
 import {resolveCode, type DeviceType} from './resolve';
 
 const TYPE_ICON: Record<DeviceType, string> = {output: 'display', remote: 'phone'};
 const TYPE_LABEL: Record<DeviceType, MessageKey> = {output: 'connect.screen.title', remote: 'connect.remote.title'};
-const ERROR: Record<string, MessageKey> = {not_found: 'connect.err.notFound', rate_limited: 'connect.err.rateLimited', network: 'connect.err.network'};
+const ERROR: Record<string, MessageKey> = {not_found: 'connect.err.notFound', rate_limited: 'connect.err.rateLimited', captcha: 'connect.err.captcha', network: 'connect.err.network'};
 
 /** Źródła, na które może prowadzić kod QR: ta strona i strony Global obu kanałów. */
 const OWN_ORIGINS = () => [window.location.origin, channelConfig('production').siteUrl, channelConfig('staging').siteUrl];
@@ -47,6 +48,10 @@ export function ConnectPage() {
   const [error, setError] = useState<MessageKey | null>(null);
   const [done, setDone] = useState<{type: DeviceType; label: string} | null>(null);
   const [scanning, setScanning] = useState(false);
+  // CAPTCHA dopiero, gdy serwer o nią poprosi (łączny limit nieudanych prób); token jednorazowy.
+  const [captchaNeeded, setCaptchaNeeded] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const captcha = useRef<CaptchaHandle>(null);
   const canScan = profile.touch && profile.formFactor !== 'tv';
 
   useEffect(() => { document.title = `${t('nav.page.connect')} · VerseOn`; }, [t]);
@@ -57,8 +62,13 @@ export function ConnectPage() {
     setBusy(true);
     setError(null);
     try {
-      const r = await resolveCode(parsed);
-      if (!r.ok) { setError(ERROR[r.error] ?? 'connect.err.network'); return; }
+      const r = await resolveCode(parsed, captchaToken);
+      captcha.current?.reset();
+      if (!r.ok) {
+        if (r.error === 'captcha') setCaptchaNeeded(true);
+        setError(ERROR[r.error] ?? 'connect.err.network');
+        return;
+      }
       const ok = await confirm({title: t(TYPE_LABEL[r.type]), text: t('connect.confirm.text', {label: r.label, owner: r.owner}), ok: t('connect.code.submit'), cancel: t('ui.cancel')});
       if (ok) setDone({type: r.type, label: r.label});
     } catch {
@@ -128,6 +138,7 @@ export function ConnectPage() {
                     </div>
                   )}
                 </Field>
+                {captchaNeeded && <Captcha ref={captcha} action="connect" onToken={setCaptchaToken} testId="connect-captcha" />}
                 {busy && <p className="hint" role="status">{t('connect.checking')}</p>}
               </form>
             )}

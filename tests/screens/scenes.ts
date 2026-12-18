@@ -9,6 +9,8 @@ export interface Scene {
   sources: string[];
   /** Aplikacja w przeglądarce wymaga sesji: syntetyczna sesja w pamięci przeglądarki. */
   session?: boolean;
+  /** Przed wejściem na stronę, np. atrapa funkcji serwera. */
+  before?: (page: import('@playwright/test').Page) => Promise<void>;
   /** Kroki przed zrzutem, np. otwarcie okna. */
   prepare?: (page: import('@playwright/test').Page) => Promise<void>;
 }
@@ -19,6 +21,15 @@ export const DEVICES = {
   desktop: {viewport: {width: 1400, height: 900}, deviceScaleFactor: 1},
   phone: {viewport: {width: 390, height: 844}, deviceScaleFactor: 2, isMobile: true, hasTouch: true},
 } as const;
+
+/** Atrapa funkcji `/connect/resolve` (kody pokazowe stagingu: 111111 ekran, 222222 pilot). */
+const connectApi = async (page: import('@playwright/test').Page) => { await page.route(url => url.pathname === '/functions/v1/connect/resolve', route => {
+  const {code} = route.request().postDataJSON() as {code: string};
+  const hit = code === '111111' ? {ok: true, type: 'output', label: 'Demo · Wyjście 1', owner: 'demo', key: 'demo'} : null;
+  const error = code === '999999' ? 'captcha_required' : 'not_found';
+  return route.fulfill({status: hit ? 200 : 404, contentType: 'application/json', body: JSON.stringify(hit ?? {ok: false, error}),
+    headers: {'Access-Control-Allow-Origin': route.request().headers().origin ?? '*', 'Access-Control-Allow-Credentials': 'true'}});
+}); };
 
 export const SCENES: Scene[] = [
   {id: 'home', path: '/', sources: ['apps/web/src/site/', 'apps/web/src/app.css', 'packages/core/src/nav.ts', 'packages/shared-styles/', 'packages/i18n/']},
@@ -38,6 +49,7 @@ export const SCENES: Scene[] = [
     id: 'connect-error',
     path: '/connect/',
     sources: ['apps/web/src/connect/', 'apps/web/src/app.css', 'packages/i18n/'],
+    before: connectApi,
     prepare: async page => {
       await page.getByTestId('connect-code').fill('123456');
       await page.getByTestId('connect-submit').click();
@@ -45,9 +57,21 @@ export const SCENES: Scene[] = [
     },
   },
   {
+    id: 'connect-captcha',
+    path: '/connect/',
+    sources: ['apps/web/src/connect/', 'apps/web/src/account/Captcha.tsx', 'apps/web/src/app.css', 'packages/i18n/'],
+    before: connectApi,
+    prepare: async page => {
+      await page.getByTestId('connect-code').fill('999999');
+      await page.getByTestId('connect-submit').click();
+      await page.getByTestId('connect-captcha').waitFor({state: 'attached'});
+    },
+  },
+  {
     id: 'connect-done',
     path: '/connect/?k=111111',
     sources: ['apps/web/src/connect/', 'apps/web/src/app.css', 'packages/i18n/'],
+    before: connectApi,
     prepare: async page => {
       await page.locator('.modal').getByRole('button').last().click();
       await page.getByTestId('connect-done').waitFor();

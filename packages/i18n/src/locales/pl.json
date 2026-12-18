@@ -568,6 +568,7 @@
   "connect.err.notFound": "Nie ma urządzenia z tym kodem albo kod wygasł. Sprawdź kod w aplikacji.",
   "connect.err.rateLimited": "Za dużo nieudanych prób. Spróbuj ponownie za kilka minut.",
   "connect.err.network": "Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.",
+  "connect.err.captcha": "Potwierdź, że nie jesteś automatem, i spróbuj ponownie.",
   "connect.confirm.text": "{label} · operator: {owner}",
   "connect.done.title": "Połączono: {type}",
   "connect.done.text": "„{label}”. To wersja testowa strony: obraz prezentacji i przyciski pilota pojawią się razem z prowadzeniem prezentacji.",

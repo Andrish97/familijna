@@ -1,27 +1,21 @@
-// Rozstrzyganie kodu ze strony „Podłącz” (ADR-017). Zalążek z danymi testowymi: dwa stałe kody pokazują oba typy
-// urządzeń. Następny krok ADR-017 zastąpi go funkcją serwera (Global) z limitami prób; LAN rozstrzygnie desktop.
-// Do tego czasu limit nieudanych prób liczymy tu tak samo jak serwer: 10 na 10 minut.
+// Rozstrzyganie kodu ze strony „Podłącz” (ADR-017) przez funkcję serwera kanału (`/functions/v1/connect/resolve`):
+// limity nieudanych prób liczy serwer (10 na 10 minut z adresu, 200 na godzinę łącznie, potem CAPTCHA).
+// Poza produkcją serwer zna dwa kody pokazowe: 111111 ekran i 222222 pilot. LAN rozstrzygnie desktop (VO-031).
+import {fn} from '../account/api';
 
 export type DeviceType = 'output' | 'remote';
 export type Resolved =
-  | {ok: true; type: DeviceType; label: string; owner: string}
-  | {ok: false; error: 'not_found' | 'rate_limited' | 'network'};
+  | {ok: true; type: DeviceType; label: string; owner: string; key: string}
+  | {ok: false; error: 'not_found' | 'rate_limited' | 'captcha' | 'network'};
 
-/** Kody testowe zalążka (bez znaczenia poza nim). */
-export const DEMO_CODES: Record<string, {type: DeviceType; label: string; owner: string}> = {
-  '111111': {type: 'output', label: 'Demo · Wyjście 1', owner: 'demo'},
-  '222222': {type: 'remote', label: 'Demo · Pilot', owner: 'demo'},
-};
-
-const MAX_FAILS = 10;
-const WINDOW_MS = 10 * 60_000;
-let fails: number[] = [];
-
-export async function resolveCode(code: string, now = Date.now()): Promise<Resolved> {
-  fails = fails.filter(t => now - t < WINDOW_MS);
-  if (fails.length >= MAX_FAILS) return {ok: false, error: 'rate_limited'};
-  const hit = DEMO_CODES[code];
-  if (hit) return {ok: true, ...hit};
-  fails.push(now);
-  return {ok: false, error: 'not_found'};
+export async function resolveCode(code: string, captchaToken = ''): Promise<Resolved> {
+  const r = await fn<{type?: string; label?: string; owner?: string; key?: string}>('/connect/resolve',
+    captchaToken ? {code, captcha_token: captchaToken} : {code});
+  const d = r.data;
+  if (r.ok && (d.type === 'output' || d.type === 'remote') && typeof d.key === 'string') {
+    return {ok: true, type: d.type, label: String(d.label ?? ''), owner: String(d.owner ?? ''), key: d.key};
+  }
+  if (d.error === 'not_found' || d.error === 'rate_limited') return {ok: false, error: d.error};
+  if (d.error === 'captcha_required' || d.error === 'captcha_failed') return {ok: false, error: 'captcha'};
+  return {ok: false, error: 'network'};
 }

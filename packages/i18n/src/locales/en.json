@@ -568,6 +568,7 @@
   "connect.err.notFound": "No device has this code or the code has expired. Check the code in the app.",
   "connect.err.rateLimited": "Too many failed attempts. Try again in a few minutes.",
   "connect.err.network": "Could not connect. Check your internet connection and try again.",
+  "connect.err.captcha": "Confirm that you are not a bot and try again.",
   "connect.confirm.text": "{label} · operator: {owner}",
   "connect.done.title": "Connected: {type}",
   "connect.done.text": "“{label}”. This is a test version of the page: the presentation and remote buttons will appear together with running presentations.",

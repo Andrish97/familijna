@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.4: kod Global w funkcji serwera
+
+Według ADR-017 i `connect-code.js` z poprzedniego projektu: funkcja `POST /functions/v1/connect/resolve` (repozytorium serwera) liczy tylko nieudane próby (10 na 10 minut z adresu, 200 na godzinę łącznie), po łącznym limicie wymaga CAPTCHA. Migracja `0009_kody_podlaczenia.sql`: kody z długim kluczem urządzenia, wydawanie, rozstrzyganie i odwołanie tylko dla `service_role`. Strona „Podłącz” pyta funkcję, a po `captcha_required` pokazuje widżet Turnstile pod polem; kody pokazowe zostały tylko poza produkcją, w funkcji. Testy: próba funkcji z migracją 0009 (18/18, nowy test kodu, odwołania, limitów i CAPTCHA), e2e strony z atrapą funkcji (5 testów, 8 powtórzeń), zrzuty `connect`, `connect-error`, `connect-captcha`, `connect-done` w trzech językach, komputer i telefon, obejrzane.
+
 ## 2026-12-18 · VO-031 · serwer LAN w desktopie (ADR-020)
 
 Serwer HTTP i WebSocket w procesie głównym (`apps/desktop/src/lan`, zależność `ws` 8.23.3, MIT) na `PairingRegistry`: włączany jawnie przez `window.verseon.lan`, jeden prywatny adres IPv4, tylko trzy ścieżki API, własne `Origin` i dokładny `Host`, token w pierwszej wiadomości gniazda i sprawdzany przy każdym poleceniu, idempotencja, odwołanie zamyka gniazda od razu. Testy: Vitest (nowy `server.test.ts` przez prawdziwe gniazdo, 8 powtórzeń), smoke Electrona 8/8 (nowy: serwer wyłączony po starcie, kod z mostu, token przez sieć, odwołanie, zatrzymanie). Bez zmian wyglądu.
