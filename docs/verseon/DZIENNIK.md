@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-030 · Biblia: zestaw sprzężony
+
+Algorytm §5.2 według ADR-012 w `@verseon/core` (`coupledPayload`, `checkMapping`): sterowanie dowolnym członkiem zestawu, rozszerzenie zaznaczenia do pełnej grupy (Pwt 5,17 → 5,17–20 przy wersecie scalonym), jeden do wielu, brak odpowiednika i brak częściowy, kompaktowanie slotów, przekład spoza zestawu i tryb jednego przekładu. Vitest: 7 nowych testów na danych syntetycznych, całość zielona.
+
 ## 2026-12-18 · VO-030 · pieśni i śpiewniki: model i kontrakt
 
 Pierwszy wycinek modeli: pieśni i śpiewniki w `@verseon/core` (§6), payload części z kompaktowaniem, kontekstem jednej poprzedniej i jednej następnej części i trybem jednego tłumaczenia, kontrakt `SongRepository` ze wspólnym zestawem testów, adapter SQLite desktopu (migracja 3 lokalnej bazy). Testy: Vitest 65/65 (kontrakt dla pamięci i SQLite, przykład ze specyfikacji §6.3), desktop 6/6.

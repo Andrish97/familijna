@@ -91,3 +91,4 @@ export type DesktopLoginResult =
 
 export * from './nav';
 export * from './songs';
+export * from './bible';
