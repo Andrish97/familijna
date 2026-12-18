@@ -1,5 +1,5 @@
 /* global window, navigator, document */
-// Strony publiczne (ADR-014): strona główna (tylko bez logowania), instrukcja, polityka, regulamin i 404.
+// Strony publiczne (ADR-014): strona główna (tylko bez logowania), instrukcja, polityka, regulamin i 404; „Podłącz” (ADR-017) w connect/.
 // Pasek górny z instrukcją, ikonami języka i motywu i „Zaloguj się” na końcu; w stopce tylko kontakt. Polityka i regulamin
 // są w przeglądarce dokumentów (przełącznik nad spisem). W aplikacji
 // dokumenty otwierają się w oknie (AppDocDialog), a „Pobierz” daje aplikację web albo wersję dla systemu (DownloadMenu).
@@ -26,7 +26,7 @@ export function SiteFooter() {
   );
 }
 
-function SiteShell({page, children}: {page: PageId | null; children: ReactNode}) {
+export function SiteShell({page, children}: {page: PageId | null; children: ReactNode}) {
   const {t} = useI18n();
   const nav = useNav();
   // „Wstecz” obok znaku jak w poprzednim projekcie: powrót na stronę, z której przyszedł użytkownik (ret).
@@ -37,6 +37,7 @@ function SiteShell({page, children}: {page: PageId | null; children: ReactNode})
         <a href={nav.path('home')} aria-label={t('nav.page.home')}><Brand /></a>
         {back && <a className="btn sm" href={back.href} aria-label={t(`nav.page.${back.page}` as MessageKey)} data-testid="back"><Icon name="arrow-left" /><span className="btn-label">{t(`nav.page.${back.page}` as MessageKey)}</span></a>}
         <span className="topbar-spacer" />
+        {page !== 'connect' && <a className="btn sm" href={nav.link('connect')} aria-label={t('nav.page.connect')} data-testid="connect-link"><Icon name="qr-code" /><span className="btn-label">{t('nav.connect')}</span></a>}
         {page !== 'manual' && <a className="btn sm" href={nav.link('manual', {ch: page ? PAGES[page].manual : undefined})} aria-label={t('nav.page.manual')} data-testid="manual-link"><Icon name="help" /><span className="btn-label">{t('nav.page.manual')}</span></a>}
         <ThemeSwitcher className="lang-pick" iconOnly />
         <LangSwitcher className="lang-pick" iconOnly />
@@ -200,7 +201,7 @@ export const DOCS: Doc[] = ['manual', 'privacy', 'terms'];
 const SECTIONS: Record<Doc, string[]> = {
   terms: ['general', 'services', 'requirements', 'account', 'rules', 'complaints', 'final'],
   privacy: ['general', 'admin', 'data', 'purpose', 'processors', 'retention', 'rights', 'security', 'cookies'],
-  manual: ['start', 'account', 'desktop', 'prefs', 'contact'],
+  manual: ['start', 'account', 'desktop', 'prefs', 'connect', 'contact'],
 };
 const INTRO: Record<Doc, MessageKey> = {privacy: 'privacy.updated', manual: 'manual.lead', terms: 'terms.updated'};
 const firstChapter = (doc: Doc): string => SECTIONS[doc][0] ?? '';

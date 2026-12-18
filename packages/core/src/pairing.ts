@@ -162,3 +162,29 @@ export class CommandDedup {
     return true;
   }
 }
+
+// ── Strona „Podłącz” (ADR-017) ─────────────────────────────────────
+/** Długość kodu podłączenia wpisywanego na stronie „Podłącz”. */
+export const CONNECT_CODE_LENGTH = 6;
+
+/** Kod z pola albo linku `?k=`: same cyfry (spacje i myślniki pomijamy), dokładnie 6; inaczej null. */
+export function parseConnectCode(raw: string | null | undefined): string | null {
+  const digits = String(raw ?? '').replace(/[\s-]/g, '');
+  return new RegExp(`^\\d{${CONNECT_CODE_LENGTH}}$`).test(digits) ? digits : null;
+}
+
+const CONNECT_PATH = /^\/(?:(?:pl|en|uk)\/)?connect\/?$/;
+const privateHost = (h: string) =>
+  /^(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+$/.test(h) || h === 'localhost' || h === '127.0.0.1' || h.endsWith('.local');
+
+/**
+ * Adres z kodu QR prowadzi tylko na stronę „Podłącz” (jak w poprzednim projekcie: bez przekierowań na obce adresy).
+ * Dozwolone: podane źródła (strona Global) i serwer lokalny desktopu w sieci LAN (`http://adres-prywatny:port/connect/`).
+ */
+export function connectUrl(raw: string | null | undefined, origins: readonly string[]): URL | null {
+  let u: URL;
+  try { u = new URL(String(raw ?? '')); } catch { return null; }
+  if (!CONNECT_PATH.test(u.pathname)) return null;
+  if (origins.includes(u.origin)) return u;
+  return u.protocol === 'http:' && privateHost(u.hostname) ? u : null;
+}

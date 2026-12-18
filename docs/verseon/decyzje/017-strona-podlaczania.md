@@ -26,6 +26,8 @@ Poprzedni projekt: strona `/connect/` z jednym polem na 6-cyfrowy kod w stylu BL
 - **Telefon i PWA jak w poprzednim projekcie:** manifest z `display: standalone`, ikony i `apple-touch-icon`, `viewport-fit=cover` i strefy bezpieczne (już są), instalacja z przeglądarki na iOS i Androidzie. Pilot i ekran zainstalowane jako PWA otwierają się od razu na ostatnim połączeniu. Zakres PWA obejmuje `/connect/` i stronę pilota, a aplikacja operatora ma własny zakres.
 - **Kolejność prac:** najpierw strona `/connect/` z polem kodu i obsługą błędów (zalążek z danymi testowymi, zrzuty telefonu i telewizora). Potem rozstrzyganie kodu Global w funkcji serwera z limitami (migracja i test w CI). Potem LAN w desktopie i OBS razem z runtime prezentacji (etapy po C).
 
+**Wykonanie (2026-12-18):** zalążek strony zrobiony (`apps/web/src/connect/`). Skaner QR jak w poprzednim projekcie: `BarcodeDetector`, a na iOS biblioteka `jsqr` (Apache-2.0, pobierana dopiero przy skanowaniu); dlatego `Permissions-Policy` pozwala na aparat z własnego źródła (`camera=(self)`). Kod QR może prowadzić tylko na stronę „Podłącz” na stronie Global albo pod adres w sieci lokalnej.
+
 ## Weryfikacja i powrót do tematu
 
 Zrzuty strony na telefonie, tablecie i telewizorze w trzech językach, bez blokady i bez uciętych elementów. Testy e2e: zły kod, limit prób, link `?k=`. Test funkcji serwera dla limitów i unieważnienia. Próba PWA na iOS i Androidzie przy pierwszej wersji z pilotem. Wracamy do tematu po audycie bezpieczeństwa Global (długość kodu, §14.1) albo gdy właściciel zechce dwóch osobnych formularzy.

@@ -648,6 +648,8 @@
   .inp:focus { border-color: var(--g-35); }
   /* Mały (paski narzędzi, filtry list): wysokość jak .btn.xs. */
   .inp.sm { height: 28px; padding: 4px 8px; border-radius: var(--r-sm); font-size: 12px; }
+  /* Pole krótkiego kodu (strona „Podłącz”): duże cyfry o stałej szerokości, wyśrodkowane. */
+  .inp.code { font-family: var(--font-mono); font-size: 1.5rem; letter-spacing: .22em; text-align: center; font-variant-numeric: tabular-nums; }
   textarea.inp { resize: vertical; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.35; }
   .inp:focus-visible { border-color: var(--g-60); box-shadow: 0 0 0 3px var(--g-10); }
   .inp[type=file] { width: min(520px, 100%); }
@@ -3436,4 +3438,10 @@
     .output-previews { grid-template-columns: 1fr; }
     .output-preview[data-testid="output-next"] { display: none; }
   }
+
+  /* ── Skaner kodu QR (strona „Podłącz”, jak w poprzednim projekcie) ── */
+  /* Obraz z aparatu na całym ekranie, X w rogu w strefie bezpiecznej. */
+  .qr-scan { position: fixed; inset: 0; z-index: var(--z-top); background: var(--black); }
+  .qr-scan-video { width: 100%; height: 100%; object-fit: cover; }
+  .qr-scan-close { position: absolute; top: calc(16px + env(safe-area-inset-top, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); }
 }

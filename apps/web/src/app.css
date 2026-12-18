@@ -69,6 +69,19 @@
   .site-feature .hint { margin: 0; }
   .site-feature .badge { margin-left: 6px; }
   .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 16px; }
+  /* „Podłącz urządzenie” (ADR-017) jak w poprzednim projekcie: na komputerze i tablecie poziomo po lewej węższa karta
+     z kodem, po prawej kafelki „Ekran” i „Pilot”; na telefonie jedno pod drugim. „Skanuj QR” obok tytułu. */
+  .connect-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--gap, 12px); }
+  .connect-head > div { display: grid; gap: 6px; min-width: 0; }
+  .connect-grid { display: grid; gap: var(--gap, 12px); align-items: start; }
+  .connect-types { display: grid; gap: var(--gap, 12px); }
+  .connect-form, .connect-done { display: grid; gap: 10px; }
+  .connect-form > .field { margin: 0; }
+  .connect-row { display: flex; gap: 10px; }
+  .connect-row > .inp { flex: 1 1 auto; min-width: 0; width: 100%; }
+  @media (min-width: 720px) {
+    .connect-grid { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
+  }
 }
 @layer page {
   .auth-body .site-footer { margin-top: 24px; }

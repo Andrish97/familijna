@@ -33,6 +33,26 @@ export const SCENES: Scene[] = [
       await page.route('https://challenges.cloudflare.com/**', r => r.fulfill({contentType: 'text/javascript', body: 'window.turnstile={render(){return "w"},reset(){},remove(){}}'}));
     },
   },
+  {id: 'connect', path: '/connect/', sources: ['apps/web/src/connect/', 'apps/web/src/site/', 'apps/web/src/app.css', 'packages/shared-styles/', 'packages/i18n/']},
+  {
+    id: 'connect-error',
+    path: '/connect/',
+    sources: ['apps/web/src/connect/', 'apps/web/src/app.css', 'packages/i18n/'],
+    prepare: async page => {
+      await page.getByTestId('connect-code').fill('123456');
+      await page.getByTestId('connect-submit').click();
+      await page.locator('.field-error').waitFor();
+    },
+  },
+  {
+    id: 'connect-done',
+    path: '/connect/?k=111111',
+    sources: ['apps/web/src/connect/', 'apps/web/src/app.css', 'packages/i18n/'],
+    prepare: async page => {
+      await page.locator('.modal').getByRole('button').last().click();
+      await page.getByTestId('connect-done').waitFor();
+    },
+  },
   {id: 'not-found', path: '/nie-ma/', sources: ['apps/web/src/site/', 'apps/web/worker/', 'packages/core/src/nav.ts', 'packages/i18n/']},
   {id: 'start', path: '/app/', session: true, sources: ['apps/web/src/App.tsx', 'apps/web/src/Gallery.tsx', 'apps/web/src/app.css', 'packages/shared-styles/', 'packages/i18n/']},
   {

@@ -7,7 +7,7 @@
 export const SITE_LANGS = ['pl', 'en', 'uk'] as const;
 export type SiteLang = (typeof SITE_LANGS)[number];
 
-export type PageId = 'home' | 'app' | 'login' | 'loginConfirm' | 'loginReset' | 'account' | 'manual' | 'privacy' | 'terms';
+export type PageId = 'home' | 'app' | 'login' | 'loginConfirm' | 'loginReset' | 'account' | 'manual' | 'privacy' | 'terms' | 'connect';
 export interface PageSpec {
   /** Adres bez tagu języka, zawsze z końcowym „/”. */
   path: string;
@@ -29,9 +29,11 @@ export const PAGES: Record<PageId, PageSpec> = {
   loginConfirm: {path: '/login/confirm/', parent: null, from: [], manual: 'account'},
   loginReset: {path: '/login/reset/', parent: null, from: [], manual: 'account'},
   account: {path: '/account/', parent: 'app', from: ['app', 'home', 'manual', 'privacy'], manual: 'account'},
-  manual: {path: '/manual/', parent: 'home', from: ['home', 'app', 'account', 'login', 'privacy', 'terms']},
-  privacy: {path: '/privacy/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'terms']},
-  terms: {path: '/terms/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'privacy']},
+  manual: {path: '/manual/', parent: 'home', from: ['home', 'app', 'account', 'login', 'privacy', 'terms', 'connect']},
+  privacy: {path: '/privacy/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'terms', 'connect']},
+  terms: {path: '/terms/', parent: 'home', from: ['home', 'app', 'account', 'login', 'manual', 'privacy', 'connect']},
+  // Podłączanie ekranów i pilotów kodem albo linkiem (ADR-017): bez konta, działa także na telefonie.
+  connect: {path: '/connect/', parent: 'home', from: ['home', 'manual', 'privacy', 'terms'], manual: 'connect'},
 };
 
 /** Dawne i skrócone adresy (bez tagu języka) → strona. Zostają na stałe, żeby stare linki działały. */
@@ -49,6 +51,8 @@ export const REDIRECTS: Record<string, PageId> = {
   '/privacy-policy/': 'privacy',
   '/regulamin/': 'terms',
   '/warunki/': 'terms',
+  '/podlacz/': 'connect',
+  '/pilot/': 'connect',
 };
 
 export const MAX_RET_DEPTH = 4;

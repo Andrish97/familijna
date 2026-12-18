@@ -19,7 +19,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 
 | Element | Kiedy | Jak |
 |---|---|---|
-| Pasek strony (`.topbar`) | Strony bez logowania | Znak (link do strony głównej), „Wstecz” obok znaku, gdy strona ma powrót (`?ret=`), po prawej instrukcja, motyw i język jako ikony, a „Zaloguj się” najdalej po prawej. Na telefonie napisy przycisków (`.btn-label`) chowają się do ikon, pasek ma jeden wiersz |
+| Pasek strony (`.topbar`) | Strony bez logowania | Znak (link do strony głównej), „Wstecz” obok znaku, gdy strona ma powrót (`?ret=`), po prawej „Podłącz” (ikona `qr-code`, poza samą stroną „Podłącz”), instrukcja, motyw i język jako ikony, a „Zaloguj się” najdalej po prawej. Na telefonie napisy przycisków (`.btn-label`) chowają się do ikon, pasek ma jeden wiersz |
 | Rogi stron kont (`.auth-corner`) | Logowanie, reset, potwierdzenie, konto | Lewy róg: „Strona główna” albo powrót do aplikacji. Prawy róg: „?”, motyw, język |
 | Pasek aplikacji (`.app-topbar`, `.ws-bar`) | Przestrzeń robocza | Podzielony jak kolumny pod nim (uwaga właściciela 2026-12-18): części paska mają szerokości kolumn, rozdzielniki kolumn przechodzą przez pasek do górnej krawędzi i da się je chwycić także w pasku. Każda część osobno przechodzi na same ikony z podpowiedziami (`data-compact` na części), gdy pełne napisy się nie mieszczą; kolumna nie zwęzi się poniżej szerokości swojej części paska w wersji z ikonami. Każda kontrolka paska ma ikonę i `title`. Trzy części: Plan/Historia | zwijanie kolumny; cztery tryby | Biblioteka; Widoki | „Pobierz” (tylko web), „Kontakt” (koperta), „?” (dokumenty), ustawienia w rogu. W desktopie to pasek tytułu okna (miejsce na przyciski okna w części skrajnej) |
 | Pasek panelu admina (`.admin-bar`) | Panel admina | Jak pasek aplikacji: znak, „Panel admina” i środowisko; zakładki jako przyciski (`ToggleGroup` z ikonami) na środku; motyw i „Wyloguj” po prawej. Treść na całą szerokość okna, bez karty |
@@ -35,6 +35,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `ToggleGroup` | 2–5 wzajemnie wykluczających się opcji widocznych naraz | Np. Plan/Historia, status zgłoszeń. Ta sama wysokość i czcionka co pojedynczy przycisk (`--ctl-h`) |
 | `Tabs`, `TabsCard`, `tabFromUrl` | Przełączanie sekcji jednego ekranu | Zakładka w adresie (`param`), np. panel admina |
 | `Field`, `.inp` | Pole formularza | Etykieta, podpowiedź i błąd powiązane przez `aria` |
+| `.inp.code` | Krótki kod do wpisania (strona „Podłącz”) | Duże cyfry o stałej szerokości, wyśrodkowane; `inputMode="numeric"` |
 | `SearchField` | Filtrowanie listy | X czyści, Escape czyści |
 | `Checkbox` | Włącz/wyłącz z opisem | |
 | `EmptyState` | Pusta lista albo widok w przygotowaniu | |
@@ -52,6 +53,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 | `useFitBar` | Pasek górny bez kolumn | Pasek w trzech częściach zawsze się mieści: gdy pełne napisy nie wchodzą, same ikony z podpowiedziami (`data-compact`). Panel admina; aplikacja mierzy każdą część osobno |
 | `.drawer` (szuflada układu) | Spis lub panel, który na wąskim ekranie się chowa | Na komputerze stoi w układzie, ≤ 980 px wysuwa się z lewej |
 | `TooltipLayer` | Podpowiedzi z `title` | Raz na aplikację |
+| `.qr-scan` | Skaner kodu QR na telefonie i tablecie (strona „Podłącz”) | Obraz z aparatu na całym ekranie, X w rogu (`.qr-scan-close`) w strefie bezpiecznej |
 | Okna natywne (desktop) | Ustawienia, dokumenty (instrukcja, polityka, regulamin), kontakt | `bridge.openWindow(rodzaj)`: osobne okno systemu z jego przyciskami i X, nasz tytuł na pasku; ta sama treść co `Modal` w web. Krótkie potwierdzenia (`useDialogs`) zostają oknami w oknie, jak systemowe arkusze potwierdzeń |
 
 ## Dokumenty
@@ -64,7 +66,7 @@ Jedno miejsce z zasadami wyglądu i zachowania. Kod: style w `packages/shared-st
 
 ## Urządzenia
 
-- **Blokady (`WindowGuard`, `BlockingScreen`).** Logowanie, konto, aplikacja i panel admina działają tylko na komputerze albo dużym tablecie. Na telefonie, przy za małym oknie albo po obrocie pojawia się pełnoekranowa blokada z „Wróć”. Blokada może mieć dodatkowe przyciski (`WindowGuard actions`) tylko dla czynności przydatnych na telefonie: panel admina ma tam „Powiadomienia”, które zastępują blokadę oknem od dołu do zamknięcia. Na telefonie działają strona główna, 404, instrukcja, polityka, regulamin i (w przyszłości) strona podłączania pilotów.
+- **Blokady (`WindowGuard`, `BlockingScreen`).** Logowanie, konto, aplikacja i panel admina działają tylko na komputerze albo dużym tablecie. Na telefonie, przy za małym oknie albo po obrocie pojawia się pełnoekranowa blokada z „Wróć”. Blokada może mieć dodatkowe przyciski (`WindowGuard actions`) tylko dla czynności przydatnych na telefonie: panel admina ma tam „Powiadomienia”, które zastępują blokadę oknem od dołu do zamknięcia. Na telefonie działają strona główna, 404, instrukcja, polityka, regulamin i strona „Podłącz urządzenie” (`/xx/connect/`, ADR-017: ekrany i piloty kodem, linkiem albo QR).
 - **Strefy bezpieczne.** Strony mają `viewport-fit=cover`. Pasek, stopka, okna i szuflady biorą odstępy z `env(safe-area-inset-*)` przez `--page-pad-left`, `--page-pad-right` i `--safe-bottom`. Nowy element przy krawędzi ekranu używa tych zmiennych.
 - **Klawiatura ekranowa.** Zasłania stronę, nie zmienia układu (`interactive-widget=resizes-visual`). Aktywne pole przesuwa się 12 px nad klawiaturę tylko wtedy, gdy byłoby zasłonięte (`installKeyboard`, `--keyboard-h`, `data-keyboard`).
 - Atrybuty `<html>` dla stylów: `data-device`, `data-input`, `data-compact`, `data-sheet`, `data-keyboard` (`useDeviceAttributes`).

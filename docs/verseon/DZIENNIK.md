@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.4: strona „Podłącz”
+
+Zalążek strony `/xx/connect/` według ADR-017 i „Podłącz urządzenie” z poprzedniego projektu (rewizja eeb2337f): jedno pole na 6-cyfrowy kod, link `?k=`, potwierdzenie w oknie, kafelki „Ekran” i „Pilot”, na telefonie i tablecie „Skanuj QR” (BarcodeDetector, na iOS `jsqr` pobierany przy skanowaniu, bez aparatu zdjęcie). Strona działa na telefonie bez blokady, „Podłącz” na pasku stron, rozdział instrukcji 5. Kody testowe i limit prób w przeglądarce do czasu funkcji serwera. Worker i `_headers` z `camera=(self)`. Budżet: osobny próg 50 kB dla bibliotek pobieranych po czynności (jsQR 46,6 kB gzip). Zrzuty `connect`, `connect-error`, `connect-done` i `home` w trzech językach, komputer i telefon, obejrzane. Testy: e2e web i strona 42/42 (nowy `connect.spec.ts`, 8 powtórzeń), Vitest 127/127.
+
 ## 2026-12-18 · VO-022 · produkcja `33c8aa8`
 
 Za zgodą właściciela (bez zalążka „Wyjść”, którego jeszcze nie oglądał): staging i panel chwilowo na `33c8aa8`, potem aplikacja web na verseon.app i www oraz panel admina na produkcji, bez migracji (bramka: testy stagingu tego commita). Staging i panel wróciły na `fce619f`; testy stagingu powtórzone po przywróceniu. Numery przebiegów w prywatnym dzienniku operacyjnym.

@@ -10,6 +10,7 @@ import {useLinkInterception, useLocationHref} from './site/router';
 // do której użytkownik najpewniej przejdzie: strona główna → logowanie → aplikacja.
 const parts = {
   site: () => import('./site/Site'),
+  connect: () => import('./connect/ConnectPage'),
   login: () => import('./account/LoginPage'),
   links: () => import('./account/LinkPages'),
   account: () => import('./account/AccountPage'),
@@ -23,6 +24,7 @@ const ManualPage = part(parts.site, 'ManualPage');
 const PrivacyPage = part(parts.site, 'PrivacyPage');
 const TermsPage = part(parts.site, 'TermsPage');
 const NotFoundPage = part(parts.site, 'NotFoundPage');
+const ConnectPage = part(parts.connect, 'ConnectPage');
 const LoginPage = part(parts.login, 'LoginPage');
 const ConfirmPage = part(parts.links, 'ConfirmPage');
 const ResetPage = part(parts.links, 'ResetPage');
@@ -84,6 +86,7 @@ function Page() {
     case 'manual': return <ManualPage />;
     case 'privacy': return <PrivacyPage />;
     case 'terms': return <TermsPage />;
+    case 'connect': return <ConnectPage />;
     default: return <NotFoundPage />;
   }
 }

@@ -13,6 +13,7 @@
     "@verseon/i18n": "0.1.0",
     "@verseon/shared-styles": "0.1.0",
     "@verseon/shared-ui": "0.1.0",
+    "jsqr": "^1.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

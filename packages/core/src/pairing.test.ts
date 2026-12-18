@@ -1,6 +1,6 @@
 import {randomBytes} from 'node:crypto';
 import {describe, expect, it} from 'vitest';
-import {CommandDedup, PairingRegistry, checkCommand} from './pairing';
+import {CommandDedup, PairingRegistry, checkCommand, connectUrl, parseConnectCode} from './pairing';
 
 const setup = () => {
   let t = 1_000_000;
@@ -68,5 +68,29 @@ describe('polecenia (§21.3)', () => {
     expect(d.first('h', '1')).toBe(true);
     d.first('g', '2');
     expect(d.first('g', '1')).toBe(true);
+  });
+});
+
+describe('strona „Podłącz”', () => {
+  it('kod: same cyfry, dokładnie 6', () => {
+    expect(parseConnectCode('123456')).toBe('123456');
+    expect(parseConnectCode(' 123 456 ')).toBe('123456');
+    expect(parseConnectCode('123-456')).toBe('123456');
+    expect(parseConnectCode('12345')).toBeNull();
+    expect(parseConnectCode('1234567')).toBeNull();
+    expect(parseConnectCode('12a456')).toBeNull();
+    expect(parseConnectCode(null)).toBeNull();
+  });
+  it('QR: tylko strona „Podłącz” na własnym źródle albo w sieci lokalnej', () => {
+    const own = ['https://verseon.app'];
+    expect(connectUrl('https://verseon.app/pl/connect/?k=123456', own)?.searchParams.get('k')).toBe('123456');
+    expect(connectUrl('https://verseon.app/connect/', own)).not.toBeNull();
+    expect(connectUrl('http://192.168.1.20:5173/connect/?k=1', own)).not.toBeNull();
+    expect(connectUrl('http://10.0.0.5/connect', own)).not.toBeNull();
+    expect(connectUrl('https://evil.example/connect/', own)).toBeNull();
+    expect(connectUrl('https://verseon.app/pl/login/', own)).toBeNull();
+    expect(connectUrl('http://8.8.8.8/connect/', own)).toBeNull();
+    expect(connectUrl('javascript:alert(1)', own)).toBeNull();
+    expect(connectUrl('nie adres', own)).toBeNull();
   });
 });
