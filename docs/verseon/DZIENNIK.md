@@ -8,7 +8,7 @@ Pierwszy wycinek lokalnego API: `PairingRegistry` w `@verseon/core` (kod 6 cyfr 
 
 ## 2026-12-18 · VO-030 · Biblia: repozytorium i SQLite
 
-Ostatni wycinek repozytoriów VO-030: wydania, tekst wersetów (klucz OSIS, rozdział w kolejności liczbowej, import całość albo nic) i mapy na wzorzec `org` z kontrolą przy imporcie. Kontrakt `BibleRepository` ze wspólnym zestawem testów dla pamięci i SQLite (migracja 7); test adaptera składa zestaw sprzężony z danych bazy. Testy: Vitest 120/120, desktop 6/6. Staging `fce619f` (krok 6.3) wdrożony: web, panel w toku.
+Ostatni wycinek repozytoriów VO-030: wydania, tekst wersetów (klucz OSIS, rozdział w kolejności liczbowej, import całość albo nic) i mapy na wzorzec `org` z kontrolą przy imporcie. Kontrakt `BibleRepository` ze wspólnym zestawem testów dla pamięci i SQLite (migracja 7); test adaptera składa zestaw sprzężony z danych bazy. Testy: Vitest 120/120, desktop 6/6. Staging `fce619f` (krok 6.3): web i panel wdrożone, testy stagingu zielone; to nowy kandydat do produkcji.
 
 ## 2026-12-18 · VO-022 · krok 6.3: kolumna „Wyjścia”
 
