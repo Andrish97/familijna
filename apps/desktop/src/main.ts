@@ -1,11 +1,12 @@
 import {app, BrowserWindow, dialog, ipcMain, net, protocol, screen, session, shell} from 'electron';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {channelConfig, TOOL_WINDOWS, type DesktopLoginResult, type DisplayInfo, type ToolWindow} from '@verseon/core';
+import {channelConfig, TOOL_WINDOWS, type DesktopLoginResult, type DisplayInfo, type Plan, type ToolWindow} from '@verseon/core';
 import {startLoopbackLogin, type LoopbackLogin} from './auth/loopback';
 import {contentType, resolveAppPath} from './protocol';
 import {Workspace} from './data/workspace';
 import {cleanupAssets} from './data/assets';
+import {SqlitePlanRepository} from './data/plans';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
 const APP_ORIGIN = 'app://verseon';
@@ -144,9 +145,11 @@ void app.whenReady().then(() => {
   void cleanupAssets(workspace).catch(() => null);
   app.on('will-quit', () => workspace.close());
   ipcMain.handle('data:info', () => ({schemaVersion: workspace.schemaVersion()}));
-  ipcMain.handle('projects:list', () => workspace.listProjects());
-  ipcMain.handle('projects:create', (_e, name: unknown) => workspace.createProject(String(name ?? '')));
-  ipcMain.handle('projects:open', (_e, id: unknown) => workspace.openProject(String(id ?? '')));
+  // Plany (ADR-019): dane z interfejsu są niezaufane, więc kształt sprawdza adapter (validatePlan) i więzy bazy.
+  const plans = new SqlitePlanRepository(workspace);
+  ipcMain.handle('plans:list', (_e, template: unknown) => plans.listPlans({template: template === true}));
+  ipcMain.handle('plans:get', (_e, id: unknown) => plans.getPlan(String(id ?? '')));
+  ipcMain.handle('plans:save', (_e, plan: unknown) => plans.savePlan(plan as Plan));
   const webRoot = join(__dirname, 'web');
   protocol.handle('app', async request => {
     const file = resolveAppPath(webRoot, request.url);

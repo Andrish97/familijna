@@ -87,12 +87,14 @@ test('dane w katalogu testowym, nie w profilu użytkownika', async () => {
   expect(await app.evaluate(({app}) => app.getPath('userData'))).toBe(userData);
 });
 
-test('lokalna baza: projekt zostaje po ponownym uruchomieniu, bez sieci i konta', async () => {
+test('lokalna baza: plan zostaje po ponownym uruchomieniu, bez sieci i konta (ADR-019)', async () => {
   const win = await app.firstWindow();
-  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 5});
-  const created = await win.evaluate(() => window.verseon!.projects.create('Nabożeństwo próbne'));
-  expect(created.name).toBe('Nabożeństwo próbne');
-  await expect(win.evaluate(() => window.verseon!.projects.create('   '))).rejects.toThrow(/invalid_name/);
+  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 6});
+  const plan = {id: '00000000-0000-4000-8000-0000000000aa', name: 'Nabożeństwo próbne', categoryId: null, template: false,
+    items: [{id: 'p1', ref: {kind: 'song' as const, songId: 's1'}, skipped: false, start: null, label: 'Pieśń 1'}]};
+  await win.evaluate(p => window.verseon!.plans.save(p), plan);
+  await expect(win.evaluate(p => window.verseon!.plans.save({...p, name: '   '}), plan)).rejects.toThrow(/invalid_name/);
+  await expect(win.evaluate(() => window.verseon!.plans.save('nie plan' as never))).rejects.toThrow(/invalid_item/);
   await app.close();
   // Resztka przerwanego importu (VO-029) znika przy następnym starcie.
   const part = join(userData, 'temp', '00000000-0000-4000-8000-000000000000.part');
@@ -103,8 +105,7 @@ test('lokalna baza: projekt zostaje po ponownym uruchomieniu, bez sieci i konta'
     env: {...process.env, VERSEON_USER_DATA: userData},
   });
   const again = await app.firstWindow();
-  const list = await again.evaluate(() => window.verseon!.projects.list());
-  expect(list.map(p => [p.id, p.name])).toEqual([[created.id, 'Nabożeństwo próbne']]);
+  expect(await again.evaluate(() => window.verseon!.plans.list(false))).toEqual([plan]);
   expect(existsSync(join(userData, 'database', 'workspace.sqlite'))).toBe(true);
   await expect.poll(() => existsSync(part)).toBe(false);
   for (const d of ['assets/media', 'assets/view-assets', 'assets/protected', 'cache', 'temp', 'backups']) expect(existsSync(join(userData, d))).toBe(true);

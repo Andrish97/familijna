@@ -1,12 +1,15 @@
 import {describe, expect, it} from 'vitest';
-import {type Plan, type PlanItemRef, checkPlan, copyPlan, moveItem, stepPlan} from './plans';
+import {MemoryPlanRepository, type Plan, type PlanItemRef, checkPlan, copyPlan, moveItem, stepPlan} from './plans';
+import {planRepositoryContract} from './plans.contract';
+
+planRepositoryContract('pamięć', () => new MemoryPlanRepository());
 
 const item = (id: string, ref: PlanItemRef, skipped = false) => ({id, ref, skipped, start: null, label: id});
 const plan: Plan = {id: 'p', name: 'Niedziela', categoryId: null, template: true, items: [
   item('a', {kind: 'song', songId: 's1'}),
   item('b', {kind: 'bible', editions: ['A', 'B'], selection: ['John.3.16']}),
   item('c', {kind: 'announcement', announcementId: 'o1'}, true),
-  item('d', {kind: 'media', assetId: 'm1'}),
+  item('d', {kind: 'media', root: 'local', itemId: 'm1'}),
 ]};
 
 describe('plany (§9)', () => {

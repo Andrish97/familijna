@@ -149,4 +149,36 @@ CREATE TABLE media_items (
 CREATE INDEX media_items_folder_idx ON media_items (root, folder_id);
 `,
   },
+  {
+    // VO-030: plany (§9). Pozycja to referencja JSON do trwałego ID źródła; baza pilnuje znanych rodzajów i kolejności.
+    // ADR-019: bez ekranu projektów, więc tabela projects znika razem z pierwszymi tabelami planów.
+    version: 6,
+    name: 'plany',
+    sql: `
+DROP INDEX projects_opened_idx;
+DROP TABLE projects;
+CREATE TABLE plan_categories (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 100)
+) STRICT;
+CREATE TABLE plans (
+  id TEXT PRIMARY KEY CHECK (length(id) = 36),
+  name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 200),
+  category_id TEXT REFERENCES plan_categories (id) ON DELETE SET NULL,
+  template INTEGER NOT NULL DEFAULT 0 CHECK (template IN (0, 1))
+) STRICT;
+CREATE INDEX plans_category_idx ON plans (category_id);
+CREATE TABLE plan_items (
+  plan_id TEXT NOT NULL REFERENCES plans (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL CHECK (position >= 0),
+  id TEXT NOT NULL CHECK (length(id) BETWEEN 1 AND 100),
+  ref TEXT NOT NULL CHECK (json_valid(ref) AND json_extract(ref, '$.kind') IN ('bible', 'song', 'announcement', 'media', 'media-folder')),
+  skipped INTEGER NOT NULL DEFAULT 0 CHECK (skipped IN (0, 1)),
+  start INTEGER CHECK (start IS NULL OR start >= 0),
+  label TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (plan_id, position),
+  UNIQUE (plan_id, id)
+) STRICT;
+`,
+  },
 ];

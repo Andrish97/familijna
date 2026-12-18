@@ -1,6 +1,6 @@
 // Lokalne dane aplikacji desktopowej (§16.1): katalogi danych, baza SQLite (node:sqlite z Electrona, bez modułów natywnych),
 // wersjonowane migracje z rejestrem sum, transakcje i ochrona przed starszą aplikacją na nowszej bazie.
-import {createHash, randomUUID} from 'node:crypto';
+import {createHash} from 'node:crypto';
 import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
@@ -9,7 +9,6 @@ import {MIGRATIONS, type Migration} from './migrations';
 /** Układ katalogu danych z §16.1 (ApplicationData). */
 export const DIRS = ['database', 'assets/media', 'assets/view-assets', 'assets/protected', 'cache', 'temp', 'backups'];
 
-export interface ProjectRow {id: string; name: string; created_at: string; updated_at: string; opened_at: string | null}
 
 export class WorkspaceError extends Error {
   constructor(public code: 'database_newer' | 'migration_changed' | 'migration_failed' | 'invalid_name' | 'not_found' | 'asset_in_use' | 'invalid_file', detail = '') {
@@ -77,26 +76,6 @@ export class Workspace {
 
   schemaVersion(): number {
     return Number((this.db.prepare('SELECT coalesce(max(version), 0) AS v FROM schema_migrations').get() as {v: number}).v);
-  }
-
-  listProjects(): ProjectRow[] {
-    return this.db.prepare('SELECT id, name, created_at, updated_at, opened_at FROM projects ORDER BY coalesce(opened_at, created_at) DESC, name')
-      .all() as unknown as ProjectRow[];
-  }
-
-  createProject(name: string): ProjectRow {
-    const clean = String(name ?? '').trim();
-    if (!clean || clean.length > 200) throw new WorkspaceError('invalid_name');
-    const id = randomUUID();
-    this.db.prepare('INSERT INTO projects (id, name) VALUES (?, ?)').run(id, clean);
-    return this.openProject(id);
-  }
-
-  /** Oznacza projekt jako ostatnio otwarty i zwraca go. */
-  openProject(id: string): ProjectRow {
-    const r = this.db.prepare("UPDATE projects SET opened_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").run(String(id));
-    if (!r.changes) throw new WorkspaceError('not_found');
-    return this.db.prepare('SELECT id, name, created_at, updated_at, opened_at FROM projects WHERE id = ?').get(String(id)) as unknown as ProjectRow;
   }
 
   close(): void {

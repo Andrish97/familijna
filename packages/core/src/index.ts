@@ -72,18 +72,16 @@ export interface DesktopBridge {
   openWindow(kind: ToolWindow, lang: string): Promise<void>;
   /** Lokalne dane (§16.1): wersja schematu bazy SQLite w katalogu danych aplikacji. */
   data(): Promise<{schemaVersion: number}>;
-  /** Projekty w lokalnej bazie: działają bez internetu i konta. */
-  projects: {
-    list(): Promise<LocalProject[]>;
-    create(name: string): Promise<LocalProject>;
-    open(id: string): Promise<LocalProject>;
+  /** Plany w lokalnej bazie (ADR-019: jedyna jednostka porządkowania nabożeństw): działają bez internetu i konta. */
+  plans: {
+    list(template: boolean): Promise<Plan[]>;
+    get(id: string): Promise<Plan | null>;
+    save(plan: Plan): Promise<void>;
   };
 }
 
 export const TOOL_WINDOWS = ['settings', 'manual', 'contact'] as const;
 export type ToolWindow = (typeof TOOL_WINDOWS)[number];
-
-export interface LocalProject {id: string; name: string; created_at: string; updated_at: string; opened_at: string | null}
 
 export type DesktopLoginResult =
   | {ok: true; session: {access_token: string; refresh_token: string; expires_in?: number; expires_at?: number}}
@@ -93,5 +91,6 @@ export * from './nav';
 export * from './songs';
 export * from './bible';
 export * from './plans';
+import type {Plan} from './plans';
 export * from './announcements';
 export * from './media';

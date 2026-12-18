@@ -2,6 +2,9 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-030 · plany: kontrakt i SQLite
+
+Repozytorium planów w tym samym wzorcu: walidacja planu i referencji pozycji, plany i szablony, kategorie, zapis całego planu w jednej transakcji. Pozycja multimediów wskazuje teraz korzeń i ID wpisu albo folderu (§8.1), nie plik magazynu. Kontrakt `PlanRepository` ze wspólnym zestawem testów dla pamięci i SQLite (migracja 6). Według przyjętej ADR-019 migracja 6 usuwa tabelę `projects`, most `projects.*` zastąpiły `plans.list/get/save` (kształt planu z interfejsu sprawdza adapter), a smoke Electrona sprawdza plan po restarcie. Testy: Vitest 110/110, desktop 6/6.
 ## 2026-12-18 · decyzje: ADR-016–019 przyjęte
 
 Właściciel przyjął ADR-016 (kolumna „Wyjścia”) z uwagą: cztery karty widoczne, dalsze przewijaniem, kolejność i wybór kart w module Widoki; ADR-017 (strona „Podłącz”, telefon i PWA), ADR-018 (logowanie w desktopie w małym oknie, zastępuje ADR-011) i ADR-019 (bez ekranu projektów, VO-028 zamknięte) bez zmian. Kroki 6.3, 6.4 i 7 odblokowane.
