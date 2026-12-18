@@ -12,7 +12,7 @@ export const DIRS = ['database', 'assets/media', 'assets/view-assets', 'assets/p
 export interface ProjectRow {id: string; name: string; created_at: string; updated_at: string; opened_at: string | null}
 
 export class WorkspaceError extends Error {
-  constructor(public code: 'database_newer' | 'migration_changed' | 'migration_failed' | 'invalid_name' | 'not_found', detail = '') {
+  constructor(public code: 'database_newer' | 'migration_changed' | 'migration_failed' | 'invalid_name' | 'not_found' | 'asset_in_use' | 'invalid_file', detail = '') {
     super(code + (detail ? ': ' + detail : ''));
   }
 }

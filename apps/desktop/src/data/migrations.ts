@@ -34,4 +34,20 @@ CREATE TABLE assets (
 CREATE INDEX assets_sha_idx ON assets (sha256);
 `,
   },
+  {
+    // VO-029: magazyn plików. Nazwa pliku przy imporcie i powiązania (plan, widok, ogłoszenie…) do ostrzeżenia przy usuwaniu.
+    version: 2,
+    name: 'magazyn-plikow',
+    sql: `
+ALTER TABLE assets ADD COLUMN name TEXT NOT NULL DEFAULT '' CHECK (length(name) <= 255);
+CREATE TABLE asset_links (
+  asset_id TEXT NOT NULL REFERENCES assets (id) ON DELETE CASCADE,
+  owner_kind TEXT NOT NULL CHECK (owner_kind IN ('project', 'plan', 'view', 'announcement', 'song', 'media')),
+  owner_id TEXT NOT NULL CHECK (length(owner_id) BETWEEN 1 AND 100),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  PRIMARY KEY (asset_id, owner_kind, owner_id)
+) STRICT;
+CREATE INDEX asset_links_owner_idx ON asset_links (owner_kind, owner_id);
+`,
+  },
 ];

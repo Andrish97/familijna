@@ -8,7 +8,7 @@ Cel z §§16–17 i 20–23 specyfikacji 1.6. Modele, lokalna baza SQLite z migr
 |---|---|---|
 | VO-027 | §16.1 · lokalna baza SQLite w procesie głównym desktopu: katalogi danych, migracje z rejestrem sum, transakcje, projekty | w toku (2026-12-17): baza, migracja 1, most `projects` i test restartu zielone lokalnie |
 | VO-028 | Ekran projektów w interfejsie: lista, nowy projekt, ostatnio otwarty po starcie | planowane |
-| VO-029 | Magazyn plików (§16.1): import do `assets/`, suma SHA-256, sprzątanie częściowych zapisów, ostrzeżenie przy usuwaniu używanego pliku | planowane |
+| VO-029 | Magazyn plików (§16.1): import do `assets/`, suma SHA-256, sprzątanie częściowych zapisów, ostrzeżenie przy usuwaniu używanego pliku | w toku (2026-12-18): magazyn w procesie głównym, migracja 2, testy zielone; zostaje interfejs w module Multimedia (most `assets` razem z nim) |
 | VO-030 | Modele domeny i kontrakty repozytoriów wspólne dla SQLite i PostgreSQL (§§17, 20) | planowane |
 | VO-031 | Lokalne API i WebSocket dla LAN (§20), czysta instalacja offline na trzech systemach w CI | planowane |
 
@@ -20,3 +20,11 @@ Cel z §§16–17 i 20–23 specyfikacji 1.6. Modele, lokalna baza SQLite z migr
 - **Schemat 1:** `settings` (JSON), `projects`, `assets` (metadane pliku, ścieżka względna bez wyjścia z katalogu, suma). Tabele `STRICT`, WAL, klucze obce.
 - **Most:** `window.verseon.data()` (wersja schematu) i `projects.list/create/open`. Wejście sprawdza proces główny.
 - **Testy:** `workspace.test.ts` (Vitest: katalogi, ponowne otwarcie, cofnięcie złej migracji, ochrona przed starszą aplikacją, więzy) i smoke Electron „lokalna baza: projekt zostaje po ponownym uruchomieniu, bez sieci i konta”.
+
+## VO-029 · magazyn plików
+
+- **Import** (`apps/desktop/src/data/assets.ts`): kopia strumieniem do `temp/<id>.part` z liczeniem SHA-256 i rozmiaru, potem jedna zmiana nazwy do `assets/media`, `assets/view-assets` albo `assets/protected` (nazwa `<uuid>` z rozszerzeniem źródła) i dopiero wtedy wiersz w `assets` z nazwą pliku, typem, rozmiarem i sumą. Błąd po drodze usuwa kopię. Źródło (pendrive, Pobrane) nie jest potem potrzebne.
+- **Deduplikacja:** ten sam plik (suma i rozmiar) tego samego rodzaju nie jest kopiowany drugi raz, import zwraca istniejący wpis. Między rodzajami pliki są osobne (inne zasady ochrony i synchronizacji).
+- **Powiązania** (migracja 2, `asset_links`): plany, widoki, ogłoszenia, pieśni i multimedia wskazują plik. Usunięcie używanego pliku odmawia (`asset_in_use` z liczbą powiązań), interfejs ostrzega i dopiero potwierdzenie (`force`) usuwa plik, wiersz i powiązania.
+- **Sprzątanie** przy każdym starcie, w tle: resztki `temp/*.part` i pliki magazynu bez wiersza (przerwa między zmianą nazwy a zapisem). Usuwa tylko nazwy nadawane przez magazyn. Wiersze bez pliku są zgłaszane (`missing`), nie kasowane.
+- **Testy:** `assets.test.ts` (import, suma, deduplikacja, powiązania i potwierdzenie, sprzątanie, złe źródło) i smoke Electrona (resztka importu znika po ponownym uruchomieniu).

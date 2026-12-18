@@ -1,5 +1,5 @@
 import {test, expect, _electron as electron, type ElectronApplication} from '@playwright/test';
-import {existsSync, mkdtempSync, rmSync} from 'node:fs';
+import {existsSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
@@ -89,11 +89,14 @@ test('dane w katalogu testowym, nie w profilu użytkownika', async () => {
 
 test('lokalna baza: projekt zostaje po ponownym uruchomieniu, bez sieci i konta', async () => {
   const win = await app.firstWindow();
-  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 1});
+  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 2});
   const created = await win.evaluate(() => window.verseon!.projects.create('Nabożeństwo próbne'));
   expect(created.name).toBe('Nabożeństwo próbne');
   await expect(win.evaluate(() => window.verseon!.projects.create('   '))).rejects.toThrow(/invalid_name/);
   await app.close();
+  // Resztka przerwanego importu (VO-029) znika przy następnym starcie.
+  const part = join(userData, 'temp', '00000000-0000-4000-8000-000000000000.part');
+  writeFileSync(part, 'połowa pliku');
   const packaged = process.env.VERSEON_APP_PATH;
   app = await electron.launch({
     ...(packaged ? {executablePath: packaged, args: ['--lang=pl-PL']} : {args: [appDir, '--lang=pl-PL']}),
@@ -103,5 +106,6 @@ test('lokalna baza: projekt zostaje po ponownym uruchomieniu, bez sieci i konta'
   const list = await again.evaluate(() => window.verseon!.projects.list());
   expect(list.map(p => [p.id, p.name])).toEqual([[created.id, 'Nabożeństwo próbne']]);
   expect(existsSync(join(userData, 'database', 'workspace.sqlite'))).toBe(true);
+  await expect.poll(() => existsSync(part)).toBe(false);
   for (const d of ['assets/media', 'assets/view-assets', 'assets/protected', 'cache', 'temp', 'backups']) expect(existsSync(join(userData, d))).toBe(true);
 });

@@ -29,24 +29,25 @@ describe('lokalne dane desktopu (§16.1)', () => {
   it('kolejna migracja w transakcji: błąd cofa całość, poprawna wchodzi', () => {
     const dir = root();
     Workspace.open(dir).close();
-    const bad = [...MIGRATIONS, {version: 2, name: 'zla', sql: 'CREATE TABLE t2 (a INTEGER); SELECT * FROM brak_tabeli;'}];
+    const next = MIGRATIONS.length + 1;
+    const bad = [...MIGRATIONS, {version: next, name: 'zla', sql: 'CREATE TABLE t2 (a INTEGER); SELECT * FROM brak_tabeli;'}];
     expect(() => Workspace.open(dir, bad)).toThrow(WorkspaceError);
     const ws = Workspace.open(dir);
-    expect(ws.schemaVersion()).toBe(1);
+    expect(ws.schemaVersion()).toBe(MIGRATIONS.length);
     expect(ws.db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name = 't2'").get()).toEqual({n: 0});
     ws.close();
-    const good = Workspace.open(dir, [...MIGRATIONS, {version: 2, name: 'dobra', sql: 'CREATE TABLE t2 (a INTEGER) STRICT;'}]);
-    expect(good.schemaVersion()).toBe(2);
+    const good = Workspace.open(dir, [...MIGRATIONS, {version: next, name: 'dobra', sql: 'CREATE TABLE t2 (a INTEGER) STRICT;'}]);
+    expect(good.schemaVersion()).toBe(next);
     good.close();
   });
 
   it('starsza aplikacja nie otwiera nowszej bazy, zmieniona migracja zatrzymuje start', () => {
     const dir = root();
-    Workspace.open(dir, [...MIGRATIONS, {version: 2, name: 'nowa', sql: 'CREATE TABLE t2 (a INTEGER) STRICT;'}]).close();
+    Workspace.open(dir, [...MIGRATIONS, {version: MIGRATIONS.length + 1, name: 'nowa', sql: 'CREATE TABLE t2 (a INTEGER) STRICT;'}]).close();
     expect(() => Workspace.open(dir)).toThrow(/database_newer/);
     const dir2 = root();
     Workspace.open(dir2).close();
-    expect(() => Workspace.open(dir2, [{...MIGRATIONS[0]!, sql: MIGRATIONS[0]!.sql + '\n-- zmiana'}])).toThrow(/migration_changed/);
+    expect(() => Workspace.open(dir2, [{...MIGRATIONS[0]!, sql: MIGRATIONS[0]!.sql + '\n-- zmiana'}, ...MIGRATIONS.slice(1)])).toThrow(/migration_changed/);
   });
 
   it('więzy: nazwa projektu, JSON ustawień, ścieżka assetu bez wyjścia z katalogu', () => {

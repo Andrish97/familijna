@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-029 · magazyn plików desktopu
+
+Import plików do zarządzanego folderu (§16.1) w procesie głównym: kopia przez `temp/*.part` z sumą SHA-256, zmiana nazwy na miejsce, potem wiersz; deduplikacja w obrębie rodzaju; powiązania `asset_links` (migracja 2 lokalnej bazy) i odmowa usunięcia używanego pliku bez potwierdzenia; sprzątanie resztek przy starcie. Testy: Vitest 50/50 (nowe `assets.test.ts`), desktop 6/6 (resztka importu znika po restarcie). Interfejs magazynu powstanie z modułem Multimedia. Szczegóły w [karcie etapu C](etapy/C-fundament.md).
+
 ## 2026-12-18 · VO-022 · krok 7: ADR logowania w desktopie
 
 [ADR-018](decyzje/018-logowanie-desktop-okienko.md) (proponowana) według wskazań właściciela z odrzucenia ADR-011: małe natywne okno z formularzem aplikacji, pod nim widok samej strony `desktop-captcha` kanału z widżetem Turnstile (osobna sesja, bez mostu i Node), token przez fragment adresu do procesu głównego, logowanie przez funkcje kont, rejestracja i reset na stronie. Czeka na akceptację właściciela.

@@ -5,6 +5,7 @@ import {channelConfig, TOOL_WINDOWS, type DesktopLoginResult, type DisplayInfo, 
 import {startLoopbackLogin, type LoopbackLogin} from './auth/loopback';
 import {contentType, resolveAppPath} from './protocol';
 import {Workspace} from './data/workspace';
+import {cleanupAssets} from './data/assets';
 
 const config = channelConfig(__VERSEON_CHANNEL__);
 const APP_ORIGIN = 'app://verseon';
@@ -139,6 +140,8 @@ void app.whenReady().then(() => {
     app.exit(1);
     return;
   }
+  // Magazyn plików (VO-029): resztki przerwanych importów znikają w tle, nie opóźniając startu.
+  void cleanupAssets(workspace).catch(() => null);
   app.on('will-quit', () => workspace.close());
   ipcMain.handle('data:info', () => ({schemaVersion: workspace.schemaVersion()}));
   ipcMain.handle('projects:list', () => workspace.listProjects());

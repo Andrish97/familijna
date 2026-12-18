@@ -85,7 +85,7 @@ Teksty maili konta to klucze `authEmail.*` w `@verseon/i18n` (pl, en, uk). Funkc
 
 ## Lokalna baza desktopu (VO-027)
 
-`apps/desktop/src/data`: wbudowany `node:sqlite` z Electrona (bez modułów natywnych) w katalogu danych kanału, układ z §16.1. Migracje w `migrations.ts`: kolejne wersje w transakcji z rejestrem sum SHA-256. Zastosowanej migracji nie wolno zmieniać, poprawka to kolejna wersja. Starsza aplikacja nie otworzy nowszej bazy. Interfejs dostaje `window.verseon.data()` i `projects.list/create/open`. Testy: `npm run test:unit` (`workspace.test.ts`) i `npm run test:desktop` (projekt po restarcie aplikacji). Opis w [karcie etapu C](etapy/C-fundament.md).
+`apps/desktop/src/data`: wbudowany `node:sqlite` z Electrona (bez modułów natywnych) w katalogu danych kanału, układ z §16.1. Migracje w `migrations.ts`: kolejne wersje w transakcji z rejestrem sum SHA-256. Zastosowanej migracji nie wolno zmieniać, poprawka to kolejna wersja. Starsza aplikacja nie otworzy nowszej bazy. Interfejs dostaje `window.verseon.data()` i `projects.list/create/open`. Magazyn plików (`assets.ts`, migracja 2): import do `assets/*` z sumą SHA-256 przez `temp/*.part`, deduplikacja w obrębie rodzaju, powiązania `asset_links` z potwierdzeniem przy usuwaniu używanego pliku, sprzątanie resztek przy starcie; most do interfejsu powstanie razem z modułem Multimedia. Testy: `npm run test:unit` (`workspace.test.ts`) i `npm run test:desktop` (projekt po restarcie aplikacji). Opis w [karcie etapu C](etapy/C-fundament.md).
 
 ## Panel admina (VO-022)
 
