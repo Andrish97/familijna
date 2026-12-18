@@ -151,7 +151,7 @@ test('powiadomienia: klucz VAPID środowiska, service worker, manifest i okno', 
   const key = await page.request.get('/api/push/key');
   expect((await key.json()).key).toHaveLength(87);
   expect((await page.request.get('/sw.js')).status()).toBe(200);
-  expect((await page.request.get('/manifest.webmanifest')).status()).toBe(200);
+  expect((await page.request.get('/manifest.json')).status()).toBe(200);
   await page.getByTestId('push-open').click();
   const status = page.getByTestId('push-status');
   await expect(status).not.toHaveText('Sprawdzanie…');
