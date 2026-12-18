@@ -181,4 +181,35 @@ CREATE TABLE plan_items (
 ) STRICT;
 `,
   },
+  {
+    // VO-030: Biblia (§5, ADR-012). Wydania, tekst wersetów (klucz OSIS) i mapa na wzorzec `org` jako grupy w kolejności wydania.
+    version: 7,
+    name: 'biblia',
+    sql: `
+CREATE TABLE bible_editions (
+  id TEXT PRIMARY KEY CHECK (length(id) BETWEEN 1 AND 100),
+  title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 200),
+  abbreviation TEXT NOT NULL CHECK (length(trim(abbreviation)) BETWEEN 1 AND 20),
+  language TEXT NOT NULL CHECK (length(trim(language)) BETWEEN 1 AND 20),
+  license TEXT NOT NULL DEFAULT '',
+  read_only INTEGER NOT NULL DEFAULT 0 CHECK (read_only IN (0, 1))
+) STRICT;
+CREATE TABLE bible_verses (
+  edition_id TEXT NOT NULL REFERENCES bible_editions (id) ON DELETE CASCADE,
+  book TEXT NOT NULL CHECK (length(book) BETWEEN 2 AND 8),
+  chapter INTEGER NOT NULL CHECK (chapter >= 1),
+  verse INTEGER NOT NULL CHECK (verse >= 1),
+  text TEXT NOT NULL,
+  PRIMARY KEY (edition_id, book, chapter, verse)
+) STRICT, WITHOUT ROWID;
+CREATE TABLE bible_mapping_groups (
+  edition_id TEXT NOT NULL REFERENCES bible_editions (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL CHECK (position >= 0),
+  local TEXT NOT NULL CHECK (json_valid(local) AND json_array_length(local) >= 1),
+  org TEXT NOT NULL CHECK (json_valid(org)),
+  status TEXT NOT NULL CHECK (status IN ('exact', 'split', 'merged', 'approximate', 'unresolved', 'manually_verified')),
+  PRIMARY KEY (edition_id, position)
+) STRICT;
+`,
+  },
 ];

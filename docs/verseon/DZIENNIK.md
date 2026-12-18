@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-030 · Biblia: repozytorium i SQLite
+
+Ostatni wycinek repozytoriów VO-030: wydania, tekst wersetów (klucz OSIS, rozdział w kolejności liczbowej, import całość albo nic) i mapy na wzorzec `org` z kontrolą przy imporcie. Kontrakt `BibleRepository` ze wspólnym zestawem testów dla pamięci i SQLite (migracja 7); test adaptera składa zestaw sprzężony z danych bazy. Testy: Vitest 120/120, desktop 6/6. Staging `fce619f` (krok 6.3) wdrożony: web, panel w toku.
+
 ## 2026-12-18 · VO-022 · krok 6.3: kolumna „Wyjścia”
 
 Według przyjętej ADR-016: karta wyjścia `OutputCard` w `shared-ui` (nazwa, transporty, stan, podglądy „Teraz” i „Następnie”), model kolumny w `@verseon/core` (tylko włączone zwykłe wyjścia, OBS poza kolumną, bez odbiornika „rozłączone”, kolejność i schowane z Widoków). Cztery karty dzielą wysokość kolumny, dalsze przewijaniem. Dane testowe w kolumnie tylko na stagingu i lokalnie, produkcja pokazuje pusty stan. W desktopie liczba ekranów i wersja w jednej linii pod kartami. Nowe ikony `cable` i `lan`, zakładka „Wyjścia” w galerii. Zrzuty 1366×768 (pl), 1280×600 (uk), 1024×640 (en) i galeria w ciemnym motywie obejrzane. Testy: e2e 38/38 (nowy test kolumny, 8 powtórzeń), Vitest 113/113, desktop 6/6, budżet.

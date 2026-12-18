@@ -128,3 +128,88 @@ export function coupledPayload(input: CoupledInput): CoupledPayload {
   const ctrlShown = slots.some(s => s.editionId === controller);
   return {slots, variant: slots.length, selection, expanded: ctrlShown && selection.length > new Set(input.selection).size, missing};
 }
+
+// ── Repozytorium Biblii (VO-030): wydania, teksty wersetów i mapy na wzorzec `org`. ─────────────────────────
+// Treść przekładów chronionych (licencja) jest tylko do odczytu w interfejsie; import wydawcy zapisuje ją przez repozytorium.
+
+/** Wydanie (przekład) Biblii: trwałe ID, nazwa, skrót, język i licencja. */
+export interface BibleEdition {id: string; title: string; abbreviation: string; language: string; license: string; readOnly: boolean}
+export interface Verse {key: string; text: string}
+
+/** Klucz wersetu: skrót księgi OSIS, rozdział i werset („Deut.5.17”, „1John.4.8”). */
+export const VERSE_KEY = /^[1-4]?[A-Z][A-Za-z]{1,7}\.[1-9]\d{0,2}\.[1-9]\d{0,2}$/;
+
+export class BibleError extends Error {
+  constructor(public code: 'invalid_edition' | 'invalid_verse' | 'not_found' | MappingProblem, detail = '') {
+    super(code + (detail ? ': ' + detail : ''));
+  }
+}
+
+export function assertEdition(e: BibleEdition): void {
+  if (!e.title.trim() || e.title.length > 200 || !e.abbreviation.trim() || e.abbreviation.length > 20 || !e.language.trim() || e.language.length > 20) {
+    throw new BibleError('invalid_edition');
+  }
+}
+
+export function assertVerses(verses: Verse[]): void {
+  const bad = verses.find(v => !VERSE_KEY.test(v.key) || typeof v.text !== 'string');
+  if (bad) throw new BibleError('invalid_verse', String(bad.key));
+}
+
+export function assertMapping(m: EditionMapping): void {
+  const problems = checkMapping(m);
+  if (problems.length) throw new BibleError(problems[0]!, problems.join(','));
+  const bad = m.groups.flatMap(g => [...g.local, ...g.org]).find(k => !VERSE_KEY.test(k));
+  if (bad) throw new BibleError('invalid_verse', bad);
+}
+
+/** Porządek wersetów w rozdziale: numerycznie po numerze wersetu. */
+export const verseNumber = (key: string) => Number(key.split('.')[2]);
+
+/** Kontrakt repozytorium Biblii: ten sam dla SQLite (desktop) i PostgreSQL (chmura). */
+export interface BibleRepository {
+  saveEdition(e: BibleEdition): Promise<void>;
+  getEdition(id: string): Promise<BibleEdition | null>;
+  listEditions(): Promise<BibleEdition[]>;
+  /** Usuwa wydanie z tekstem i mapą (zestawy i plany pokażą brak, ADR-012). */
+  deleteEdition(id: string): Promise<void>;
+  /** Import tekstu: wstawia albo zastępuje podane wersety (całość albo nic). */
+  putVerses(editionId: string, verses: Verse[]): Promise<void>;
+  /** Teksty podanych wersetów; brakujących nie ma w wyniku. */
+  getVerses(editionId: string, keys: string[]): Promise<Verse[]>;
+  /** Rozdział w kolejności wersetów. */
+  chapter(editionId: string, book: string, chapter: number): Promise<Verse[]>;
+  /** Mapa wydania na wzorzec, sprawdzona przy imporcie (checkMapping); zastępuje poprzednią. */
+  saveMapping(m: EditionMapping): Promise<void>;
+  getMapping(editionId: string): Promise<EditionMapping | null>;
+}
+
+/** Repozytorium w pamięci: wzorzec zachowania dla adapterów i testów interfejsu. */
+export class MemoryBibleRepository implements BibleRepository {
+  private eds = new Map<string, BibleEdition>();
+  private texts = new Map<string, Map<string, string>>();
+  private maps = new Map<string, EditionMapping>();
+  private need(id: string) { if (!this.eds.has(id)) throw new BibleError('not_found', 'edition'); }
+  async saveEdition(e: BibleEdition) { assertEdition(e); this.eds.set(e.id, {...e}); }
+  async getEdition(id: string) { const e = this.eds.get(id); return e ? {...e} : null; }
+  async listEditions() { return [...this.eds.values()].map(e => ({...e})).sort((a, b) => a.title.localeCompare(b.title, 'pl')); }
+  async deleteEdition(id: string) { this.eds.delete(id); this.texts.delete(id); this.maps.delete(id); }
+  async putVerses(editionId: string, verses: Verse[]) {
+    this.need(editionId);
+    assertVerses(verses);
+    const t = this.texts.get(editionId) ?? new Map<string, string>();
+    for (const v of verses) t.set(v.key, v.text);
+    this.texts.set(editionId, t);
+  }
+  async getVerses(editionId: string, keys: string[]) {
+    const t = this.texts.get(editionId);
+    return keys.filter(k => t?.has(k)).map(k => ({key: k, text: t!.get(k)!}));
+  }
+  async chapter(editionId: string, book: string, chapter: number) {
+    const prefix = `${book}.${chapter}.`;
+    return [...(this.texts.get(editionId) ?? new Map<string, string>())].filter(([k]) => k.startsWith(prefix))
+      .map(([key, text]) => ({key, text})).sort((a, b) => verseNumber(a.key) - verseNumber(b.key));
+  }
+  async saveMapping(m: EditionMapping) { this.need(m.editionId); assertMapping(m); this.maps.set(m.editionId, structuredClone(m)); }
+  async getMapping(editionId: string) { return structuredClone(this.maps.get(editionId) ?? null); }
+}

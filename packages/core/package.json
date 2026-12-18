@@ -8,6 +8,7 @@
     "./songs.contract": "./src/songs.contract.ts",
     "./announcements.contract": "./src/announcements.contract.ts",
     "./media.contract": "./src/media.contract.ts",
-    "./plans.contract": "./src/plans.contract.ts"
+    "./plans.contract": "./src/plans.contract.ts",
+    "./bible.contract": "./src/bible.contract.ts"
   }
 }

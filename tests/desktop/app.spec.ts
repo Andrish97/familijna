@@ -89,7 +89,7 @@ test('dane w katalogu testowym, nie w profilu użytkownika', async () => {
 
 test('lokalna baza: plan zostaje po ponownym uruchomieniu, bez sieci i konta (ADR-019)', async () => {
   const win = await app.firstWindow();
-  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 6});
+  expect(await win.evaluate(() => window.verseon!.data())).toEqual({schemaVersion: 7});
   const plan = {id: '00000000-0000-4000-8000-0000000000aa', name: 'Nabożeństwo próbne', categoryId: null, template: false,
     items: [{id: 'p1', ref: {kind: 'song' as const, songId: 's1'}, skipped: false, start: null, label: 'Pieśń 1'}]};
   await win.evaluate(p => window.verseon!.plans.save(p), plan);

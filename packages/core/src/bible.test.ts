@@ -1,5 +1,9 @@
 import {describe, expect, it} from 'vitest';
 import {type EditionMapping, type MappingGroup, checkMapping, coupledPayload, indexMapping} from './bible';
+import {MemoryBibleRepository} from './bible';
+import {bibleRepositoryContract} from './bible.contract';
+
+bibleRepositoryContract('pamięć', () => new MemoryBibleRepository());
 
 // Dane syntetyczne według przypadków z ADR-012 (Pwt 5,17–20 jako jeden werset, przekład z samym NT, werset podzielony).
 const one = (book: string, ch: number, from: number, to: number): MappingGroup[] =>
