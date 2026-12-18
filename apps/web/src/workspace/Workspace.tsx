@@ -89,7 +89,7 @@ export function Workspace() {
   }, []);
 
   const set = (patch: Partial<typeof state>) => setState(s => ({...s, ...patch}));
-  const channel = bridge ? t(bridge.channel === 'staging' ? 'app.channel.staging' : 'app.channel.production') : t('app.channel.web');
+  const channel = bridge ? t(bridge.channel === 'staging' ? 'app.channel.staging' : 'app.channel.production') : '';
   const leftToggle = () => (wide ? set({leftOpen: !state.leftOpen}) : setDrawer(d => !d));
   const library = state.mode === 'bible' || state.mode === 'songs';
 
@@ -139,28 +139,34 @@ export function Workspace() {
   return (
     <>
       <header ref={bar} className="topbar app-topbar ws-bar" data-testid="app-topbar" style={cols}>
+        {/* Zasada paska (uwaga właściciela 2026-12-18): w każdej części po lewej to, co dotyczy kolumny pod nią, po prawej reszta. */}
         <div className="ws-bar-part ws-bar-left" data-compact={compact.l || undefined}>
-          {bridge?.platform !== 'darwin' && <Brand />}
-          <button type="button" className="btn sm" onClick={leftToggle} aria-expanded={inline || drawer} data-testid="left-toggle"
-            title={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')} aria-label={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')}><Icon name="drawer" /></button>
           <ToggleGroup size="sm" value={state.left} onChange={v => { set({left: v as 'plan' | 'history'}); if (!wide) setDrawer(true); }} testId="left-tab"
             options={[{value: 'plan', label: t('ws.plan'), icon: 'calendar', title: t('ws.plan')}, {value: 'history', label: t('ws.history'), icon: 'hourglass', title: t('ws.history')}]} />
+          <span className="ws-bar-spacer" />
+          <button type="button" className="btn sm" onClick={leftToggle} aria-expanded={inline || drawer} data-testid="left-toggle"
+            title={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')} aria-label={t(inline || drawer ? 'ws.left.hide' : 'ws.left.show')}><Icon name="drawer" /></button>
         </div>
         {inline ? splitLeft('split-left-bar') : <span className="ws-bar-line" aria-hidden="true" />}
         <div className="ws-bar-part ws-bar-center" data-compact={compact.c || undefined}>
           <ToggleGroup size="sm" value={state.mode} onChange={v => { set({mode: v as Mode}); setScreen('work'); }} testId="modes"
             options={MODES.map(m => ({value: m, label: t(`ws.mode.${m}` as MessageKey), icon: MODE_ICON[m], title: t(`ws.mode.${m}` as MessageKey)}))} />
+          <span className="ws-bar-spacer" />
           {library && <button type="button" className={'btn sm' + (screen === 'library' ? ' gold' : '')} onClick={() => setScreen(screen === 'library' ? 'work' : 'library')} data-testid="library-open" title={t('ws.library')} aria-label={t('ws.library')}><Icon name="folder-open" /><span>{t('ws.library')}</span></button>}
         </div>
         {splitRight('split-right-bar')}
         <div className="ws-bar-part ws-bar-right" data-compact={compact.r || undefined}>
-          <span className="badge" data-testid="channel">{channel}</span>
-          {!bridge && <DownloadMenu />}
           <button type="button" className={'btn sm' + (screen === 'views' ? ' gold' : '')} onClick={() => setScreen(screen === 'views' ? 'work' : 'views')} data-testid="views-open" title={t('ws.views')} aria-label={t('ws.views')}><Icon name="display" /><span>{t('ws.views')}</span></button>
-          {/* Kontakt w widocznym miejscu (uwaga właściciela 2026-12-18), tylko tutaj. */}
-          <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('contact', lang) : setContact(true))} data-testid="contact-link" title={t('contact.open')} aria-label={t('contact.open')}><Icon name="envelope" /></button>
-          <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('settings', lang) : setSettings(true))} data-testid="settings-open" title={t('app.settings')} aria-label={t('app.settings')}><Icon name="settings" /></button>
-          <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('manual', lang) : setDoc('manual'))} data-testid="manual-open" title={t('nav.page.manual')} aria-label={t('nav.page.manual')}><Icon name="help" /></button>
+          <span className="ws-bar-spacer" />
+          {/* Kanał tylko w desktopie (w przeglądarce znaczek był zbędny). „Pobierz” osobną grupą, potem kontakt, dokumenty i ustawienia w rogu. */}
+          {bridge && <span className="badge" data-testid="channel">{channel}</span>}
+          {!bridge && <span className="ws-bar-group"><DownloadMenu /></span>}
+          <span className="ws-bar-group">
+            {/* Kontakt w widocznym miejscu (uwaga właściciela 2026-12-18), tylko tutaj. */}
+            <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('contact', lang) : setContact(true))} data-testid="contact-link" title={t('contact.open')} aria-label={t('contact.open')}><Icon name="envelope" /></button>
+            <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('manual', lang) : setDoc('manual'))} data-testid="manual-open" title={t('nav.page.manual')} aria-label={t('nav.page.manual')}><Icon name="help" /></button>
+            <button type="button" className="btn sm" onClick={() => (bridge ? void bridge.openWindow('settings', lang) : setSettings(true))} data-testid="settings-open" title={t('app.settings')} aria-label={t('app.settings')}><Icon name="settings" /></button>
+          </span>
         </div>
       </header>
 

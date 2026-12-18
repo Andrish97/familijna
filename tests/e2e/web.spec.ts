@@ -14,8 +14,10 @@ test('interfejs startuje bez konta i bez usług', async ({page}) => {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/pl/app/');
-  await expect(page.locator('.brand')).toHaveText('VerseOn');
-  await expect(page.getByTestId('channel')).toHaveText('Przeglądarka');
+  // Pasek aplikacji bez znaku i bez znaczka kanału w przeglądarce (uwaga właściciela 2026-12-18).
+  await expect(page.getByTestId('app-topbar')).toBeVisible();
+  await expect(page.getByTestId('app-topbar').locator('.brand')).toHaveCount(0);
+  await expect(page.getByTestId('channel')).toHaveCount(0);
   await expect(page.getByTestId('displays')).toContainText('aplikacji na komputer');
   expect(errors).toEqual([]);
 });

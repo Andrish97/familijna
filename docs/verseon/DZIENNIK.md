@@ -4,7 +4,7 @@
 
 ## 2026-12-18 · VO-022 · krok 6.5: pasek podzielony jak kolumny
 
-Poprawka po uwadze właściciela: pasek aplikacji też jest podzielony. Części paska mają szerokości kolumn pod nimi, rozdzielniki przechodzą przez pasek do górnej krawędzi (chwytane także w pasku), każda część osobno przechodzi na ikony, a kolumna nie zwęża się poniżej swojej części paska z ikonami (w desktopie z miejscem na przyciski okna). Ustawienia maili wracają do dwóch kart sekcji (właściciel: przy dwóch sekcjach karty są w porządku), zbędne karty dostawców w środku zostały wierszami. Testy: e2e 36/36 (nowe testy 8 powtórzeń), desktop 6/6 ze zrzutem okna, zrzuty paska 1024–1920 px po ukraińsku i po polsku. Staging `d9cd486` (poprzednia wersja kroku) ma zielone testy stagingu.
+Poprawka po uwadze właściciela: pasek aplikacji też jest podzielony, a w każdej części po lewej stoją kontrolki kolumny, po prawej reszta (ustawienia w rogu); bez znaku VerseOn i znaczka „Przeglądarka” (nowa zasada w ui.md). Części paska mają szerokości kolumn pod nimi, rozdzielniki przechodzą przez pasek do górnej krawędzi (chwytane także w pasku), każda część osobno przechodzi na ikony, a kolumna nie zwęża się poniżej swojej części paska z ikonami (w desktopie z miejscem na przyciski okna). Ustawienia maili wracają do dwóch kart sekcji (właściciel: przy dwóch sekcjach karty są w porządku), zbędne karty dostawców w środku zostały wierszami. Testy: e2e 36/36 (nowe testy 8 powtórzeń), desktop 6/6 ze zrzutem okna, zrzuty paska 1024–1920 px po ukraińsku i po polsku. Staging `d9cd486` (poprzednia wersja kroku) ma zielone testy stagingu.
 
 ## 2026-12-18 · VO-022 · krok 6.5: rozdzielniki, pasek, okna
 

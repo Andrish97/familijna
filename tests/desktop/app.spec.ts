@@ -26,8 +26,7 @@ test.afterAll(async () => {
 test('okno startuje z interfejsem i bezpiecznymi ustawieniami', async () => {
   const win = await app.firstWindow();
   // Na macOS nazwa jest w systemowym pasku menu, a pasek aplikacji nie pokazuje znaku (ADR-014).
-  if (process.platform === 'darwin') await expect(win.getByTestId('app-topbar').locator('.brand')).toHaveCount(0);
-  else await expect(win.locator('.brand')).toHaveText('VerseOn');
+  await expect(win.getByTestId('app-topbar').locator('.brand')).toHaveCount(0);
   await expect(win.getByTestId('channel')).toHaveText(/Wersja testowa|Wersja stabilna/);
   expect(win.url()).toBe('app://verseon/index.html');
   const prefs = await app.evaluate(({BrowserWindow}) => {

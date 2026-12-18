@@ -100,7 +100,7 @@ test('strona główna tylko bez logowania; aplikacja po zalogowaniu, bez sesji l
   await page.evaluate(SESSION);
   await page.goto('/pl/');
   await expect(page).toHaveURL(/\/pl\/app\/$/);
-  await expect(page.getByTestId('channel')).toBeVisible();
+  await expect(page.getByTestId('app-topbar')).toBeVisible();
   await expect(page.getByTestId('lang')).toHaveCount(0);
 });
 

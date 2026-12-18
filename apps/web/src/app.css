@@ -86,8 +86,9 @@
   .ws-bar { display: grid; grid-template-columns: var(--ws-left, 280px) 1px minmax(0, 1fr) 1px var(--ws-right, 300px); gap: 0; padding: 0; align-items: stretch; }
   .ws-bar-part { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; padding: max(6px, env(safe-area-inset-top)) 10px 6px; }
   .ws-bar-line { width: 1px; background: var(--line); }
-  .ws-bar-center { justify-content: center; }
-  .ws-bar-right { justify-content: flex-end; }
+  .ws-bar-spacer { flex: 1 1 auto; min-width: 0; }
+  .ws-bar-group { display: inline-flex; align-items: center; gap: 6px; }
+  .ws-bar-group + .ws-bar-group { margin-left: 6px; }
   /* Za mało miejsca na pełne napisy (mierzone w Workspace): same ikony, napis w podpowiedzi. */
   .ws-bar-part[data-compact] :is(.toggle-label, .btn > span) { display: none; }
   .ws-bar[data-measure] > .ws-bar-part { width: max-content; justify-self: start; overflow: visible; }
