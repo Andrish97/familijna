@@ -95,3 +95,4 @@ import type {Plan} from './plans';
 export * from './announcements';
 export * from './media';
 export * from './outputs';
+export * from './pairing';

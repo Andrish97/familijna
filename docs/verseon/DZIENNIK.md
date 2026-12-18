@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-031 · parowanie i polecenia
+
+Pierwszy wycinek lokalnego API: `PairingRegistry` w `@verseon/core` (kod 6 cyfr ważny 10 minut, token 256 bitów z zakresem, limit prób z adresu, rotacja, natychmiastowe odwołanie, lista połączeń bez tokenów) i walidacja poleceń (`v: 1`, idempotencja, zakres sprawdzany po stronie serwera). Testy: Vitest 125/125. Serwer HTTP i WebSocket w desktopie w następnym kroku.
+
 ## 2026-12-18 · VO-030 · Biblia: repozytorium i SQLite
 
 Ostatni wycinek repozytoriów VO-030: wydania, tekst wersetów (klucz OSIS, rozdział w kolejności liczbowej, import całość albo nic) i mapy na wzorzec `org` z kontrolą przy imporcie. Kontrakt `BibleRepository` ze wspólnym zestawem testów dla pamięci i SQLite (migracja 7); test adaptera składa zestaw sprzężony z danych bazy. Testy: Vitest 120/120, desktop 6/6. Staging `fce619f` (krok 6.3) wdrożony: web, panel w toku.
