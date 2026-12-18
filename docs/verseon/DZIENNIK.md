@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-028 · ADR-019: bez ekranu projektów
+
+[ADR-019](decyzje/019-bez-ekranu-projektow.md) (proponowana): specyfikacja opisuje jedną przestrzeń roboczą i plany (§9, §17.1), a nie projekty, więc zamiast ekranu projektów aplikacja startuje prosto w „Wyświetlanie”, a tabela `projects` zniknie razem z pierwszymi tabelami planów. VO-028 wstrzymane do decyzji właściciela.
+
 ## 2026-12-18 · VO-029 · magazyn plików desktopu
 
 Import plików do zarządzanego folderu (§16.1) w procesie głównym: kopia przez `temp/*.part` z sumą SHA-256, zmiana nazwy na miejsce, potem wiersz; deduplikacja w obrębie rodzaju; powiązania `asset_links` (migracja 2 lokalnej bazy) i odmowa usunięcia używanego pliku bez potwierdzenia; sprzątanie resztek przy starcie. Testy: Vitest 50/50 (nowe `assets.test.ts`), desktop 6/6 (resztka importu znika po restarcie). Interfejs magazynu powstanie z modułem Multimedia. Szczegóły w [karcie etapu C](etapy/C-fundament.md).
