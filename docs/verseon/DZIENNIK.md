@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+## 2026-12-18 · VO-022 · krok 6.3: ADR kolumny „Wyjścia”
+
+[ADR-016](decyzje/016-kolumna-wyjscia.md) (proponowana): kolumna „Wyjścia” w web i desktopie z kartami aktywnych zwykłych wyjść według §3.1 i §3.3 specyfikacji (podglądy „Teraz” i „Następnie”, stan sprzężenia), najwyżej cztery karty w kolejności z modułu Widoki, w web tylko transport Global. Czeka na akceptację właściciela.
+
 ## 2026-12-18 · VO-022 · krok 6.2 na stagingu
 
 Commit `6b76b32` na test.verseon.app i admin-test, migracja 0007 weszła przy starcie stagingu, testy stagingu zielone (wynik `testy-<sha>`). To nowy kandydat do produkcji (STAN, krok 8).
