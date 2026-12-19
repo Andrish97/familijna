@@ -18,6 +18,7 @@ VerseOn służy do przygotowania i prowadzenia prezentacji podczas nabożeństw.
 | Dlaczego przyjęliśmy takie rozwiązanie? | [Rejestr decyzji](decyzje/README.md) |
 | Jak utrzymać spójność między zadaniami? | [Zasady pracy](PROCES.md) |
 | Co zweryfikowano i kiedy? | [Dziennik](DZIENNIK.md) |
+| Co jest do posprzątania i jak? | [Porządki](etapy/porzadki.md) |
 | Jak opisać nowy temat? | [Decyzja](szablony/decyzja.md) · [zadanie](szablony/zadanie.md) · [próba](szablony/proba.md) |
 
 ## Źródła i granice publikacji
