@@ -9,6 +9,7 @@ Zasady przekrojowe (obowiązują w każdym etapie):
 - **Wygląd jak cała aplikacja** (`shared-styles`, `shared-ui`, [ADR-009](decyzje/009-wyglad.md)). Z cudzych modułów bierzemy model i mechanizmy, nie wygląd.
 - **Każdy etap dzielimy na małe zadania** z kartą (§27.4–27.5), testami i wpisem w dzienniku.
 - **Dane w testach syntetyczne** do etapu D. Od etapu E przypadki §28.1.
+- **Każda funkcja testowana jak na żywym systemie** (polecenie właściciela 2026-12-19, wzorzec Familijnej: `tests/e2e` z rewizji eeb2337f, workflow `e2e-tests.yml`, `tests/README.md`). Wszystko, co dotyczy aplikacji web, desktopu i panelu admina, ma test e2e w Playwright na prawdziwym, wdrożonym systemie (staging, a po wydaniu także produkcja), nie tylko na atrapach: prawdziwe konta testowe wypożyczane na wyłączność przebiegu (adresy `ci+…@test.verseon.app`, sprzątane), CAPTCHA omijana tylko jednorazowym podpisanym tokenem testu (wzorzec `E2E_BYPASS_SECRET`, bez wpływu na zwykłych użytkowników), prawdziwa poczta sprawdzana w skrzynce odbiorczej (Mailpit na stagingu, na produkcji adres odbierany przez Email Routing i `/inbound`), dane testów ukryte w panelu (wykluczenia). Każda operacja serwera (`prepare`, wdrożenie, `migrate`) kończy się kontrolą z zewnątrz, a błąd zatrzymuje workflow. Funkcja bez takiego testu nie jest „zrobiona”. Atrapy zostają tylko jako szybkie testy w CI obok testów na żywym systemie.
 
 ## Przegląd
 
