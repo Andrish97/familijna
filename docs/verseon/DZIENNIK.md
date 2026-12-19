@@ -2,6 +2,10 @@
 
 [Przekazanie](STAN.md) · [Zasady wpisów](PROCES.md)
 
+
+## 2026-12-19 · poczta: ZeptoMail pierwszy
+
+Klucze dostawców w jednym pliku `secrets/mail.env` na serwerze (repozytorium serwera), klucz ZeptoMail dodany przez właściciela i sprawdzony przez `check`. Migracja `0010_zeptomail_pierwszy.sql`: ZeptoMail pierwszy (1000 dziennie), Brevo zapasowy.
 ## 2026-12-18 · VO-022 · testy kont
 
 Wydzielono ścieżkę testów funkcji za Access. Weryfikacja całego przepływu czeka na konfigurację stagingu.
